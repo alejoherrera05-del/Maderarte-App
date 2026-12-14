@@ -3,6 +3,7 @@ import { webcrypto } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { paymentAmount } from '../public/js/core/commercial-rules.js';
 import { createReceiptSave } from '../public/js/core/receipt-save.js';
 import { createRemissionSave } from '../public/js/core/remission-save.js';
 import { createEntrance } from '../public/js/core/maddy-entrance.js';
@@ -45,7 +46,7 @@ const {window}=dom, {document}=window;window.scrollTo=()=>{};
 Object.assign(globalThis,{window,document,requestAnimationFrame:fn=>fn()});
 let rendering;const caps=gate();const account={order:{number:'MP-OP-001',client:'Cliente de muestra'},position:{total:100,paid:0,balance:100,fingerprint:'sample'},payments:[],canReceive:true};
 const ctx={window,document,URLSearchParams,setTimeout,clearTimeout,createEntrance,createOrderFlow,orderReturnPath,renderSaveFeedback,createReceiptSave,money,date,humanizeCode,esc,
-  APP_CONFIG:{version:'test'},hasPermission:()=>false,currentSandboxId:()=>'',sandboxLink:p=>p,bindSandboxBanner:()=>{},paymentAmount:Number,
+  APP_CONFIG:{version:'test'},hasPermission:()=>false,currentSandboxId:()=>'',sandboxLink:p=>p,bindSandboxBanner:()=>{},paymentAmount,
   guardStandalonePage:({render})=>{rendering=render({session:{}});},apiRequest:async action=>{if(action==='RECIBO_CAPACIDADES'){await caps.promise;return {data:ready};}if(action==='RECIBO_CUENTA')return {data:account};throw Error(action);}};
 vm.runInNewContext(readFileSync(new URL('../public/js/pages/abono.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,''),ctx);
 assert(document.getElementById('receipt-cover').hidden,'OP entry skips curtain before network returns');
@@ -101,7 +102,8 @@ for(const [page,prefix,kind,section] of [['abono','RECIBO','receipt','abonos'],[
   const field=id=>d.getElementById(kind+'-'+id);
   assert.deepEqual(calls,[prefix+'_CAPACIDADES',prefix+'_CUENTA'],'Only one capability request at startup');
   assert.equal(field('back').getAttribute('href'),'/orden.html?op='+op+'&seccion='+section);
-  assert(!field('submit').disabled);
+  assert(!field('fields').disabled);
+  assert(field('submit').disabled || kind==='remission','An empty payment cannot be confirmed');
   if(kind==='remission'){
     assert(!d.getElementById('rm-select-0').checked,'The OP does not select a physical dispatch');
     assert(d.getElementById('rm-select-1').disabled,'Pending is not the same as available');
@@ -114,7 +116,25 @@ for(const [page,prefix,kind,section] of [['abono','RECIBO','receipt','abonos'],[
     assert.equal(calls.length,2,'Excess quantities are stopped before any save request');
     qty.value='1';field('physical').checked=true;field('transporter').value='Prueba';
   }else{
-    field('amount').value='20';field('method').value='EFECTIVO';
+    const change=(id,value)=>{
+      field(id).value=value;
+      field(id).dispatchEvent(new w.Event('input',{bubbles:true}));
+    };
+    field('full').click();
+    assert.equal(paymentAmount(field('amount').value),100);
+    assert.equal(field('next-balance').textContent,money(0));
+    assert.match(field('balance-label').textContent,/paz y salvo/);
+    assert(field('submit').disabled,'Filling the balance still requires an explicit method');
+    change('method','EFECTIVO');
+    for(const invalid of ['0','-1','20,2','101']){
+      change('amount',invalid);
+      assert(field('submit').disabled);
+      assert(field('hint').textContent);
+    }
+    assert.equal(calls.length,2,'Neither filling nor correcting a payment creates a receipt');
+    change('amount','20');
+    assert.equal(field('next-balance').textContent,money(80));
+    assert(!field('submit').disabled);
   }
   field('form').dispatchEvent(new w.Event('submit',{cancelable:true}));
   for(let i=0;i<50&&!field('recovery').querySelector('button');i++)await new Promise(resolve=>setTimeout(resolve,5));
@@ -124,7 +144,8 @@ for(const [page,prefix,kind,section] of [['abono','RECIBO','receipt','abonos'],[
   assert.match(field('feedback').textContent,/Sin conexión/);
   assert(!refresh.disabled,'A failed reread keeps its retry button and OP');
   refresh.click();await tick();
-  assert.equal(field('submit').disabled,false,'A rejected attempt can be corrected after rereading the OP');
+  assert.equal(field('fields').disabled,false,'A rejected attempt can be corrected after rereading the OP');
+  if(kind==='receipt')assert(field('submit').disabled,'After rereading, start with a fresh amount');
   assert.equal(calls.filter(a=>a===prefix+'_CREAR').length,1,'Refreshing never repeats a payment or dispatch');
   const key=vm.runInNewContext('manager.key',env);
   localStorage.setItem(key,JSON.stringify({version:1,uid,requestId:'fake-request-id-0009',digest:'0'.repeat(64),stage:'confirmed',number:'MP-QA-0001'}));

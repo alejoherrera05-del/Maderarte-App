@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f1f1f0"><title>Recibos de caja · Maderarte App</title><link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/base.css"><link rel="stylesheet" href="/css/components.css"><link rel="stylesheet" href="/css/cotizacion-form.css"><link rel="stylesheet" href="/css/cotizacion-brand-polish.css"><link rel="stylesheet" href="/css/recibos.css?v=half-letter-1"><link rel="stylesheet" href="/css/owner-sandbox.css?v=sandbox-1"><link rel="stylesheet" href="/css/maddy-entrance.css?v=4"><link rel="stylesheet" href="/css/commercial-save-feedback.css"><link rel="stylesheet" href="/css/order-flow-context.css"></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f5f5f4"><title>Recibos de caja · Maderarte App</title><link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/base.css"><link rel="stylesheet" href="/css/components.css"><link rel="stylesheet" href="/css/cotizacion-form.css"><link rel="stylesheet" href="/css/cotizacion-brand-polish.css"><link rel="stylesheet" href="/css/recibos.css?v=account-2"><link rel="stylesheet" href="/css/owner-sandbox.css?v=sandbox-1"><link rel="stylesheet" href="/css/maddy-entrance.css?v=4"><link rel="stylesheet" href="/css/commercial-save-feedback.css"><link rel="stylesheet" href="/css/order-flow-context.css"></head>
 <body class="quote-page receipt-page maddy-entry-page"><main id="receipt-app" class="quote-app" hidden>
 <section id="receipt-cover" class="maddy-entrance" aria-labelledby="receipt-cover-title">
   <header class="maddy-entrance-header">
@@ -14,16 +14,74 @@
   <div class="maddy-entrance-art" aria-hidden="true"><div class="maddy-entrance-folio"></div><img class="maddy-entrance-signature" src="/assets/brand/maddy-by-maderarte.svg" alt=""><img class="maddy-entrance-character" src="/assets/brand/maddy-abonos-natural.webp" alt="" width="1086" height="1448" fetchpriority="high" decoding="async"></div>
 </section>
 <div id="receipt-workflow" class="maddy-workflow" hidden>
-<header class="quote-header"><div class="quote-header-inner"><a id="receipt-back" class="quote-round-button" href="/index.html" aria-label="Volver al inicio"><img src="/assets/icons/arrow-left.svg" alt=""></a><div class="quote-header-brand"><img src="/assets/brand/maderarte-logo-2026.webp" alt=""><span><strong>Recibos de caja</strong><small>Pagos de la orden</small></span></div><button id="receipt-sample" class="quote-preview-button" type="button">PDF de muestra</button><button id="receipt-new-search" class="maddy-new-search" type="button">Nueva búsqueda</button></div></header>
-<div class="quote-shell receipt-shell"><div class="receipt-heading"><h1>Abonos</h1><p id="receipt-mode" role="status">Consultando disponibilidad…</p></div>
-<p id="receipt-feedback" role="status" aria-live="polite"></p><div id="receipt-sample-links" hidden></div>
-<section id="receipt-recovery" hidden role="status" aria-live="polite"></section><section id="receipt-entry" class="receipt-workspace"><section id="receipt-account" hidden aria-label="Cuenta de la orden"><div class="receipt-client"><div><span>Cuenta de la orden</span><h2 id="receipt-client-name"></h2></div><a id="receipt-order-link"></a></div><dl class="receipt-totals"><div><dt>Total de la orden</dt><dd id="receipt-total"></dd></div><div><dt>Pagado</dt><dd id="receipt-paid"></dd></div><div><dt>Saldo actual</dt><dd id="receipt-balance"></dd></div></dl>
-<div class="receipt-account-content"><section class="receipt-history-section"><h2 class="receipt-section-title">Historial de pagos</h2><div id="receipt-history"></div></section>
-<form id="receipt-form" novalidate><fieldset id="receipt-fields"><legend>Nuevo abono</legend><div class="receipt-payment-fields"><div><label for="receipt-amount">Valor recibido</label><input id="receipt-amount" class="receipt-amount" type="text" inputmode="numeric" placeholder="$ 0" autocomplete="off" required></div><div><label for="receipt-method">Medio de pago</label><select id="receipt-method" required><option value="">Seleccionar</option><option value="EFECTIVO">Efectivo</option><option value="TRANSFERENCIA">Transferencia</option><option value="TARJETA">Tarjeta</option><option value="ADDI">Addi</option></select></div></div>
-<label for="receipt-concept">Concepto del recibo</label><textarea id="receipt-concept" maxlength="500" rows="2" placeholder="Abono a la orden de pedido" required></textarea><p class="receipt-help">Este concepto aparece en el recibo del cliente.</p>
-<label for="receipt-reference">Referencia del pago (opcional)</label><input id="receipt-reference" maxlength="160" autocomplete="off">
-<details><summary>Nota interna (opcional)</summary><label for="receipt-internal">Detalle para el equipo</label><textarea id="receipt-internal" rows="2" maxlength="1000"></textarea><p class="receipt-help">No aparece en el recibo del cliente.</p></details>
-<p class="receipt-new-balance">Saldo después de este abono <strong id="receipt-next-balance">—</strong></p><p id="receipt-error" role="alert"></p><button id="receipt-submit" class="receipt-primary" type="submit" disabled>Guardar recibo de caja</button></fieldset></form></div></section></section>
-<section id="receipt-result" class="receipt-workspace" hidden aria-label="Recibo registrado"></section>
-<footer class="receipt-footer"><img src="/assets/brand/maddy-by-maderarte.svg" alt="Maddy by Maderarte"><span id="receipt-version"></span></footer></div></div></main><script type="module" src="/js/pages/abono.js?v=runtime-1"></script></body></html>
+
+  <header class="quote-header account-header">
+    <div class="account-bar">
+      <a id="receipt-back" class="quote-round-button" href="/index.html" aria-label="Volver al inicio"><img src="/assets/icons/arrow-left.svg" alt=""></a>
+      <h1><img width="28" height="28" src="/assets/brand/maderarte-logo-2026.webp" alt="Maderarte">Recibo de caja</h1>
+      <button id="receipt-new-search" class="account-search" type="button" aria-label="Nueva búsqueda" title="Buscar otra orden">
+        <img src="/assets/icons/magnifying-glass.svg" alt=""><span>Buscar otra orden</span>
+      </button>
+    </div>
+  </header>
+  <div class="receipt-shell">
+    <p id="receipt-mode" class="account-message" role="status">Consultando disponibilidad…</p>
+    <p id="receipt-feedback" class="account-message" role="status" aria-live="polite"></p>
+    <section id="receipt-recovery" hidden role="status" aria-live="polite"></section>
+    <section id="receipt-entry">
+      <section id="receipt-account" class="receipt-workspace" hidden aria-label="Cuenta de la orden">
+        <div class="receipt-client">
+          <div class="account-meta"><span id="receipt-order-link"></span><span id="receipt-date"></span></div>
+          <h2 id="receipt-client-name"></h2>
+          <p id="receipt-client-id" class="account-detail"></p>
+          <dl class="receipt-totals">
+            <div><dt>Saldo actual</dt><dd id="receipt-balance"></dd></div>
+            <div><dt>Total de la orden</dt><dd id="receipt-total"></dd></div>
+            <div><dt>Abonado</dt><dd id="receipt-paid"></dd></div>
+          </dl>
+        </div>
+        <details class="account-history">
+          <summary>Historial de pagos <span id="receipt-count"></span></summary>
+          <div id="receipt-history"></div>
+        </details>
+        <form id="receipt-form" novalidate autocomplete="off">
+          <fieldset id="receipt-fields">
+            <legend class="sr-only">Registrar abono</legend>
+            <div class="receipt-topline">
+              <label for="receipt-amount">Valor recibido</label>
+              <button id="receipt-full" type="button">Usar saldo total</button>
+            </div>
+            <input id="receipt-amount" type="text" inputmode="numeric" placeholder="$ 0" aria-describedby="receipt-hint" required>
+            <p id="receipt-hint" role="status"></p>
+            <div class="receipt-payment-fields">
+              <div><label for="receipt-method">Medio de pago</label>
+                <select id="receipt-method" required>
+                  <option value="">Seleccionar</option><option value="EFECTIVO">Efectivo</option>
+                  <option value="TRANSFERENCIA">Transferencia</option><option value="TARJETA">Tarjeta</option><option value="ADDI">Addi</option>
+                </select>
+              </div>
+              <div><label for="receipt-reference">Referencia <span>(opcional)</span></label><input id="receipt-reference" maxlength="160"></div>
+            </div>
+            <label for="receipt-concept">Concepto en el recibo del cliente</label>
+            <textarea id="receipt-concept" maxlength="500" rows="1" placeholder="Abono a la orden de pedido" required></textarea>
+            <details class="receipt-note">
+              <summary>Nota interna <span>(opcional)</span></summary>
+              <label for="receipt-internal">Solo para el equipo. No se imprime en el recibo.</label>
+              <textarea id="receipt-internal" rows="2" maxlength="1000"></textarea>
+            </details>
+            <p class="receipt-new-balance" aria-live="polite"><span id="receipt-balance-label">Nuevo saldo</span> <strong id="receipt-next-balance">—</strong></p>
+            <p id="receipt-error" class="account-error" role="alert"></p>
+            <button id="receipt-submit" class="receipt-primary" type="submit" disabled>Registrar abono y emitir recibo</button>
+          </fieldset>
+        </form>
+      </section>
+      <div class="receipt-example">
+        <button id="receipt-sample" type="button">Ver recibo de muestra</button>
+        <p id="receipt-sample-status" role="status"></p><div id="receipt-sample-links" hidden></div>
+      </div>
+    </section>
+    <section id="receipt-result" class="account-document" hidden aria-label="Recibo registrado"></section>
+    <footer class="receipt-footer"><img src="/assets/brand/maddy-by-maderarte.svg" alt="Maddy by Maderarte"><span id="receipt-version"></span></footer>
+  </div>
+</div></main><script type="module" src="/js/pages/abono.js?v=account-2"></script></body></html>
 
