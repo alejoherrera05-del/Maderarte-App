@@ -77,3 +77,22 @@
 @media(max-width:1100px){.ow-unit{display:none}.ow-route [data-route-content]{width:100%}.ow-route{padding-bottom:195px}.ow-maddy{width:180px;max-height:180px}.ow-character{height:180px}}
 @media(max-width:850px){.ow-workbench{display:block}.ow-detail{padding:10px 8px}.ow-route{padding-bottom:190px}.ow-route .ow-current{max-width:none}.ow-route h2{font-size:22px}.ow-update-state{max-width:100%}.ow-summary>div:nth-child(3),.ow-summary>div:nth-child(4){display:none}.order-detail-page .ow-summary{grid-template-columns:1fr auto;gap:12px;padding:16px 20px}.ow-summary>div:first-child{grid-column:auto}.ow-summary>div:first-child strong{font-size:20px}.ow-summary>div:last-child{grid-column:auto;text-align:right}.ow-summary>div:last-child strong{font-size:18px}.ow-summary>div:first-child>span{display:none}.ow-summary small{font-size:12px}.ow-specs{gap:16px}.ow-selector h2{font-size:21px}.ow-choice{min-height:92px}.ow-workbench .ow-unit{display:none}}
 @media(max-width:400px){.order-detail-page .ow-summary{grid-template-columns:1fr}.ow-summary>div:last-child{display:flex;align-items:center;justify-content:space-between;text-align:left}.ow-summary>div:last-child strong{font-size:17px;margin:0}}
+
+.ow-history .od-card-head { flex-wrap:wrap; }
+.ow-history .od-card-head p { line-height:1.5; }
+.ow-history .od-money-pill { font-size:16px; font-weight:550; font-variant-numeric:tabular-nums; color:#246341; }
+.ow-history .od-timeline-copy { min-width:0; overflow-wrap:anywhere; line-height:1.5; }
+.ow-history .od-timeline-copy strong { font-size:16px; font-weight:550; }
+.ow-history .od-timeline-copy span, .ow-history .od-empty { font-size:15px; color:var(--work-muted); }
+.ow-history .ow-remission-row { grid-template-columns:minmax(0,1fr) auto; }
+.ow-operation { display:inline-flex; justify-content:center; align-items:center; min-height:44px; padding:10px 16px; border-radius:10px; background:#f6efe7; color:#80431d; font-size:15px; font-weight:550; text-decoration:none; }
+.od-card-head .ow-operation { background:#924c20; color:white; }
+.ow-operation:hover { filter:brightness(.94); }
+.ow-operation:active { transform:scale(.98); }
+@media(max-width:560px) {
+  .ow-order-tabs { justify-content:center; flex-wrap:wrap; gap:0 16px; }
+  .ow-order-tabs button { min-height:44px; padding:10px 4px; }
+  .ow-history .od-card-head .ow-operation { width:100%; }
+  .ow-history .od-timeline-row { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .ow-history .od-timeline-row .ow-operation { justify-self:start; }
+}

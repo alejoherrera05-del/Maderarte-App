@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { hasPermission } from '../public/js/core/permissions.js';
+import { sandboxLink } from '../public/js/core/order-sandbox-context.js';
+import * as format from '../public/js/core/format.js';
 import { renderWorkbench, bindWorkbench } from '../public/js/core/order-workbench.js';
 const dom=new JSDOM('<main></main>',{url:'https://app.maderartepopayan.com/orden.html'});
 globalThis.window=dom.window;
@@ -27,3 +32,52 @@ assert.match(root.querySelector('.ow-primary').textContent,/Preparar remisión/)
 data.items[0].fulfillment='POR_DEFINIR';delete data.items[0].tracking;
 root.innerHTML=renderWorkbench(data.items,data.order,session);bindWorkbench(root,data,session);
 assert.equal(root.querySelector('.ow-primary'),null);
+
+// Exercise the complete OP navigation against local data, including an initial
+// payment without a Drive URL and an order with no further payments due.
+const page = readFileSync('public/js/pages/orden.js', 'utf8').replace(/^import .*;\r?\n/gm, '');
+const sandbox = 'QA-' + 'd'.repeat(32);
+const noop = () => {};
+async function openOrder(permissions, balance = 80, status = 'CONFIRMADA') {
+  window.history.replaceState(null, '', '?op=QA-OP&item=two&seccion=abonos&prueba=' + sandbox);
+  const document = window.document;
+  root.id = 'order-app';
+  let done;
+  const payload = {
+    order: { ...data.order, balance, status, total: 100, paid: 100 - balance },
+    items: data.items, payments: [{number: 'QA-RC-001', value: 20, comment: '<script>'}],
+    remissions: [{number: 'QA-REM-001'}]
+  };
+  runInNewContext(page, {
+    window, document, URL, URLSearchParams, ...format, hasPermission, sandboxLink,
+    withPreview: path => path, renderWorkbench, bindWorkbench, bindOrderAdjustments: noop,
+    bindSandboxBanner: noop, bindProductJourney: noop, bindProductionTracking: noop,
+    guardStandalonePage: ({render}) => { done = render({session:{permissions}}); },
+    previewApiData: () => ({data: payload})
+  });
+  await done;
+  assert.ok(root.querySelector('[data-order-section]'), root.textContent);
+}
+await openOrder(['*']);
+const active = () => root.querySelector('[data-order-section][aria-pressed=true]').textContent;
+assert.equal(active(), 'Abonos');
+assert.equal(root.querySelector('script'), null);
+assert.equal(root.querySelector('[data-history="abonos"] .od-card-head a').search, '?op=QA-OP&from=abonos&prueba=' + sandbox);
+assert.equal(root.querySelector('[data-history="abonos"] .od-timeline a').search, '?recibo=QA-RC-001&from=abonos&prueba=' + sandbox);
+root.querySelector('[data-order-section="3"]').click();
+assert.equal(active(), 'Remisiones');
+assert.equal(root.querySelector('[data-history="remisiones"] .od-card-head a').search, '?op=QA-OP&from=remisiones&prueba=' + sandbox);
+assert.equal(root.querySelector('[data-history="remisiones"] .od-timeline a').search, '?remision=QA-REM-001&from=remisiones&prueba=' + sandbox);
+assert.match(window.location.search, /item=two&seccion=remisiones/);
+await openOrder(['*'], 0);
+assert.equal(root.querySelector('a[href*="abono.html?op"]'), null);
+assert.ok(root.querySelector('[data-history="remisiones"] .od-card-head a'), 'Payment does not confirm dispatch');
+await openOrder(['*'], 80, 'ANULADA');
+assert.equal(root.querySelector('.ow-history .od-card-head a'), null);
+await openOrder(['ordenes.read','abonos.read','remisiones.read']);
+assert.equal(root.querySelector('.ow-history .od-card-head a'), null);
+assert.ok(root.querySelector('[data-history="abonos"] .od-timeline a'));
+await openOrder(['ordenes.read']);
+assert.equal(active(), 'Muebles');
+assert.equal(root.querySelector('[data-order-section="2"],[data-order-section="3"],.ow-history a'), null);
+console.log('Order actions, payment and dispatch histories, permissions and sandbox navigation verified.');

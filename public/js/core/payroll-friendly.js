@@ -67,18 +67,10 @@ function ensureSecondaryTools(root) {
   const slot = tools.querySelector('.np-friendly-tools-actions');
   const config = root.querySelector('.np-top .np-actions a[href*="configuracion.html"][href*="#nomina"]')
     || root.querySelector('.np-friendly-tools-actions a[href*="configuracion.html"][href*="#nomina"]');
-  const newReceipt = root.querySelector('#np-new');
   if (config && config.parentElement !== slot) {
     setText(config, 'Configuración de nómina');
     config.classList.add('np-friendly-tool');
     slot.append(config);
-  }
-  if (newReceipt && newReceipt.parentElement !== slot) {
-    setButton(newReceipt, 'Otro pago');
-    newReceipt.classList.remove('dark');
-    newReceipt.classList.add('np-friendly-secondary', 'np-friendly-tool');
-    newReceipt.title = 'Prima, liquidación u otro comprobante fuera de la quincena normal';
-    slot.append(newReceipt);
   }
   tools.hidden = slot.children.length === 0;
 }
@@ -93,7 +85,7 @@ function enhanceShell(root) {
   if (top && !settings) {
     const copy = {
       quincena: ['Pagos del equipo', 'Revisa lo pendiente y registra cada pago cuando ya lo hayas entregado.'],
-      comprobantes: ['Historial de pagos', 'Consulta comprobantes y pagos anteriores sin mezclarlos con la quincena actual.'],
+      comprobantes: ['Comprobantes de nómina', 'Abre un comprobante para ver el desglose, descargar el PDF o registrar un pago.'],
       comisiones: ['Comisiones', 'Revisa ventas pendientes y las comisiones que ya fueron incluidas en un pago.'],
     }[active] || ['Pagos del equipo', TEXT.shellDescription];
 
@@ -103,16 +95,8 @@ function enhanceShell(root) {
     setText(top.querySelector('p'), copy[1]);
   }
 
-  const newReceipt = root.querySelector('#np-new');
-  if (newReceipt) {
-    setButton(newReceipt, 'Otro pago');
-    newReceipt.classList.remove('dark');
-    newReceipt.classList.add('np-friendly-secondary');
-    newReceipt.title = 'Prima, liquidación u otro comprobante fuera de la quincena normal';
-  }
-
   const receipts = tabs.find((button) => button.dataset.tab === 'comprobantes');
-  setText(receipts, 'Historial');
+  setText(receipts, 'Comprobantes');
   ensureSecondaryTools(root);
 }
 

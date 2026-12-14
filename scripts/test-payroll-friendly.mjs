@@ -35,13 +35,13 @@ enhancePayrollFriendlyUx(root);
 assert.equal(root.querySelector('.np-top h1').textContent,'Pagos del equipo');
 assert.equal(root.querySelector('.np-eyebrow').hidden,true);
 assert.match(root.querySelector('.np-top p').textContent,/registra cada pago/);
-assert.equal(root.querySelector('[data-tab="comprobantes"]').textContent,'Historial');
+assert.equal(root.querySelector('[data-tab="comprobantes"]').textContent,'Comprobantes');
 assert.equal(root.querySelector('#np-refresh').classList.contains('ag-round'),true);
 assert.equal(root.querySelector('.ag-brand .ag-wordmark').getAttribute('alt'),'Maderarte');
 assert.equal(root.querySelector('.ag-brand span').textContent,'Nómina');
 assert.equal(root.querySelector('#np-refresh img').getAttribute('src'),'/assets/icons/arrow-clockwise.svg');
-assert.equal(root.querySelector('.np-top #np-new'),null);
-assert.equal(root.querySelector('.np-friendly-tools #np-new').textContent,'Otro pago');
+assert.equal(root.querySelector('.np-top #np-new').textContent,'Nuevo comprobante');
+assert.equal(root.querySelector('.np-friendly-tools #np-new'),null);
 assert.equal(root.querySelector('.np-friendly-tools a[href*="configuracion"]').textContent,'Configuración de nómina');
 assert.equal(root.querySelector('.np-run-picker h2').textContent,'¿Qué quincena quieres pagar?');
 assert.equal(root.querySelector('.np-summary div:nth-child(2) small').textContent,'Pendiente');
@@ -99,4 +99,68 @@ assert.equal(root.querySelector('#np-back').textContent,'Corregir algo');
 assert.match(root.querySelector('#np-issue').textContent,/Está correcto/);
 assert.ok(root.querySelector('.np-friendly-review-help'));
 
-console.log('Payroll friendly UX: plain-language shell, pending-first ordering, guided attendance and readable review passed.');
+// Exercise the actual page, session permissions and list API with synthetic receipts.
+const {mountPayroll}=await import('../public/js/core/payroll-ui.js');
+const {installPayrollFriendlyUx}=await import('../public/js/core/payroll-friendly.js');
+const {window}=dom;
+window.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
+window.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new Event('close'));};
+window.matchMedia=()=>({matches:true});
+globalThis.FormData=window.FormData;
+const employee={id:'TEST',name:'Ágata Prueba',status:'ACTIVO',role:'Prueba',branch:'MP',start:'2026-01-01'};
+const receipts=[
+  {id:'A',number:'NOM-00001',employee:employee.name,type:'SALARIO',from:'2026-01-16',to:'2026-02-01',status:'EMITIDO',net:345678},
+  {id:'B',number:'NOM-00002',employee:employee.name,type:'PRIMA',from:'2026-01-01',to:'2026-06-30',status:'PAGADO',net:100000},
+  {id:'C',number:'NOM-00003',employee:'Otra persona',type:'SALARIO',from:'2026-01-16',to:'2026-01-31',status:'ANULADO',net:200000}
+];
+const actions=[];
+const handlers={
+  NOMINA_LISTAR:()=>({employees:[employee],rates:{},commissions:[],receipts}),
+  NOMINA_QUINCENA:({month,half})=>({items:[],month,half,from:month+'-01',to:month+'-15',label:'Quincena de prueba'}),
+  NOMINA_OBTENER:({id})=>({...receipts.find(r=>r.id===id),employee,lines:[]})
+};
+globalThis.fetch=async(_url,options)=>{
+  const {action,payload}=JSON.parse(options.body);
+  actions.push(action);
+  return Response.json({status:'success',data:await handlers[action](payload)});
+};
+const tick=()=>new Promise(resolve=>setTimeout(resolve,5));
+root.innerHTML='';
+const disconnect=installPayrollFriendlyUx(root);
+await mountPayroll(root,{permissions:['nomina.read']});
+await tick();
+assert.equal(root.querySelector('#np-new'),null);
+root.querySelector('[data-tab="comprobantes"]').click();
+const receiptRows=()=>root.querySelectorAll('[data-receipt]');
+const filter=(key,value)=>{
+  const field=root.querySelector('#np-history').elements[key];
+  field.value=value;
+  field.dispatchEvent(new Event('input',{bubbles:true}));
+};
+assert.equal(receiptRows().length,3);
+assert.match(root.querySelector('#np-history-count').textContent,/345.678/);
+filter('query','agata');
+assert.equal(receiptRows().length,2);
+filter('month','2026-02');
+assert.equal(receiptRows().length,2,'includes periods spanning the month');
+filter('status','PAGADO');
+assert.equal(receiptRows()[0].dataset.receipt,'B');
+filter('type','SALARIO');
+assert.equal(receiptRows().length,0);
+root.querySelector('#np-history-reset').click();
+assert.equal(receiptRows().length,3);
+filter('query','nom 00001');
+assert.equal(receiptRows().length,1);
+assert.equal(actions.length,2,'filters must reuse the list without network requests');
+receiptRows()[0].click();
+await tick();
+assert.equal(root.querySelector('#np-title').textContent,'NOM-00001');
+assert.equal(root.querySelector('#np-pay'),null);
+assert.equal(root.querySelector('#np-void'),null);
+root.querySelector('#np-close').click();
+root.querySelector('[data-tab="comisiones"]').click();
+root.querySelector('[data-tab="comprobantes"]').click();
+assert.equal(receiptRows().length,1,'keep filters when returning to history');
+disconnect();
+window.close();
+console.log('Payroll UX: guided attendance, history filters by period and status, receipt access and permissions passed.');
