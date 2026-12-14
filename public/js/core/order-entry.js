@@ -61,7 +61,7 @@ export function bindOrderEntry(onChange) {
       <div class="order-payment-fields">
         <div class="quote-field"><label for="order-payment-${id}-method">Medio de pago</label><select id="order-payment-${id}-method" data-payment-method><option value="">Seleccionar</option>${PAYMENT_METHODS.map(method => `<option value="${method.code}">${escapeHtml(method.label)}</option>`).join('')}</select></div>
         <div class="quote-field"><label for="order-payment-${id}-amount">Valor</label><input id="order-payment-${id}-amount" data-payment-amount type="text" inputmode="numeric" placeholder="$ 0" autocomplete="off"></div>
-        <div class="quote-field order-payment-note"><label for="order-payment-${id}-note">Nota interna del pago (opcional)</label><input id="order-payment-${id}-note" data-payment-note type="text" placeholder="Cuenta receptora, banco o detalle para el equipo" autocomplete="off" aria-describedby="order-payment-privacy"></div>
+        <div class="quote-field order-payment-note"><label for="order-payment-${id}-note">Nota interna del pago (opcional)</label><input id="order-payment-${id}-note" data-payment-note type="text" placeholder="Banco o cuenta receptora" autocomplete="off" aria-describedby="order-payment-privacy"></div>
       </div>`;
     list.append(row);
     row.addEventListener('input', onChange);
