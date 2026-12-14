@@ -91,6 +91,14 @@ body.clients-page {
 .clients-suggestion-details b { color: #81451e; font-weight: 550; overflow-wrap: anywhere; }
 .clients-suggestion-chevron { color: #766e69; font-size: 1.25rem; }
 .clients-page .maddy-entrance .clients-search-message.is-error { color: var(--clients-red); }
+@media (min-width: 900px) {
+  .clients-page .maddy-entrance.is-searching .maddy-entrance-content { margin-block: clamp(28px, 6svh, 72px) 32px; }
+  .clients-page .maddy-entrance.is-searching .clients-suggestions {
+    max-height: clamp(230px, calc(100svh - 394px - var(--entrance-base)), 460px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
 @media (max-width: 440px) {
   .clients-suggestion { grid-template-columns: 34px minmax(0,1fr) auto; padding: 10px 7px; gap: 9px; }
   .clients-suggestion-avatar { width: 34px; height: 34px; }

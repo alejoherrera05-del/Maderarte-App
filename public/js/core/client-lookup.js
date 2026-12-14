@@ -132,6 +132,18 @@ export function bindClientLookup({ input, list, message, fields, search, load, o
     });
     list.hidden = false;
     input.setAttribute('aria-expanded', 'true');
+    // The keyboard can leave the list below the visual viewport. Keep the focused
+    // field and its label under the sticky header when revealing the results.
+    const top = view.visualViewport?.offsetTop || 0;
+    const dock = doc.querySelector('.sale-dock')?.getBoundingClientRect();
+    const bottom = Math.min(top + (view.visualViewport?.height || view.innerHeight), dock?.height ? dock.top : Infinity);
+    const field = input.getBoundingClientRect();
+    const overflow = list.getBoundingClientRect().bottom + 12 - bottom;
+    if (doc.activeElement === input && field.top < bottom && overflow > 0) {
+      const margin = parseFloat(view.getComputedStyle(input).scrollMarginTop) || 110;
+      const distance = Math.min(overflow, field.top - top - margin);
+      if (distance > 0) view.scrollBy({ top: distance, behavior: 'instant' });
+    }
   }
 
   async function lookup(query, token) {
