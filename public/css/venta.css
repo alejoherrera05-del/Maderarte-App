@@ -1,12 +1,12 @@
 /* Venta en mostrador. Las hojas del documento imprimible quedan fuera del editor. */
 .quote-page {
-  --sale-ink: #282624;
-  --sale-accent: #984c22;
-  --sale-line: #dedad5;
+  --sale-ink: var(--brand-ink);
+  --sale-accent: var(--brand-orange);
+  --sale-line: #e0e1e3;
   --sale-mute: #69635f;
   --sale-header: calc(62px + env(safe-area-inset-top, 0px));
   --sale-offset: calc(var(--sale-header) + 56px);
-  background: #f5f4f1;
+  background: var(--brand-paper);
 }
 #quote-app [hidden] { display: none !important; }
 #quote-app :is(.sale-steps, .quote-form, .sale-dock) button:active:not(:disabled) { transform: scale(.98); }
@@ -16,9 +16,9 @@
 #quote-app .quote-header-inner { min-height: var(--sale-header); grid-template-columns: 44px minmax(0,1fr) auto; padding-block: calc(7px + env(safe-area-inset-top, 0px)) 7px; }
 #quote-app .quote-header-brand { justify-content: start; }
 #quote-app .quote-header-brand strong { color: var(--sale-ink); font-size: 18px; font-weight: 600; }
-#quote-app .quote-preview-button { min-height: 44px; background: transparent; color: var(--sale-accent); border: 0; box-shadow: none; padding: 0 4px; font-size: 16px; font-weight: 550; }
+#quote-app .quote-preview-button { min-height: 44px; background: transparent; color: var(--sale-ink); border: 0; box-shadow: none; padding: 0 4px; font-size: 16px; font-weight: 550; }
 #quote-app:has(#quote-branch-gate:not(.is-closed)) .quote-preview-button { visibility: hidden; }
-#quote-branch-gate { inset-block-start: var(--sale-header); background: #f5f4f1; }
+#quote-branch-gate { inset-block-start: var(--sale-header); background: var(--brand-paper); }
 #quote-branch-gate .quote-gate-stage { box-shadow: 0 8px 36px #382c2010; border-radius: 20px; }
 #quote-branch-gate .quote-gate-option { box-shadow: none; border-color: var(--sale-line); }
 #quote-branch-gate .quote-gate-option:hover { border-color: var(--sale-accent); }
@@ -26,12 +26,29 @@
 #quote-workspace .quote-document-head {
   display: flex; justify-content: space-between; align-items: center; gap: 10px;
   padding: 12px 24px; margin: 0; overflow: visible;
-  border: 0; border-radius: 16px 16px 0 0; background: var(--sale-ink); box-shadow: none; color: white;
+  border: 0; border-radius: 16px 16px 0 0; background: white; box-shadow: inset 0 -1px var(--sale-line); color: var(--sale-ink);
 }
 #quote-workspace .quote-document-head::before { content: none; }
+#quote-branch-gate .quote-gate-stage::before { background: var(--brand-orange); }
+#quote-branch-gate .quote-gate-code { color: var(--brand-ink); background: var(--brand-tint); border: 1px solid var(--brand-orange); }
+#quote-branch-gate .quote-gate-option:hover .quote-gate-code { background: var(--brand-orange); }
+#quote-branch-gate .quote-gate-eyebrow, #quote-branch-gate .quote-gate-arrow { color: var(--brand-ink); }
+#quote-branch-gate, #quote-workspace { --quote-copper-deep: var(--brand-ink); --quote-copper: var(--brand-orange); --quote-copper-soft: var(--brand-tint); }
+#quote-app :is(.client-mode,#sale-no-email,#quote-origin-notice,.quote-preview-button), #quote-app #quote-draft-status button {
+  text-decoration: underline; text-decoration-color: var(--brand-orange); text-decoration-thickness: 2px; text-underline-offset: 4px; color: var(--brand-ink);
+}
+#quote-app .quote-preview-button:not(:disabled):hover { color: var(--brand-ink); background: var(--brand-tint); }
+#quote-workspace .quote-client-option-copy strong { color: var(--brand-ink); }
+#quote-app .quote-preview-close, #quote-workspace .quote-photo-plus { background: var(--brand-tint); color: var(--brand-ink); }
+#quote-form .quote-field input[type=checkbox], #quote-form input[type=checkbox] { accent-color: var(--brand-orange); }
+#quote-form .order-plan-option:has(input:checked) { border-color: var(--brand-orange); background: var(--brand-tint); box-shadow: none; }
+#quote-form .order-plan-option:has(input:checked) .order-plan-radio { background: var(--brand-orange); border-color: var(--brand-orange); box-shadow: inset 0 0 0 3px white; }
+#quote-form .order-plan-chip { color: var(--brand-ink); background: var(--brand-tint); }
+#quote-form .quote-add-item:hover, #quote-form #sale-more:hover { background: var(--brand-orange); }
+#quote-form #quote-discount { color: var(--brand-ink); }
 .sale-number { min-width: 0; display: flex; align-items: baseline; gap: 16px; }
-.sale-number h1 { font-size: 22px; font-weight: 550; letter-spacing: -.03em; color: white; margin: 0; overflow-wrap: anywhere; }
-#quote-number-status { font-size: 14px; color: #e1d6cd; }
+.sale-number h1 { font-size: 22px; font-weight: 550; letter-spacing: -.03em; color: var(--sale-ink); margin: 0; overflow-wrap: anywhere; }
+#quote-number-status { font-size: 14px; color: var(--sale-mute); }
 .sale-location { position: relative; }
 .sale-location summary, .sale-contact summary, #quote-form .quote-item-details summary {
   display: flex; gap: 10px; align-items: center; cursor: pointer; list-style: none; min-height: 44px;
@@ -42,8 +59,8 @@
   border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
 }
 #quote-workspace details[open] > summary::after { transform: rotate(225deg); margin-bottom: -4px; }
-#quote-meta-branch { font-size: 14px; color: #ffc8a1; font-weight: 600; }
-#quote-meta-branch-name { color: white; font-size: 16px; font-weight: 500; }
+#quote-meta-branch { font-size: 14px; color: var(--sale-ink); background: var(--brand-tint); padding: 4px 6px; border-radius: 7px; font-weight: 600; }
+#quote-meta-branch-name { color: var(--sale-ink); font-size: 16px; font-weight: 500; }
 .sale-location-details {
   position: absolute; z-index: 130; right: 0; top: 100%; background: white; color: var(--sale-ink);
   box-shadow: 0 10px 32px #30211026; border-radius: 12px; border: 1px solid var(--sale-line);
@@ -60,13 +77,13 @@
   flex: 1; color: var(--sale-mute); background: none; border: none; min-height: 50px;
   border-bottom: 3px solid transparent; font-size: 16px; font-weight: 500; padding: 3px 2px 0; cursor: pointer;
 }
-#quote-app .sale-steps [aria-current] { color: var(--sale-accent); border-color: currentColor; font-weight: 600; }
-#quote-app .sale-steps button:hover { background: #a5532210; }
+#quote-app .sale-steps [aria-current] { color: var(--sale-ink); border-color: var(--sale-accent); font-weight: 600; }
+#quote-app .sale-steps button:hover { background: var(--brand-tint); }
 #quote-form-error:not(:empty) { padding: 10px 0; }
 #quote-workspace #quote-draft-status:not(:empty) { flex-direction: row; align-items: center; padding: 0; margin: -8px 2px 8px; gap: 8px; }
 #quote-draft-status button { font-size: 14px; font-weight: 500; }
 #quote-form { gap: 22px; }
-#quote-form .quote-editor, #quote-form .quote-summary-card { border-radius: 16px; box-shadow: none; border: 1px solid #e7e3de; }
+#quote-form .quote-editor, #quote-form .quote-summary-card { border-radius: 16px; box-shadow: none; border: 1px solid #e2e3e6; }
 #quote-form .quote-editor-section { padding: 22px 26px; }
 #quote-form :is(section, article, input, select, textarea) { scroll-margin-block: var(--sale-offset) 98px; }
 #quote-form .quote-section-title { flex-direction: row; align-items: center; gap: 10px; margin-bottom: 14px; }
@@ -82,19 +99,20 @@
 #quote-form .quote-field :is(input:not([type=radio]),textarea,select):focus { border-color: var(--sale-accent); box-shadow: 0 1px var(--sale-accent); outline: none; }
 #quote-form .quote-field [aria-invalid="true"] { border-color: #a82521; }
 #quote-form .quote-field :is(input,textarea)::placeholder { font-weight: 400; color: #77716c; }
-#quote-form .quote-field #quote-client-document:not([readonly]) { background: #fbfaf8 url('/assets/icons/magnifying-glass.svg') 14px center / 21px no-repeat; border: 1px solid #bdb6af; border-radius: 10px; padding: 11px 10px 11px 44px; min-height: 50px; }
-#quote-form .quote-field #quote-client-document:focus { border-color: var(--sale-accent); box-shadow: 0 0 0 3px #984c2220; }
+#quote-form .quote-field #quote-client-document:not([readonly]) { background: #fafafa url('/assets/icons/magnifying-glass.svg') 14px center / 21px no-repeat; border: 1px solid #bdb6af; border-radius: 10px; padding: 11px 10px 11px 44px; min-height: 50px; }
+#quote-form .quote-field #quote-client-document:focus { border-color: var(--sale-accent); box-shadow: 0 0 0 3px #ff7a1826; }
 #quote-form .quote-client-suggestions { top: calc(100% + 3px); max-height: min(295px,40svh); overscroll-behavior: contain; }
 #quote-form .quote-client-option-copy :is(strong,span) { white-space: normal; overflow-wrap: anywhere; font-size: 15px; }
 #quote-form .quote-client-option[aria-selected=true] { background: #fff1e6; }
 #quote-form .quote-helper { font-size: 15px; line-height: 1.4; }
 #quote-form .quote-helper:empty, #quote-form #quote-email-help { display: none; }
 #quote-form .quote-field-email { position: relative; }
-#quote-app :is(.client-mode,#sale-no-email,#quote-origin-notice) { font-size: 15px; font-weight: 550; text-decoration: none; color: var(--sale-accent); }
+#quote-app :is(.client-mode,#sale-no-email,#quote-origin-notice) { font-size: 15px; font-weight: 550; color: var(--sale-ink); }
 #sale-no-email { position: absolute; right: 0; top: -10px; min-height: 42px; background: none; border: 0; padding: 0; }
+#quote-form #quote-add-item { background: var(--brand-orange); }
 #quote-form .quote-add-item, #quote-form #sale-more {
-  font-weight: 550; min-height: 44px; padding: 10px 14px; font-size: 16px; background: #f8efe9;
-  color: var(--sale-accent); border-radius: 10px; box-shadow: none; border: 0; width: auto;
+  font-weight: 550; min-height: 44px; padding: 10px 14px; font-size: 16px; background: var(--brand-tint);
+  color: var(--sale-ink); border-radius: 10px; box-shadow: none; border: 0; width: auto;
 }
 #quote-form #sale-more { width: 100%; margin-top: 10px; }
 #quote-form .quote-items { gap: 0; }
@@ -106,19 +124,19 @@
 #quote-form .quote-item { border: 0; border-radius: 0; background: none; padding: 0; box-shadow: none; }
 #quote-form .quote-item + .quote-item { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--sale-line); }
 #quote-form .quote-item-head { margin: 0 0 12px; gap: 10px; align-items: center; }
-#quote-form .quote-item-index > span { width: 34px; height: 34px; font-size: 15px; background: #f1ede8; color: var(--sale-accent); border-radius: 50%; }
+#quote-form .quote-item-index > span { width: 34px; height: 34px; font-size: 15px; background: var(--brand-tint); color: var(--sale-ink); border-radius: 50%; }
 #quote-form .quote-item-index strong { display: block; font-size: 18px; white-space: normal; overflow-wrap: anywhere; font-weight: 600; }
 #quote-form .quote-item-index small { white-space: normal; color: var(--sale-mute); font-size: 15px; max-width: none; }
 #quote-form .quote-item-index img { object-fit: contain; flex: none; border-radius: 10px; }
 #quote-form .quote-item-index img:not([hidden]) + span { display: none; }
 #quote-form .quote-item-index:has(img:not([hidden])) { align-items: center; }
-#quote-form .quote-remove-item { color: #904033; background: none; font-weight: 500; border: 0; padding: 0; min-height: 44px; font-size: 15px; }
+#quote-form .quote-remove-item { color: var(--danger); background: none; font-weight: 500; border: 0; padding: 0; min-height: 44px; font-size: 15px; }
 #quote-form .quote-remove-item:disabled { display: none; }
 #quote-form .quote-item-grid { gap: 14px 22px; }
 #quote-form .quote-item-line-total { background: none; padding: 0; min-height: 0; text-align: right; align-content: center; }
 #quote-form .quote-item-line-total strong { font-size: 21px; font-weight: 600; color: var(--sale-ink); }
 #quote-form .quote-item-details { margin: 10px 0 0; }
-#quote-form .quote-item-details summary { padding: 8px 2px; margin: 0; color: var(--sale-accent); font-weight: 550; font-size: 16px; }
+#quote-form .quote-item-details summary { padding: 8px 2px; margin: 0; color: var(--sale-ink); font-weight: 550; font-size: 16px; }
 #quote-form .quote-item-details[open] summary { margin-bottom: 12px; }
 #quote-form .quote-photo-area { margin-top: 14px; padding: 12px 0; }
 #quote-form .quote-photo-head { margin-bottom: 10px; }
@@ -132,7 +150,7 @@
 .sale-identity { font-size: 18px; font-weight: 550; overflow-wrap: anywhere; margin-bottom: 12px; }
 #quote-form #quote-summary-preview, #quote-form #quote-submit { min-height: 50px; font-weight: 550; font-size: 16px; border-radius: 12px; box-shadow: none; }
 #quote-form #quote-summary-preview { background: white; color: var(--sale-ink); border: 1px solid #b8b2ac; }
-#quote-form #quote-submit { color: white; background: var(--sale-accent); }
+#quote-form #quote-submit { color: var(--sale-ink); background: var(--sale-accent); }
 #quote-form .quote-write-note { font-size: 14px; color: var(--sale-mute); }
 .sale-dock { display: none; }
 #quote-workspace:has(.quote-editor[hidden]) :is(.sale-steps,.sale-dock,.sale-identity) { display: none; }
@@ -166,7 +184,7 @@
 #quote-form .order-payment-fields { gap: 14px; }
 #quote-form .order-check-option { padding: 10px 0; min-height: 46px; }
 #quote-form .order-discount-entry { margin: 0; }
-#quote-form .sale-balance strong { font-size: 21px; color: var(--sale-accent); font-weight: 600; }
+#quote-form .sale-balance strong { font-size: 21px; color: var(--sale-ink); font-weight: 600; }
 @media (min-width: 1041px) and (max-height: 790px) {
   #quote-form .quote-summary-column { position: static; }
 }
@@ -189,7 +207,7 @@
   #quote-form .quote-summary-total { padding-block: 10px; }
   #quote-form .quote-summary-row { padding-block: 6px; }
   #quote-form .quote-summary-card .quote-discount-field { margin-block: 6px; }
-  #quote-app #sale-next { background: var(--sale-accent); color: white; font-size: 16px; font-weight: 550; min-height: 48px; border: none; border-radius: 12px; min-width: min(38vw,190px); padding: 0 12px; }
+  #quote-app #sale-next { background: var(--sale-accent); color: var(--sale-ink); font-size: 16px; font-weight: 550; min-height: 48px; border: none; border-radius: 12px; min-width: min(38vw,190px); padding: 0 12px; }
   #sale-next::after { content: '→'; margin-left: 10px; }
 }
 @media (max-width: 720px) {
@@ -198,7 +216,7 @@
   #quote-app .quote-header-brand strong { font-size: 17px; }
   #quote-app .quote-header-brand { gap: 6px; }
   #quote-app .quote-header-brand small { display: none; }
-  #quote-app .quote-round-button { width: 44px; height: 44px; box-shadow: none; background: #f5f4f1; }
+  #quote-app .quote-round-button { width: 44px; height: 44px; box-shadow: none; background: var(--brand-paper); }
   #quote-app .quote-preview-button { font-size: 15px; min-width: 0; }
   #quote-workspace .quote-shell { width: 100%; padding: 0; }
   #quote-workspace .quote-document-head { padding: 10px 16px; border-radius: 0; }
@@ -211,7 +229,7 @@
   #quote-workspace #quote-draft-status:not(:empty), #quote-form-error:not(:empty) { padding: 6px 16px; margin: 0; }
   #quote-form { gap: 0; }
   #quote-form .quote-editor, #quote-form .quote-summary-card { border: 0; border-radius: 0; }
-  #quote-form .quote-summary-card { background: #fbfaf8; padding: 20px 16px; border-top: 1px solid var(--sale-line); }
+  #quote-form .quote-summary-card { background: #fafafa; padding: 20px 16px; border-top: 1px solid var(--sale-line); }
   #quote-form .quote-editor-section { padding: 18px 16px; }
   #quote-form .quote-section-title { margin-bottom: 10px; flex-wrap: wrap; }
   #quote-form .quote-field-grid-client { grid-template-columns: minmax(0,1fr); gap: 14px; }
@@ -220,7 +238,7 @@
   #quote-form .quote-item-essential .quote-item-line-total { display: flex; grid-column: 1/-1; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
   #quote-form .order-plan-options { grid-template-columns: minmax(0,1fr); gap: 0; }
   #quote-form .order-plan-option { padding: 9px 8px; border-color: transparent; min-height: 46px; }
-  #quote-form .order-plan-option:has(:checked) { border-color: currentColor; }
+
   #quote-form .order-plan-chip { display: none; }
   #quote-form .order-item-plan-heading { margin-bottom: 4px; }
   #quote-form .quote-item-index { gap: 10px; }

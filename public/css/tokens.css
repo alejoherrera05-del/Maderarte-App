@@ -13,9 +13,14 @@
   --line: #ddddE2;
   --line-strong: #c9c9d0;
   --graphite: #282624;
-  --copper: #e66f17;
-  --copper-strong: #c85c0e;
-  --copper-soft: #fff0e4;
+  /* Paleta pública de maderartepopayan.com · --orange-hot y --ink */
+  --brand-orange: #ff7a18;
+  --brand-ink: #181512;
+  --brand-paper: #f4f5f7;
+  --brand-tint: color-mix(in srgb, var(--brand-orange) 10%, white);
+  --copper: var(--brand-orange);
+  --copper-strong: var(--brand-orange);
+  --copper-soft: var(--brand-tint);
   --gold: #966f2a;
   --success: #217346;
   --success-soft: #e4f4ea;

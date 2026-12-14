@@ -11,8 +11,9 @@
   display: flex;
   flex-direction: column;
   padding: 24px 18px;
-  background: var(--graphite);
-  color: #fff;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  color: var(--brand-ink);
 }
 
 .brand-block {
@@ -21,14 +22,14 @@
   gap: 12px;
   min-height: 58px;
   padding: 0 8px 22px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid var(--line);
 }
 .brand-copy { min-width: 0; display: grid; gap: 2px; }
 .brand-name { font-family: var(--font-brand); font-size: 1.12rem; letter-spacing: 0.035em; }
-.brand-subtitle { color: rgba(255, 255, 255, 0.64); font-size: 0.86rem; }
+.brand-subtitle { color: var(--text-soft); font-size: 0.86rem; }
 
 .side-nav { display: grid; gap: 5px; padding-top: 22px; }
-.nav-label { padding: 16px 12px 6px; color: rgba(255, 255, 255, 0.48); font-size: 0.76rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; }
+.nav-label { padding: 16px 12px 6px; color: var(--text-soft); font-size: 0.76rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; }
 .nav-link {
   display: flex;
   align-items: center;
@@ -36,12 +37,12 @@
   min-height: 48px;
   padding: 10px 12px;
   border-radius: 12px;
-  color: rgba(255, 255, 255, 0.76);
+  color: var(--text-soft);
   text-decoration: none;
   font-weight: 650;
 }
-.nav-link:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
-.nav-link[aria-current="page"] { background: var(--copper); color: #fff; }
+.nav-link:hover { background: var(--brand-tint); color: var(--brand-ink); }
+.nav-link[aria-current="page"] { background: var(--copper); color: var(--brand-ink); }
 .nav-icon {
   width: 30px;
   height: 30px;
@@ -49,14 +50,14 @@
   place-items: center;
   flex: 0 0 30px;
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--brand-tint);
   font-size: 0.82rem;
   font-weight: 800;
 }
 .sidebar-footer { margin-top: auto; padding: 20px 8px 0; }
-.connection-box { display: grid; gap: 3px; padding: 14px; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; background: rgba(255,255,255,.05); }
+.connection-box { display: grid; gap: 3px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--brand-tint); }
 .connection-box strong { font-size: 0.9rem; }
-.connection-box span { color: rgba(255,255,255,.58); font-size: 0.8rem; }
+.connection-box span { color: var(--text-soft); font-size: 0.8rem; }
 
 .app-main { min-width: 0; }
 .topbar {

@@ -58,7 +58,7 @@ small { font-size: .875rem; }
   font-weight: 600;
 }
 .interior-app-shell .nav-link:hover { background: #f7f5f2; color: #1f1e1d; }
-.interior-app-shell .nav-link[aria-current="page"] { background: var(--copper-soft); color: var(--copper-strong); }
+.interior-app-shell .nav-link[aria-current="page"] { background: var(--brand-tint); color: var(--brand-ink); box-shadow: inset 3px 0 var(--brand-orange); }
 .interior-app-shell .nav-icon {
   width: 36px;
   height: 36px;

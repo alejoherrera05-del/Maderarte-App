@@ -28,7 +28,14 @@ try:
             data=driver.execute_script("""
               const i=document.querySelector('.home-interior'),hero=document.querySelector('.home-hero'),g=document.querySelector('.home-greeting');
               const r=i.getBoundingClientRect(),h=hero.getBoundingClientRect();
+              const tools=[...document.querySelectorAll('.home-tools .dashboard-menu-item.is-disabled')];
+              const clippedTools=tools.filter(tool=>tool.offsetWidth && [...tool.querySelectorAll('strong,.dashboard-menu-status,.dashboard-menu-icon img')].some(part=>{
+                const box=part.getBoundingClientRect(), parent=tool.getBoundingClientRect();
+                return part.scrollWidth>part.clientWidth+1 || box.left<parent.left-1 || box.right>parent.right+1 ||
+                       (part.tagName==='IMG' && box.width<20);
+              })).map(tool=>tool.innerText);
               return {key:hero.dataset.moment,src:i.getAttribute('src'),width:innerWidth,height:h.height,
+               clippedTools,accent:getComputedStyle(document.querySelector('.dashboard-groups .dashboard-menu-icon')).backgroundColor,
                natural:[i.naturalWidth,i.naturalHeight],density:i.naturalHeight/r.height,greeting:g.innerText,
                overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth,
                overlap:g.getBoundingClientRect().right>r.left+1&&g.getBoundingClientRect().bottom>r.top+1,
@@ -37,6 +44,7 @@ try:
             """)
             assert data['key']==key and data['src'].endswith(key+'-v1.png'),data
             assert data['density']>=2 and not data['overflow'] and not data['overlap'],data
+            assert not data['clippedTools'] and data['accent']=='rgb(255, 122, 24)',data
             if width<=390:assert data['height']>=350 and data['imageHeight']>=220,data
             driver.execute_async_script("const done=arguments[0];document.querySelector('.home-interior').decode().then(()=>requestAnimationFrame(()=>requestAnimationFrame(done)))")
             driver.save_screenshot(str(out/(key+'-'+str(width)+'-2x.png')))

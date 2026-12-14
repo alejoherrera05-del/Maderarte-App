@@ -13,11 +13,11 @@
 .app-update p { margin: 8px 0 18px; font-size: 16px; line-height: 1.5; color: var(--text-soft); }
 .app-update-actions { display: flex; justify-content: flex-end; gap: 10px; }
 .app-update-actions button { min-height: 44px; padding: 10px 16px; border: 0; border-radius: 12px; font: inherit; font-weight: 500; background: var(--surface-soft); color: var(--text); cursor: pointer; transition: transform 120ms ease-out, background-color 120ms ease-out; }
-.app-update-actions [data-update-now] { background: var(--text); color: var(--surface); }
+.app-update-actions [data-update-now] { background: var(--brand-orange); color: var(--brand-ink); }
 .app-update-actions span { margin-left: 6px; }
 .app-update-actions button:focus-visible { outline: 2px solid var(--copper); outline-offset: 3px; }
 .app-update-actions button:active { transform: scale(.97); }
-@media (hover:hover) and (pointer:fine) { .app-update-actions [data-update-later]:hover { background: var(--line); } .app-update-actions [data-update-now]:hover { background: var(--text-soft); } }
+@media (hover:hover) and (pointer:fine) { .app-update-actions [data-update-later]:hover { background: var(--line); } .app-update-actions [data-update-now]:hover { box-shadow: inset 0 0 0 1px var(--brand-ink); } }
 @media (max-width:600px) { .app-update { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); padding: 20px; } }
 @keyframes update-arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @media(prefers-reduced-motion:reduce) { .app-update { animation:none; } .app-update-actions button { transition:none; } .app-update-actions button:active { transform:none; } }
