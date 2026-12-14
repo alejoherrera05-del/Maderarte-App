@@ -161,10 +161,14 @@ export function bindSaleEditor({ fromQuote }) {
   return {
     refreshClient,
     clientSelected(explicit) {
+      if (!fromQuote) contactState('edit');
       refreshClient();
       if (explicit) {
         summarizeContact();
-        if (!compact.hidden) compact.focus({ preventScroll: true });
+        if (!compact.hidden) {
+          compact.focus({ preventScroll: true });
+          if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
+        }
       }
     },
     summarizeContact,

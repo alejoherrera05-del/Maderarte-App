@@ -85,7 +85,10 @@ try:
             assert len(posts) == 1
             assert page.locator('[data-field=description]').first.is_disabled()
             assert page.locator('#quote-preview-button').is_disabled()
-            assert not page.get_by_role('button', name='Descartar borrador', exact=True).is_enabled()
+            page.locator('#quote-draft-status summary').click()
+            discard = page.get_by_role('button', name='Descartar borrador', exact=True)
+            assert discard.is_visible() and discard.is_disabled()
+            page.locator('#quote-draft-status summary').click()
             cmd = posts[0]['payload']
             assert cmd['payments'][0]['internalNote'] == 'PRIVADO-NO-PDF-QA'
             assert cmd['client']['document'] == '000000001'
