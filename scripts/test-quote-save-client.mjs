@@ -37,6 +37,7 @@ function harness() {
       if (createMode === 'input') throw Object.assign(new Error('Corrige el campo'), { code: 'QUOTE_INPUT_INVALID', requestId: options.requestId });
       const order = { requestId: options.requestId, number: 'MP-QA-COT-0001', branch: 'MP' };
       orders.set(options.requestId, order);
+      if (createMode.endsWith('_UNCONFIRMED')) throw Object.assign(new Error('Lectura pendiente'), { code: createMode, requestId: options.requestId });
       if (createMode === 'after-timeout') throw new Error('lost response');
       if (createMode === 'wrong-id') return { data: { saved: true, quote: { ...order, requestId: 'WRONG-REQUEST-00000001' } } };
       return { data: { saved: true, quote: order } };
@@ -56,6 +57,28 @@ function harness() {
 }
 for (const caps of [null, {}, { ...ready, enabled: 'true' }, { ...ready, contractVersion: 2 }, { ...ready, photosReady: false }, { ...ready, documentsReady: false }]) equal(quoteCapabilitiesReady(caps), false);
 equal(quoteCapabilitiesReady(ready), true);
+for (const code of ['QUOTE_BATCH_UNCONFIRMED', 'ORDER_BATCH_UNCONFIRMED']) {
+  for (const offline of [false, true]) {
+    const h = harness(), manager = h.make();
+    h.setMode(code);
+    if (offline) h.setStatus('offline');
+    const result = await manager.save(body());
+    equal(result.phase, offline ? 'uncertain' : 'confirmed');
+    const writes = h.calls.filter(x => x.action === 'COTIZACION_CREAR');
+    const reads = h.calls.filter(x => x.action === 'COTIZACION_CREACION_ESTADO');
+    equal(writes.length, 1);
+    equal(reads.length, 1);
+    equal(reads[0].payload.requestId, writes[0].options.requestId);
+    equal(JSON.parse(h.durable.getItem(manager.key)).stage, offline ? 'pending' : 'confirmed');
+  }
+}
+{
+  const h = harness(), manager = h.make();
+  h.setCaps({ ...ready, enabled: false, documentsReady: false, reason: 'PDF_ENGINE_NOT_READY' });
+  assert.match((await manager.refresh()).message, /generador de PDF/);
+  equal((await manager.save(body())).canSave, false);
+  equal(h.calls.filter(x => x.action === 'COTIZACION_CREAR').length, 0);
+}
 {
   const h = harness(), m = h.make(); h.setCaps({ ...ready, enabled: false });
   equal((await m.refresh()).phase, 'disabled'); equal((await m.save(body())).phase, 'disabled');
