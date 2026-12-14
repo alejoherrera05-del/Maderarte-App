@@ -39,18 +39,17 @@ function renderSummary(order, payPath, dispatchPath, hasAdjustments) {
   const total = Number(order.total);
   const paid = Number(order.paid);
   const credit = order.credit > 0;
-  const showProgress = total > 0 && Number.isFinite(paid) && order.status !== 'ANULADA';
+  const showProgress = total > 0 && paid > 0 && Number.isFinite(paid) && order.status !== 'ANULADA';
   const percent = showProgress ? Math.min(100, Math.max(0, paid / total * 100)) : 0;
   const progressText = percent > 0 && percent < 1 ? '<1%' :
     percent > 99 && percent < 100 ? '>99%' : Math.round(percent) + '%';
-  const status = [date(order.date), order.city, order.status && humanizeCode(order.status)].filter(Boolean);
+  const status = [order.number || number, order.date && date(order.date), order.status && humanizeCode(order.status)].filter(Boolean);
   const shortcut = (path, section, icon, label, detail) => path ? `
     <a data-shortcut="${section}" href="${escapeHtml(sandboxLink(path))}" title="${detail}">
       <img src="/assets/icons/${icon}.svg" alt="">${label}
     </a>` : '';
   return `<section class="ow-summary od-hero" aria-labelledby="ow-name">
     <div class="ow-identity">
-      <div class="ow-order-id">${escapeHtml(order.number || number)}</div>
       <h1 id="ow-name">${escapeHtml(order.client || 'Cliente sin nombre')}</h1>
       <div class="ow-order-meta">${escapeHtml(status.join(' · '))}</div>
     </div>
@@ -58,10 +57,10 @@ function renderSummary(order, payPath, dispatchPath, hasAdjustments) {
       <div class="ow-due"><span>${credit ? 'Saldo a favor' : 'Saldo pendiente'}</span>
         <strong>${escapeHtml(money(credit ? order.credit : order.balance))}</strong></div>
       ${showProgress ? `<progress aria-label="Porcentaje abonado" value="${percent}" max="100"></progress>` : ''}
-      <div class="ow-paid">
+      ${paid === 0 && Number(order.balance) === total && !credit ? '' : `<div class="ow-paid">
         <span>${hasAdjustments ? 'Abono neto' : 'Abonado'} <b>${escapeHtml(money(order.paid))}</b>${showProgress ? ' · ' + escapeHtml(progressText) : ''}</span>
         <span>Total <b>${escapeHtml(money(order.total))}</b></span>
-      </div>
+      </div>`}
     </div>
     <div class="ow-actions">${shortcut(payPath,'abonos','wallet','Abonar','Registrar abono')}${shortcut(dispatchPath,'remisiones','truck','Remitir','Preparar remisión')}</div>
   </section>`;
@@ -132,10 +131,10 @@ function renderOrder(data, session) {
     ${renderWorkbench(items,order,session)}
     <div class="od-layout ow-support" hidden><div class="od-stack">
     <section class="od-card" data-history="cliente"><details class="order-disclosure"><summary><span>Cliente y acuerdos</span><img src="/assets/icons/caret-down.svg" alt=""></summary><div class="od-kv">${kv('Cliente', order.client)}${kv('Cédula o NIT', order.document)}${kv('Teléfono', order.phone)}${order.alternatePhone ? kv('Segundo teléfono', order.alternatePhone) : ''}${kv('Correo', order.email)}${kv('Ciudad', order.city)}${kv('Dirección de entrega', order.address)}${order.deliveryDate ? kv('Entrega estimada', date(order.deliveryDate)) : ''}${kv('Responsable', order.owner)}${kv('Observaciones', order.notes)}</div></details></section>
-    <section class="od-card ow-history" data-history="abonos">${canReadPayments ? `<div class="od-card-head"><div><h2>Historial de abonos · ${payments.length}</h2>
-      <p>Total ${escapeHtml(money(order.total))} · Abonado ${escapeHtml(money(order.paid))}</p></div>
+    <section class="od-card ow-history" data-history="abonos">${canReadPayments ? `<div class="od-card-head"><div><h2>Historial de abonos</h2>
+</div>
       ${payPath ? operationLink(payPath, 'Registrar abono') : ''}</div>${renderPayments(payments)}` : ''}</section>
-    <section class="od-card ow-history" data-history="remisiones">${canReadRemissions ? `<div class="od-card-head"><div><h2>Remisiones · ${remissions.length}</h2>
+    <section class="od-card ow-history" data-history="remisiones">${canReadRemissions ? `<div class="od-card-head"><div><h2>Remisiones</h2>
       <p>${active ? (pending === 1 ? '1 unidad pendiente de despacho' : escapeHtml(pending) + ' unidades pendientes de despacho') : escapeHtml(humanizeCode(order.status))}</p></div>
       ${dispatchPath ? operationLink(dispatchPath, 'Preparar remisión') : ''}</div>${renderRemissions(remissions)}` : ''}</section></div>
     <aside class="od-stack" data-history="documentos"><section class="od-card"><div class="od-card-head"><h2>Documentos vinculados</h2></div>${quoteLink}${primaryLinks}${!quoteLink && !primaryLinks && !documents.length && data.mediaWorkflow !== 1 ? '<div class="od-empty">Sin archivos todavía.</div>' : ''}${documents.length ? `<details class="order-disclosure order-other-docs"><summary>Otros documentos (${documents.length})</summary>${renderDocuments(documents)}</details>` : ''}</section><div class="order-brand-signature"><img src="/assets/brand/maddy-by-maderarte.svg" alt="Maddy by Maderarte"></div></aside></div>
@@ -169,7 +168,7 @@ guardStandalonePage({
         const original = adjustments.textContent;
         adjustments.title = original;
         adjustments.setAttribute('aria-label', original);
-        adjustments.innerHTML = '<img src="/assets/icons/sliders-horizontal.svg" alt="">Ajustes';
+        adjustments.innerHTML = '<img src="/assets/icons/sliders-horizontal.svg" alt=""><span>Ajustes</span>';
         actions.append(adjustments);
       }
       const tabs = [...root.querySelectorAll('[data-order-section]')];

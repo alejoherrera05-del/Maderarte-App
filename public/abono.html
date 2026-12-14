@@ -38,7 +38,7 @@
             <div class="receipt-outstanding"><dt>Saldo actual</dt><dd id="receipt-balance"></dd>
               <dd class="receipt-meter"><progress id="receipt-progress" aria-label="Proporción abonada de la orden" max="1" value="0"></progress></dd>
             </div>
-            <div><dt>Total de la orden</dt><dd id="receipt-total"></dd></div>
+            <div><dt>Total</dt><dd id="receipt-total"></dd></div>
             <div><dt>Abonado</dt><dd id="receipt-paid"></dd></div>
           </dl>
         </div>
@@ -49,27 +49,28 @@
         <form id="receipt-form" novalidate autocomplete="off">
           <fieldset id="receipt-fields">
             <legend class="sr-only">Registrar abono</legend>
-            <div class="receipt-topline">
-              <label for="receipt-amount">Valor recibido</label>
-              <button id="receipt-full" type="button">Usar saldo total</button>
-            </div>
-            <input id="receipt-amount" type="text" inputmode="numeric" placeholder="$ 0" aria-describedby="receipt-hint" required>
-            <p id="receipt-hint" role="status"></p>
             <div class="receipt-payment-fields">
+              <div>
+                <label for="receipt-amount">Valor recibido</label>
+                <input id="receipt-amount" type="text" inputmode="numeric" placeholder="$ 0" aria-describedby="receipt-hint" required>
+              </div>
               <div><label for="receipt-method">Medio de pago</label>
                 <select id="receipt-method" required>
                   <option value="">Seleccionar</option><option value="EFECTIVO">Efectivo</option>
                   <option value="TRANSFERENCIA">Transferencia</option><option value="TARJETA">Tarjeta</option><option value="ADDI">Addi</option>
                 </select>
               </div>
-              <div><label for="receipt-reference">Referencia <span>(opcional)</span></label><input id="receipt-reference" maxlength="160"></div>
             </div>
-            <label for="receipt-concept">Concepto en el recibo del cliente</label>
+            <p id="receipt-hint" role="status"></p>
+            <button id="receipt-full" type="button">Usar saldo total</button>
+            <label for="receipt-concept">Concepto del recibo</label>
             <textarea id="receipt-concept" maxlength="500" rows="1" placeholder="Abono a la orden de pedido" required></textarea>
             <details class="receipt-note">
-              <summary>Nota interna <span>(opcional)</span></summary>
-              <label for="receipt-internal">Solo para el equipo. No se imprime en el recibo.</label>
-              <textarea id="receipt-internal" rows="2" maxlength="1000"></textarea>
+              <summary>Nota interna y referencia</summary>
+              <label for="receipt-reference">Referencia de pago</label>
+              <input id="receipt-reference" maxlength="160" placeholder="N.º de transacción o comprobante">
+              <label for="receipt-internal">Nota interna <span>· No se imprime</span></label>
+              <textarea id="receipt-internal" rows="1" maxlength="1000" placeholder="Solo para el equipo"></textarea>
             </details>
             <p class="receipt-new-balance" aria-live="polite"><span id="receipt-balance-label">Nuevo saldo</span> <strong id="receipt-next-balance">—</strong></p>
             <p id="receipt-error" class="account-error" role="alert"></p>

@@ -31,7 +31,7 @@
     <section id="remission-entry">
       <section id="remission-account" class="receipt-workspace" hidden aria-label="Despachos de la orden">
         <div class="receipt-client">
-          <div class="account-meta"><a id="remission-order-link"></a><span>Datos de entrega</span></div>
+          <div class="account-meta"><a id="remission-order-link"></a></div>
           <h2 id="remission-client"></h2>
           <p id="remission-address" class="account-detail"></p>
           <p id="remission-contact" class="account-detail"></p>
@@ -47,10 +47,10 @@
             <legend class="sr-only">Preparar remisión</legend>
             <div class="rm-load">
               <div class="receipt-topline">
-                <h2>Salen hoy</h2><button id="remission-all" type="button">Marcar disponibles</button>
+                <h2>Muebles a despachar</h2><button id="remission-all" type="button">Marcar disponibles</button>
               </div>
               <div id="remission-items"></div>
-              <p id="remission-selection" class="rm-selection" aria-live="polite">Ningún mueble seleccionado.</p>
+              <p id="remission-selection" class="rm-selection" aria-live="polite"></p>
             </div>
             <div class="rm-staff">
               <h2>Transporte</h2>
@@ -75,8 +75,11 @@
                 <div id="remission-assistant-people" class="rm-people" aria-label="Operarios favoritos y recientes"></div>
                 <label class="rm-check"><input id="remission-assistant-favorite" type="checkbox">Guardar operario como favorito</label>
               </div>
-              <label for="remission-notes">Indicaciones en la remisión</label>
-              <textarea id="remission-notes" rows="2" maxlength="2000" placeholder="Destino, vehículo o instrucciones"></textarea>
+              <details class="rm-instructions">
+                <summary>Indicaciones de entrega</summary>
+                <label class="sr-only" for="remission-notes">Indicaciones en la remisión</label>
+                <textarea id="remission-notes" rows="1" maxlength="2000" placeholder="Destino, vehículo o instrucciones"></textarea>
+              </details>
               <p class="rm-dispatcher">Despacha <strong id="remission-dispatcher"></strong></p>
               <label class="rm-check rm-physical"><input id="remission-physical" type="checkbox" required>Verifiqué físicamente los muebles y las cantidades que salen.</label>
               <p id="remission-error" class="account-error" role="alert"></p>
