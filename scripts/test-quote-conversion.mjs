@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 import { sandboxRuntime } from './fixtures/owner-sandbox-runtime.mjs';
-import { loadQuoteOrder, conversionNumber } from '../public/js/core/quote-to-order.js';
+import { loadQuoteOrder, conversionNumber, quoteOrderPath } from '../public/js/core/quote-to-order.js';
+{
+  const user = { permissions: ['cotizaciones.read', 'ordenes.*'] };
+  const quote = { number: 'MP-COT-001', status: 'ACTIVA', pdfUrl: 'https://example.invalid/test.pdf' };
+  assert.equal(quoteOrderPath(quote, user), '/pedido.html?cotizacion=MP-COT-001');
+  for (const fields of [{ status: 'ANULADA' }, { status: 'ARCHIVADA' }, { convertedOrder: 'MP-OP-001' },
+    { documents: { complete: false } }, { pdfUrl: '' }, { number: 'MP-COT-001&other=1' }]) {
+    assert.equal(quoteOrderPath({ ...quote, ...fields }, user), '');
+  }
+  assert.equal(quoteOrderPath(quote, { permissions: ['cotizaciones.read', 'ordenes.read'] }), '');
+}
 
 function fixture() {
   const f = sandboxRuntime(); f.start();

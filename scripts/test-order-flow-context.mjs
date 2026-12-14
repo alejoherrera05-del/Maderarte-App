@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { createOrderFlow, orderReturnPath } from '../public/js/core/order-flow-context.js';
+import { createOrderFlow, orderReturnPath, newOperationPath } from '../public/js/core/order-flow-context.js';
 const dom=new JSDOM('<section id="cover"></section><main id="work" hidden><header><a href="/index.html">Atrás</a></header><form></form></main>',{url:'https://app.maderartepopayan.com/produccion.html?op=QA-OP&item=sofa&from=op'});
 Object.assign(globalThis,{window:dom.window,document:dom.window.document});
 const cover=document.getElementById('cover'),workflow=document.getElementById('work');
@@ -10,5 +10,18 @@ assert.equal(orderReturnPath('QA-OP'),'/orden.html?op=QA-OP&item=sofa');assert.e
 flow.fail('No se pudo cargar');assert.equal(workflow.querySelector('button').hidden,false);assert.match(workflow.textContent,/No se pudo cargar/);
 flow.ready();assert(!workflow.classList.contains('order-flow-loading'));assert.equal(workflow.querySelector('.order-flow-status').hidden,true);
 flow.clear();assert.equal(workflow.querySelector('.order-flow-context').hidden,true);
+const sandbox = 'QA-' + 'f'.repeat(32);
+window.history.replaceState(null, '', '/abono.html?op=QA-OP&from=abonos&prueba=' + sandbox);
+assert.equal(orderReturnPath('QA-OP'), '/orden.html?op=QA-OP&seccion=abonos&prueba=' + sandbox);
+assert.equal(orderReturnPath('OTHER'), '/orden.html?op=OTHER&prueba=' + sandbox);
+assert.equal(newOperationPath('/abono.html'), '/abono.html?op=QA-OP&from=abonos&prueba=' + sandbox);
+window.history.replaceState(null, '', '/remision.html?op=QA-OP&item=sofa&agenda=QA-1&from=op');
+assert.equal(newOperationPath('/remision.html'), '/remision.html?op=QA-OP&item=sofa&agenda=QA-1&from=op');
+assert.equal(newOperationPath('/remision.html','OTHER'), '/remision.html?op=OTHER');
+window.history.replaceState(null, '', '/remision.html?remision=QA-RM&from=remisiones');
+assert.equal(orderReturnPath('QA-OP'), '/orden.html?op=QA-OP&seccion=remisiones');
+assert.equal(newOperationPath('/remision.html'), '/remision.html');
+window.history.replaceState(null, '', '/abono.html?recibo=QA-RC&from=https://example.invalid');
+assert.equal(orderReturnPath('QA-OP'), '/orden.html?op=QA-OP');
 window.history.replaceState(null,'','/produccion.html');cover.hidden=false;workflow.hidden=true;createOrderFlow({cover,workflow,label:'Producción'});assert.equal(cover.hidden,false);assert.equal(workflow.hidden,true);
 console.log('Order context: direct loading, retry, return item and independent entrance verified.');

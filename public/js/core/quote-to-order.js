@@ -1,3 +1,16 @@
+import { hasPermission } from './permissions.js';
+
+// Lists have a PDF link, while the detail also carries the authoritative file state.
+// The order form still loads and revalidates the source before allowing a save.
+export function quoteOrderPath(quote, session) {
+  if (!hasPermission(session, 'ordenes.create') || !hasPermission(session, 'ordenes.read')
+    || !hasPermission(session, 'cotizaciones.read') || quote.convertedOrder
+    || !['ACTIVA', 'EMITIDA'].includes(quote.status)
+    || !(quote.documents ? quote.documents.complete === true : /^https:\/\//i.test(quote.pdfUrl || ''))
+    || !/^(MP|TP)-[A-Z0-9-]+-[0-9]+$/.test(quote.number || '')) return '';
+  return '/pedido.html?cotizacion=' + encodeURIComponent(quote.number);
+}
+
 // Quote action -> existing order form with confirmed data.
 export const conversionNumber = search => {
   const params = new URLSearchParams(search);

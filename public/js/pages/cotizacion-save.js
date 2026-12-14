@@ -1,40 +1,17 @@
 import { apiRequest } from '../core/api.js?v=runtime-1';
 import { APP_CONFIG } from '../core/config.js';
-import { currentSandboxId } from '../core/order-sandbox-context.js';
+import { currentSandboxId, sandboxLink } from '../core/order-sandbox-context.js';
 import { createDocumentProgress } from '../core/order-progress.js?v=quote-real-1';
 import { prepareQuoteMedia } from '../core/quote-media.js?v=quote-real-1';
 import { createQuoteSave } from '../core/quote-save.js?v=quote-001';
 import { readSessionSnapshot } from '../core/session.js';
-import { waitForCommercialSession } from '../core/commercial-session.js';
+import { hasPermission } from '../core/permissions.js';
 import { readFurniture, readCommercialValues } from '../core/commercial-form-values.js?v=lifecycle-1';
 
 const value = id => document.getElementById(id)?.value?.trim() || '';
 
-function sessionReady() {
-  const snapshot = readSessionSnapshot();
-  return snapshot?.profile?.uid ? snapshot : null;
-}
-
-const waitForSession = () => waitForCommercialSession(sessionReady, window);
-
-function photoMap() {
-  const map = new Map();
-  document.querySelectorAll('.quote-item').forEach(card => {
-    const id = String(card.dataset.itemId || '');
-    const photos = [...card.querySelectorAll('.quote-photo-thumb img')].map((image, index) => {
-      const dataUrl = String(image.getAttribute('src') || '');
-      const match = /^data:(image\/(?:png|jpeg|webp));base64,/.exec(dataUrl);
-      return match ? { name: `Referencia-${id}-${index + 1}.${match[1] === 'image/png' ? 'png' : match[1] === 'image/webp' ? 'webp' : 'jpg'}`, type: match[1], dataUrl } : null;
-    }).filter(Boolean);
-    map.set(id, photos);
-    map.set(Number(id), photos);
-  });
-  return map;
-}
-
-function collectPayload() {
+function collectPayload(branch) {
   const values = readCommercialValues();
-  const branch = document.getElementById('quote-meta-branch')?.textContent?.trim().toUpperCase() || '';
   const items = [...document.querySelectorAll('.quote-item')].map((card, index) => {
     const item = readFurniture(card, index);
     return {
@@ -67,62 +44,86 @@ function collectPayload() {
   };
 }
 
-function basicValid(payload) {
-  const required = [payload.branch, payload.client.document, payload.client.name, payload.client.phone, payload.client.email, payload.client.address, payload.client.city];
-  if (required.some(item => !String(item || '').trim())) return false;
-  if (!payload.items.length) return false;
-  return payload.items.every(item => item.description && Number.isSafeInteger(item.quantity) && item.quantity > 0 && Number.isSafeInteger(item.unitValue) && item.unitValue > 0)
-    && Number.isSafeInteger(payload.discount) && payload.discount >= 0;
-}
-
-async function bind() {
-  if (APP_CONFIG.preview.enabled || document.body.dataset.commercialDocument !== 'quote') return;
+export function bindQuoteSave({ session, validate, branch, photos, draft, mediaBusy, request = apiRequest,
+  navigate = path => window.location.assign(path) }) {
   const form = document.getElementById('quote-form');
   const button = document.getElementById('quote-submit');
   const note = document.querySelector('.quote-write-note');
-  if (!form || !button || !note) return;
-  const session = await waitForSession();
-  if (!session) return;
-
+  if (!form || !button || !note) return null;
+  if (APP_CONFIG.preview.enabled) {
+    note.textContent = 'Vista de prueba. Puedes revisar el documento sin emitirlo.';
+    return null;
+  }
+  const canCreate = hasPermission(session, 'cotizaciones.create');
+  const gate = document.getElementById('quote-branch-gate');
+  const workspace = document.getElementById('quote-workspace');
+  const recovery = document.createElement('section');
+  recovery.className = 'quote-recovery';
+  recovery.hidden = true;
+  const title = document.createElement('h1');
+  recovery.append(title);
+  gate.before(recovery);
   const progress = createDocumentProgress({ kind: 'quote', mode: 'save' });
   const status = document.createElement('div');
   status.id = 'quote-save-status';
-  status.className = 'quote-draft-status';
+  status.className = 'quote-save-actions';
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
   status.hidden = true;
   note.insertAdjacentElement('afterend', status);
-  const defaultNote = note.textContent;
+  const disabled = new Map();
   let locked = false;
   let manager;
   const disableForm = flag => {
     locked = flag;
-    document.querySelectorAll('#quote-form input, #quote-form select, #quote-form textarea, #quote-form button, #quote-change-branch, [data-quote-branch], #quote-preview-button')
-      .forEach(node => { if (node !== button && !status.contains(node)) node.disabled = flag; });
+    draft()?.setLocked(flag);
+    if (!flag) {
+      for (const [node, previous] of disabled) node.disabled = previous;
+      disabled.clear();
+      return;
+    }
+    document.querySelectorAll('#quote-form input, #quote-form select, #quote-form textarea, #quote-form button, #quote-change-branch, [data-quote-branch], #quote-preview-button, #quote-draft-status button')
+      .forEach(node => {
+        if (node === button || status.contains(node)) return;
+        if (!disabled.has(node)) disabled.set(node, node.disabled);
+        node.disabled = true;
+      });
   };
   const action = (label, handler) => {
     const control = document.createElement('button'); control.type = 'button'; control.className = 'quote-secondary-action'; control.textContent = label;
     control.addEventListener('click', () => void handler()); status.append(control);
   };
-  const openQuote = number => window.location.assign(`/cotizacion-ver.html?cot=${encodeURIComponent(number)}${currentSandboxId() ? `&prueba=${encodeURIComponent(currentSandboxId())}` : ''}`);
+  const openQuote = number => navigate(sandboxLink('/cotizacion-ver.html?cot=' + encodeURIComponent(number)));
 
   function render(state) {
-    if (state.phase === 'confirmed' && state.ownsDraft) {
-      form.dataset.quoteConfirmed = 'true';
-      window.dispatchEvent(new window.Event('maddy:quote-confirmed'));
-    }
+    if (state.phase === 'confirmed' && state.ownsDraft) draft()?.complete();
     disableForm(Boolean(state.locked));
     progress.sync(state);
-    button.disabled = !state.canSave;
+    // The previous receipt may outlive both the tab and its draft. Keep its
+    // actions outside the branch chooser, even when no branch was restored.
+    const recovering = state.locked && state.phase !== 'saving';
+    recovery.hidden = !recovering;
+    gate.hidden = recovering;
+    workspace.hidden = recovering || !branch();
+    if (recovering) {
+      title.textContent = state.number ? 'Cotización ' + state.number : 'Revisar emisión';
+      recovery.append(note, status);
+    } else {
+      button.after(note, status);
+      if (!branch()) gate.classList.remove('is-closed');
+    }
+    button.disabled = !state.canSave || !canCreate;
     button.textContent = state.phase === 'saving' ? 'Emitiendo cotización…' : state.phase === 'documents' ? 'Documentos pendientes' : state.phase === 'confirmed' ? 'Cotización emitida' : 'Emitir cotización';
     button.setAttribute('aria-busy', String(['saving','checking'].includes(state.phase)));
-    note.textContent = ['ready','disabled'].includes(state.phase) ? (state.phase === 'ready' ? 'Al emitir, Maddy asignará el consecutivo real y archivará la cotización en Drive.' : defaultNote) : state.message;
+    note.textContent = !state.locked && !canCreate ? 'Tu cuenta permite consultar cotizaciones. Pide acceso para emitirlas.'
+      : state.phase === 'ready' ? (currentSandboxId() ? 'Emisión de prueba sin validez comercial.' : 'Al emitir, se asignará el número y se generará el PDF.')
+      : state.message;
     status.replaceChildren();
-    status.hidden = state.working === true || !['disabled','uncertain','retry','confirmed','documents','other-tab','blocked','rejected'].includes(state.phase);
+    status.hidden = (!canCreate && !state.locked) || state.canSave || state.working === true || !['disabled','uncertain','retry','confirmed','documents','other-tab','blocked','rejected'].includes(state.phase);
     if (!status.hidden) {
       if (state.phase === 'confirmed') {
         action('Abrir cotización', () => openQuote(state.number));
-        action('Nueva cotización', async () => {
+        if (canCreate && !currentSandboxId()) action('Nueva cotización', async () => {
           const result = await manager.startNew();
           if (result.phase === 'new') window.location.reload();
         });
@@ -136,34 +137,46 @@ async function bind() {
     }
   }
 
-  manager = createQuoteSave({
-    uid: session.profile.uid,
-    scope: currentSandboxId(),
-    request: apiRequest,
-    durable: window.localStorage,
-    temporary: window.sessionStorage,
-    locks: window.navigator.locks,
-    crypto: window.crypto,
-    activeUid: () => readSessionSnapshot()?.profile?.uid || '',
-    onState: render,
-    onProgress: progress.update
-  });
+  try {
+    manager = createQuoteSave({
+      uid: session.profile.uid,
+      scope: currentSandboxId(),
+      request,
+      durable: window.localStorage,
+      temporary: window.sessionStorage,
+      locks: window.navigator.locks,
+      crypto: window.crypto,
+      activeUid: () => readSessionSnapshot()?.profile?.uid || '',
+      onState: render,
+      onProgress: progress.update
+    });
+  } catch {
+    note.textContent = 'No se pudo preparar la recuperación. Revisa el almacenamiento de este navegador antes de emitir.';
+    return null;
+  }
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (locked) return;
-    const payload = collectPayload();
-    if (!basicValid(payload)) return;
+    if (locked || !canCreate || !manager.getState().canSave || !validate()) return;
+    if (mediaBusy() || [...form.querySelectorAll('[data-photo-input]')].some(input => input.files?.length)) {
+      note.textContent = 'Espera a que terminen de cargar las fotos y vuelve a emitir.';
+      return;
+    }
+    const payload = collectPayload(branch());
+    const references = new Map([...photos()].map(([id, values]) => [id, values.map(value => ({ ...value }))]));
     let prepared;
     try {
-      disableForm(true); button.disabled = true;
+      draft()?.save();
+      disableForm(true); button.disabled = true; button.setAttribute('aria-busy', 'true');
       progress.begin();
       progress.update({ step: 'prepare', status: 'running' });
-      prepared = await prepareQuoteMedia(payload, photoMap(), progress.update);
+      prepared = await prepareQuoteMedia(payload, references, progress.update);
       progress.update({ step: 'prepare', status: 'complete' });
     } catch (error) {
       disableForm(false); button.disabled = !manager.getState().canSave;
-      progress.pause(error.message || 'No se pudieron preparar las referencias.'); return;
+      button.setAttribute('aria-busy', 'false');
+      note.textContent = error.message || 'No se pudieron preparar las referencias.';
+      progress.pause(note.textContent); return;
     }
     const result = await manager.save(prepared);
     if (result.phase === 'confirmed') openQuote(result.number);
@@ -174,8 +187,13 @@ async function bind() {
   window.addEventListener('beforeunload', event => {
     if (locked && manager.getState().phase !== 'confirmed') { event.preventDefault(); event.returnValue = ''; }
   });
-  await manager.refresh();
+  const url = new URL(window.location.href);
+  const newQuote = url.searchParams.get('nueva') === '1' && canCreate && !branch();
+  if (url.searchParams.has('nueva')) {
+    url.searchParams.delete('nueva');
+    window.history.replaceState(window.history.state, '', url);
+  }
+  void manager.refresh({ newQuote });
+  return manager;
 }
-
-void bind();
 

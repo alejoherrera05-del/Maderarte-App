@@ -251,3 +251,73 @@
   .np-benefit-date-grid{grid-template-columns:1fr!important}
   .np-benefit-advanced-grid fieldset{grid-template-columns:1fr}
 }
+
+/* Comprobantes y filtros del historial */
+.np-friendly .np-top{gap:18px}
+.np-friendly .np-top>.np-actions{flex-shrink:0}
+.np-friendly .np-tabs button{min-height:44px}
+.np-history{display:grid;grid-template-columns:1.45fr 1fr 1fr 1fr;gap:14px}
+#np-history-options{display:contents}
+#np-history-toggle{display:none}
+.np-history label{display:grid;gap:7px;min-width:0;font-size:14px;font-weight:500;color:#555157}
+.np-history input,.np-history select{min-width:0;max-width:none;min-height:48px;font-size:16px;font-weight:400}
+.np-history-info{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;color:#57535a;font-size:15px;font-variant-numeric:tabular-nums}
+.np-history-info button{padding:8px 12px;min-height:44px;flex-shrink:0;background:transparent;border-color:transparent;color:#85491f}
+.np-receipts{margin-top:4px}
+.np-receipts .np-row{gap:22px;padding:20px 24px;transition:background .16s ease}
+.np-receipts .np-row:focus-visible{outline-offset:-3px}
+.np-receipts .np-row:active{background:#f6f3f1}
+.np-receipts .np-row small{color:#625f64}
+.np-receipts .np-amount{max-width:none}
+.np-badge[data-status]{font-size:14px;font-weight:500;border-radius:999px;padding:5px 10px;background:#fff3e8;color:#824719}
+.np-badge[data-status=PAGADO]{background:#edf6ef;color:#286745}
+.np-badge[data-status=ANULADO]{background:#f1f1f3;color:#57545c}
+.np-open-receipt{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:550;color:#85491f}
+.np-open-receipt span{font-size:22px;font-weight:400}
+@media(max-width:900px){
+  .np-history{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .np-receipts .np-row{gap:16px}
+}
+@media(max-width:640px){
+  .np-friendly .np-top>.np-actions,.np-friendly .np-top #np-new{width:100%}
+  .np-friendly .np-tabs button{flex:auto;padding:10px 4px;font-size:14px}
+  .np-history{margin:18px 0 8px;gap:12px}
+  .np-history>label,.np-history #np-history-options label:first-child{grid-column:1/-1}
+  #np-history-toggle{display:flex;grid-column:1/-1;justify-content:space-between;background:transparent;border:0;color:#85491f;padding:6px 4px}
+  #np-history-toggle::after{content:'+';font-size:21px}
+  #np-history-toggle[aria-expanded=true]::after{content:'−'}
+  #np-history-toggle[aria-expanded=false]+#np-history-options{display:none}
+  .np-receipts .np-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:18px}
+  .np-receipts .np-row-copy{grid-column:1/-1}
+  .np-receipts .np-row small{font-size:14px}
+  .np-receipts .np-amount{text-align:left}
+}
+@media(max-width:380px){
+  .np-friendly .np-app-header .ag-brand .ag-wordmark{display:none}
+  .np-friendly .np-tabs{gap:0;padding:4px}
+  .np-friendly .np-tabs button{padding-inline:2px}
+  .np-history{grid-template-columns:minmax(0,1fr)}
+  .np-receipts .np-row{grid-template-columns:minmax(0,1fr)}
+  .np-receipts .np-amount{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .np-receipts .np-badge{margin-top:0}
+}
+.np-friendly .np-period{display:grid;gap:4px;padding:18px;font-size:15px;line-height:1.45}
+.np-friendly .np-period strong{font-size:19px;font-weight:600}
+.np-friendly .np-period span:last-child{color:#5f5a61}
+.np-friendly .np-lines{font-size:15px;font-variant-numeric:tabular-nums}
+.np-friendly .np-lines td:first-child{padding-right:14px}
+.np-friendly .np-total{flex-wrap:wrap;gap:8px}
+.np-friendly .np-total strong{font-variant-numeric:tabular-nums}
+.np-friendly .np-receipt-state{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;font-size:14px;color:#555157}
+.np-receipt-state .np-badge{margin-top:0}
+.np-friendly #np-pdf-slot{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.np-friendly #np-pdf-slot span{font-size:14px;color:#286745}
+.np-void-action{display:flex;margin:16px 0 0 auto;color:#983426;border-color:transparent}
+.np-friendly .np-dialog-head h2{min-width:0;overflow-wrap:anywhere}
+.np-friendly .np-form :is(.np-grid,label,input,select,textarea){min-width:0}
+@media(max-width:640px){
+  .np-friendly #np-pdf-slot,.np-friendly #np-pdf-slot .np-button,.np-friendly .np-dialog-body .np-actions>.np-button{width:100%}
+  .np-friendly .np-dialog-body .np-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+  .np-friendly #np-pdf-slot span{width:100%;text-align:center}
+  .np-friendly .np-form .np-grid{grid-template-columns:minmax(0,1fr)}
+}

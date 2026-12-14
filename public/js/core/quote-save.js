@@ -10,6 +10,13 @@ export function quoteCapabilitiesReady(value) {
   return value?.contractVersion === 1 && value.enabled === true && value.photosReady === true && value.documentsReady === true;
 }
 
+function capabilityMessage(value) {
+  if (value?.reason === 'PDF_ENGINE_NOT_READY') return 'El generador de PDF no está disponible. Conserva el borrador y vuelve a comprobarlo.';
+  if (value?.contractVersion !== 1) return 'No se pudo comprobar la versión del servicio de cotizaciones. Actualiza Maddy antes de emitir.';
+  if (!value.documentsReady || !value.photosReady) return 'El archivo de fotos y documentos aún no está disponible. Puedes revisar la vista previa.';
+  return 'La emisión está deshabilitada para esta cuenta o sede. Consulta con administración antes de emitir.';
+}
+
 export function createQuoteSave({ uid, request, durable, temporary, locks, crypto, activeUid = () => uid, onState = () => {}, onProgress = () => {}, scope = '' }) {
   if (!uid) throw fail('NO_SESSION', 'Inicia sesión nuevamente.');
   if (scope && !/^QA-[a-f0-9]{32}$/.test(scope)) throw fail('SANDBOX_INVALID', 'Ensayo no válido.');
@@ -17,6 +24,7 @@ export function createQuoteSave({ uid, request, durable, temporary, locks, crypt
   const progress = event => { try { onProgress(event); } catch {} };
   let busy = false;
   let supportsMedia = false;
+  let disabledMessage = '';
   let state = { phase: 'disabled', canSave: false, locked: false, message: '' };
   const notify = (phase, options = {}) => {
     state = { phase, canSave: false, locked: true, message: '', ...options };
@@ -96,6 +104,7 @@ export function createQuoteSave({ uid, request, durable, temporary, locks, crypt
   async function capabilities() {
     sameUser(); const response = await request('COTIZACION_CAPACIDADES', {}); sameUser();
     supportsMedia = response?.data?.photosReady === true;
+    disabledMessage = capabilityMessage(response?.data);
     return quoteCapabilitiesReady(response?.data);
   }
 
@@ -112,9 +121,16 @@ export function createQuoteSave({ uid, request, durable, temporary, locks, crypt
     return uncertain(journal);
   }
 
-  const unavailable = (error, locked = true) => notify('blocked', { locked, message: error?.code === 'NO_SESSION'
-    ? 'La sesión cambió. Vuelve a entrar con la cuenta que inició esta cotización.'
-    : 'No fue posible comprobar la emisión. Conserva esta pestaña y no borres los datos del navegador.' });
+  const unavailable = (error, locked = true) => {
+    const messages = {
+      NO_SESSION: 'La sesión cambió. Vuelve a entrar con la cuenta que inició esta cotización.',
+      RECOVERY_UNSUPPORTED: 'Este navegador no permite proteger la emisión. Abre Maddy en un navegador actualizado.',
+      QuotaExceededError: 'Falta espacio para proteger el envío. Reduce el tamaño de las fotos antes de volver a comprobarlo.',
+      STORAGE_UNAVAILABLE: 'No se pudo guardar una copia de recuperación. Revisa el almacenamiento del navegador.'
+    };
+    return notify('blocked', { locked, message: messages[error?.name] || messages[error?.code]
+      || 'No fue posible comprobar la emisión. Conserva esta pestaña y no borres los datos del navegador.' });
+  };
 
   async function exclusive(task) {
     if (busy) return copy(state);
@@ -133,13 +149,19 @@ export function createQuoteSave({ uid, request, durable, temporary, locks, crypt
     } finally { busy = false; }
   }
 
-  async function refresh() {
+  async function refresh({ newQuote = false } = {}) {
     return exclusive(async () => {
       const journal = getJournal();
-      if (journal) return check(journal);
+      // An explicit "Nueva cotización" can dismiss a previous receipt only.
+      // Pending saves and unfinished documents must always be reconciled first.
+      if (journal) {
+        if (!newQuote || scope || journal.stage !== 'confirmed') return check(journal);
+        temporary.removeItem(key);
+        durable.removeItem(key);
+      }
       const enabled = await capabilities();
       return notify(enabled ? 'ready' : 'disabled', { canSave: enabled, mediaEnabled: supportsMedia, locked: false,
-        message: enabled ? '' : 'La emisión real de cotizaciones todavía está en preparación.' });
+        message: enabled ? '' : disabledMessage });
     });
   }
 
@@ -152,10 +174,16 @@ export function createQuoteSave({ uid, request, durable, temporary, locks, crypt
       const response = await request('COTIZACION_CREAR', command, { requestId: journal.requestId });
       return await accept(response?.data, journal);
     } catch (error) {
-      const rejected = ['QUOTE_INPUT_INVALID','QUOTE_CONTRACT_MISMATCH','QUOTE_PHOTOS_NOT_READY','COMMERCIAL_WRITES_DISABLED','REQUEST_ID_REQUIRED'];
+      // Sheets can commit the batch before Apps Script sees its new rows.
+      // Read once in a fresh request. Never replay a write on a missing reply.
+      if (['QUOTE_BATCH_UNCONFIRMED', 'ORDER_BATCH_UNCONFIRMED'].includes(error?.code)) {
+        try { return await check(journal); } catch { return uncertain(journal); }
+      }
+      const rejected = ['QUOTE_INPUT_INVALID','ORDER_INPUT_INVALID','QUOTE_CONTRACT_MISMATCH','QUOTE_PHOTOS_NOT_READY','COMMERCIAL_WRITES_DISABLED','REQUEST_ID_REQUIRED'];
       if (firstAttempt && error?.requestId === journal.requestId && rejected.includes(error.code)) {
         temporary.removeItem(key); durable.removeItem(key);
-        return notify('rejected', { locked: false, message: error.message || 'Revisa los datos antes de emitir.' });
+        return notify('rejected', { locked: false, canSave: error.code === 'QUOTE_INPUT_INVALID' || error.code === 'ORDER_INPUT_INVALID',
+          message: error.message || 'Revisa los datos antes de emitir.' });
       }
       return uncertain(journal);
     }
@@ -167,7 +195,7 @@ export function createQuoteSave({ uid, request, durable, temporary, locks, crypt
     return exclusive(async () => {
       const journal = getJournal();
       if (journal) return check(journal);
-      if (!await capabilities()) return notify('disabled', { locked: false, message: 'La emisión real aún no está habilitada. Conserva el borrador.' });
+      if (!await capabilities()) return notify('disabled', { locked: false, message: disabledMessage });
       if (snapshot._media?.length && !supportsMedia) return notify('disabled', { locked: false, message: 'El servidor todavía no admite referencias de cotización.' });
       const pending = { version: 1, uid, requestId: `QT-${crypto.randomUUID()}`, digest: await digest(snapshot), stage: 'pending' };
       put(temporary, { uid, requestId: pending.requestId, payload: snapshot });

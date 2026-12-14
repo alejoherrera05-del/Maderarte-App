@@ -6,6 +6,8 @@ import { date, escapeHtml, humanizeCode, money, safeExternalUrl, statusTone } fr
 import { guardStandalonePage } from '../core/page-guard.js';
 import { quoteDateInput, quoteAgeDays, resolveQuotePage } from '../core/quote-tracking.js';
 import { documentSources } from '../core/document-url.js';
+import { hasPermission } from '../core/permissions.js';
+import { quoteOrderPath } from '../core/quote-to-order.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PAGE_SIZE = 50;
@@ -83,8 +85,11 @@ function actionMarkup(item) {
   } else {
     actions.push(`<button class="tracking-action primary" type="button" disabled><img src="/assets/icons/file-text.svg" alt="" aria-hidden="true"><span>PDF pendiente</span></button>`);
   }
-  if (order) {
-    actions.push(`<a class="tracking-action" href="${escapeHtml(withPreview(`/orden.html?op=${encodeURIComponent(order)}`))}"><img src="/assets/icons/clipboard-text.svg" alt="" aria-hidden="true"><span>Ver ${escapeHtml(order)}</span></a>`);
+  const orderPath = quoteOrderPath(item, state.session);
+  if (order && hasPermission(state.session, 'ordenes.read')) {
+    actions.push(`<a class="tracking-action tracking-order" href="${escapeHtml(sandboxLink(withPreview(`/orden.html?op=${encodeURIComponent(order)}`)))}"><img src="/assets/icons/clipboard-text.svg" alt="" aria-hidden="true"><span>Ver ${escapeHtml(order)}</span></a>`);
+  } else if (orderPath) {
+    actions.push(`<a class="tracking-action tracking-order" href="${escapeHtml(sandboxLink(withPreview(orderPath)))}">Pasar a pedido</a>`);
   }
   return `<div class="tracking-card-actions${actions.length === 1 ? ' single' : ''}">${actions.join('')}</div>`;
 }
@@ -261,7 +266,8 @@ function renderShell(root) {
       <div class="tracking-command-copy">
         <div class="tracking-module-path"><span>Gestión comercial</span><b>/</b><span>Cotizaciones</span></div>
         <h1 id="tracking-title">Seguimiento</h1>
-        <p>Un tablero para saber qué propuesta sigue viva, cuánto valor hay en juego y cuál necesita una nueva gestión comercial.</p>
+        <p>Busca una propuesta, consulta su PDF o pásala a pedido.</p>
+        ${hasPermission(state.session, 'cotizaciones.create') ? `<a class="tracking-action tracking-new" href="${escapeHtml(sandboxLink(withPreview('/cotizacion.html?nueva=1')))}">Nueva cotización</a>` : ''}
       </div>
       <aside class="tracking-radar-panel" aria-label="Radar de oportunidades por antigüedad">
         <div class="tracking-radar-head"><div><span>Radar de oportunidades</span><strong>Antigüedad de propuestas abiertas</strong></div><small>Rango visible</small></div>
@@ -309,7 +315,8 @@ function renderShell(root) {
 
 guardStandalonePage({
   permission: 'cotizaciones.read',
-  async render() {
+  async render({ session }) {
+    state.session = session;
     const root = document.getElementById('tracking-app');
     renderShell(root);
     root.hidden = false;

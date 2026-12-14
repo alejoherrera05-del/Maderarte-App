@@ -13,8 +13,8 @@ const MENU_GROUPS = Object.freeze([
         { label: 'Ver órdenes', description: 'Consultar OP, pagos y saldos', href: '/ordenes.html' }
       ] },
       { key: 'cotizaciones', label: 'Cotizaciones', description: 'Crear propuestas y hacer seguimiento', icon: 'file-text', permission: 'cotizaciones.read', options: [
-        { permission: 'cotizaciones.create', label: 'Nueva cotización', description: 'Crear una propuesta con items y referencias', href: '/cotizacion.html' },
-        { label: 'Ver cotizaciones', description: 'Radar comercial por antigüedad y valor', href: '/cotizaciones.html' }
+        { permission: 'cotizaciones.create', label: 'Nueva cotización', description: 'Cotizar muebles y generar el PDF', href: '/cotizacion.html?nueva=1' },
+        { label: 'Ver cotizaciones', description: 'Buscar una propuesta o pasarla a pedido', href: '/cotizaciones.html' }
       ] },
       { key: 'abonos', label: 'Abonos', description: 'Registrar pagos y emitir recibos de caja', icon: 'wallet', permission: 'abonos.read', href: '/abono.html' },
       { key: 'remisiones', label: 'Remisiones', description: 'Buscar una OP y preparar la entrega', icon: 'truck', permission: 'remisiones.read', href: '/remision.html' }

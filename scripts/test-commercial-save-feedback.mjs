@@ -6,9 +6,9 @@ import { JSDOM } from 'jsdom';
 import { createReceiptSave } from '../public/js/core/receipt-save.js';
 import { createRemissionSave } from '../public/js/core/remission-save.js';
 import { createEntrance } from '../public/js/core/maddy-entrance.js';
-import { createOrderFlow, orderReturnPath } from '../public/js/core/order-flow-context.js';
+import { createOrderFlow, orderReturnPath, newOperationPath } from '../public/js/core/order-flow-context.js';
 import { renderSaveFeedback } from '../public/js/core/commercial-save-feedback.js';
-import { money, date, humanizeCode, escapeHtml as esc } from '../public/js/core/format.js';
+import { money, date, dateTime, humanizeCode, escapeHtml as esc } from '../public/js/core/format.js';
 
 const ready={enabled:true,contractVersion:1,photosReady:true,documentsReady:true};
 const gate=()=>{let resolve;const promise=new Promise(r=>{resolve=r;});return {promise,resolve};};
@@ -53,6 +53,7 @@ assert(!document.getElementById('receipt-workflow').hidden);
 assert.match(document.querySelector('.order-flow-status').textContent,/saldo y abonos/);
 caps.resolve();await rendering;
 assert(!document.getElementById('receipt-account').hidden);
+assert(document.getElementById('receipt-form').hidden, 'Read-only accounts see history without a payment form');
 assert.equal(document.getElementById('receipt-back').getAttribute('href'),'/orden.html?op=MP-OP-001&item=sofa');
 vm.runInNewContext("renderSave({phase:'preparing',locked:true,canSave:false,working:true,message:'Comprobando…'});",ctx);
 assert(!document.getElementById('receipt-account').hidden,'save retains order context');
@@ -63,5 +64,79 @@ assert.equal(document.querySelectorAll('.commercial-save-steps [data-complete]')
 vm.runInNewContext("renderSave({phase:'documents',locked:true,canSave:false,working:true,number:'MP-RC-001',message:'Generando PDF…'});",ctx);
 assert.equal(document.querySelectorAll('.commercial-save-steps [data-complete]').length,2);
 assert.equal(document.getElementById('receipt-mode').textContent,'','no repeated status sentence');
-dom.window.close();delete globalThis.window;delete globalThis.document;delete globalThis.requestAnimationFrame;
+dom.window.close();
+
+for(const [page,prefix,kind,section] of [['abono','RECIBO','receipt','abonos'],['remision','REMISION','remission','remisiones']]){
+  const op='MP-OP-0009',uid='synthetic',session={profile:{uid}},calls=[],navigations=[];
+  const html=readFileSync('public/'+page+'.html','utf8');
+  const script=readFileSync('public/js/pages/'+page+'.js','utf8').replace(/^import .*;\r?\n/gm,'');
+  const local=new JSDOM(html,{url:'https://example.invalid/'+page+'.html?op='+op+'&from='+section});
+  const w=local.window,d=w.document;
+  w.scrollTo=()=>{};
+  Object.assign(globalThis,{window:w,document:d});
+  const localStorage=storage(),sessionStorage=storage(),navigator={locks:{request:async(k,o,run)=>run({})}};
+  const location={search:w.location.search,assign:url=>navigations.push(url)};
+  const payload={...account,order:{...account.order,number:op},people:{transporters:[],assistants:[]},canDeliver:true,
+    position:{...account.position,history:[],items:[
+      {id:'one',description:'Mesa de muestra',quantity:3,delivered:0,pending:3,available:1},
+      {id:'two',description:'Silla de muestra',quantity:1,delivered:0,pending:1,available:0}
+    ]}};
+  const env={...ctx,window:{location,localStorage,sessionStorage,navigator,crypto:webcrypto,addEventListener(){}},
+    document:d,location,localStorage,sessionStorage,navigator,createRemissionSave,dateTime,newOperationPath,
+    hasPermission:()=>true,readSessionSnapshot:()=>session,guardStandalonePage:({render})=>{rendering=render({session});},
+    apiRequest:async(action,payloadIn,options)=>{
+      calls.push(action);
+      if(action===prefix+'_CAPACIDADES')return {data:ready};
+      if(action===prefix+'_CUENTA'){
+        if(calls.filter(a=>a===action).length===2)throw Error('Sin conexión de prueba');
+        return {data:payload};
+      }
+      if(action===prefix+'_CREAR')throw Object.assign(Error('Cambio de prueba'),{
+        requestId:options.requestId,code:kind==='receipt'?'RECEIPT_BALANCE_CHANGED':'DELIVERY_CHANGED'
+      });
+      throw Error(action);
+    }};
+  vm.runInNewContext(script,env);
+  await rendering;
+  const field=id=>d.getElementById(kind+'-'+id);
+  assert.deepEqual(calls,[prefix+'_CAPACIDADES',prefix+'_CUENTA'],'Only one capability request at startup');
+  assert.equal(field('back').getAttribute('href'),'/orden.html?op='+op+'&seccion='+section);
+  assert(!field('submit').disabled);
+  if(kind==='remission'){
+    assert(!d.getElementById('rm-select-0').checked,'The OP does not select a physical dispatch');
+    assert(d.getElementById('rm-select-1').disabled,'Pending is not the same as available');
+    d.getElementById('rm-select-0').click();
+    const qty=d.getElementById('rm-qty-0');
+    assert.equal(qty.max,'1');
+    qty.value='2';qty.dispatchEvent(new w.Event('input'));
+    field('form').dispatchEvent(new w.Event('submit',{cancelable:true}));
+    assert.match(field('selection').textContent,/disponible/);
+    assert.equal(calls.length,2,'Excess quantities are stopped before any save request');
+    qty.value='1';field('physical').checked=true;field('transporter').value='Prueba';
+  }else{
+    field('amount').value='20';field('method').value='EFECTIVO';
+  }
+  field('form').dispatchEvent(new w.Event('submit',{cancelable:true}));
+  for(let i=0;i<50&&!field('recovery').querySelector('button');i++)await new Promise(resolve=>setTimeout(resolve,5));
+  const refresh=field('recovery').querySelector('button');
+  assert.match(refresh?.textContent || '',/Actualizar/);
+  refresh.click();await tick();
+  assert.match(field('feedback').textContent,/Sin conexión/);
+  assert(!refresh.disabled,'A failed reread keeps its retry button and OP');
+  refresh.click();await tick();
+  assert.equal(field('submit').disabled,false,'A rejected attempt can be corrected after rereading the OP');
+  assert.equal(calls.filter(a=>a===prefix+'_CREAR').length,1,'Refreshing never repeats a payment or dispatch');
+  const key=vm.runInNewContext('manager.key',env);
+  localStorage.setItem(key,JSON.stringify({version:1,uid,requestId:'fake-request-id-0009',digest:'0'.repeat(64),stage:'confirmed',number:'MP-QA-0001'}));
+  await vm.runInNewContext('account=null; manager.refresh()',env);
+  const next=[...field('recovery').querySelectorAll('button')].find(b=>b.textContent.includes(op));
+  assert.match(field('recovery').textContent,/Último/);
+  assert.ok(next,'A previous confirmation keeps the requested OP visible');
+  assert(localStorage.getItem(key),'Never automatically clear a confirmed journal');
+  next.click();await tick();
+  assert.deepEqual(navigations,['/'+page+'.html?op='+op+'&from='+section]);
+  assert.equal(localStorage.getItem(key),null);
+  local.window.close();
+}
+delete globalThis.window;delete globalThis.document;delete globalThis.requestAnimationFrame;
 console.log('OK · direct OP entry, preserved form, immediate feedback, double-click lock, PDF failure and recovery without duplicate receipts/remissions. Synthetic API only.');

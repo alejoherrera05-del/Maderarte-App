@@ -70,7 +70,26 @@ export function bindPayrollBenefitEditor(form,args){
     model.severance.forEach((p,i)=>{const base=readAmount(form,'sevBase'+i),g=gross(base,p.from,p.to,360),days=payrollDays(p.from,p.to),interest=Math.round(g*days*.12/360),sevCheck=section.querySelector('#np-sev-paid-'+i),intCheck=section.querySelector('#np-int-paid-'+i);if(sevCheck?.checked)form.elements['sevPaid'+i].value=String(g);if(intCheck?.checked)form.elements['intPaid'+i].value=String(interest);section.querySelector('[data-benefit-value="ces-'+i+'"]').textContent=money(Math.max(0,g-readAmount(form,'sevPaid'+i)));section.querySelector('[data-benefit-value="int-'+i+'"]').textContent=money(Math.max(0,interest-readAmount(form,'intPaid'+i)));});
     if(type==='LIQUIDACION'){const vFrom=form.elements.vacationFrom?.value||'',base=readAmount(form,'vacationBase'),g=vFrom?gross(base,vFrom,to,720):0,check=section.querySelector('#np-vac-paid');if(check?.checked)form.elements.vacationPaid.value=String(g);section.querySelector('[data-benefit-value="vac"]').textContent=money(Math.max(0,g-readAmount(form,'vacationPaid')));const needsHistory=payrollDays(from,to)>360;if(submit)submit.disabled=needsHistory&&!vFrom;}
   };
-  section.querySelectorAll('[id^="np-prime-paid-"]').forEach(x=>x.addEventListener('change',refresh));section.querySelectorAll('[id^="np-sev-paid-"]').forEach(x=>x.addEventListener('change',refresh));section.querySelectorAll('[id^="np-int-paid-"]').forEach(x=>x.addEventListener('change',refresh));section.querySelector('#np-vac-paid')?.addEventListener('change',refresh);
+  // Full payment temporarily replaces any manual amount. Undo restores the
+  // amount the user had entered, or zero for an initially checked benefit.
+  const bindPaid=(id,name)=>{
+    const checkbox=section.querySelector('#'+id),input=form.elements[name];
+    if(!checkbox||!input)return;
+    let previous=checkbox.checked?'0':input.value;
+    input.readOnly=checkbox.checked;
+    checkbox.addEventListener('change',()=>{
+      if(checkbox.checked)previous=input.value;
+      else input.value=previous;
+      input.readOnly=checkbox.checked;
+      refresh();
+    });
+  };
+  model.prime.forEach((_,i)=>bindPaid('np-prime-paid-'+i,'primePaid'+i));
+  model.severance.forEach((_,i)=>{
+    bindPaid('np-sev-paid-'+i,'sevPaid'+i);
+    bindPaid('np-int-paid-'+i,'intPaid'+i);
+  });
+  bindPaid('np-vac-paid','vacationPaid');
   section.querySelectorAll('.np-benefit-advanced input').forEach(input=>input.addEventListener('input',refresh));
   const historyButtons=[...section.querySelectorAll('[data-vacation-history]')],coveredLabel=section.querySelector('#np-vacation-covered-label'),covered=section.querySelector('#np-vacation-covered-to'),vacationFrom=form.elements.vacationFrom;
   historyButtons.forEach(button=>button.addEventListener('click',()=>{const mode=button.dataset.vacationHistory;historyButtons.forEach(b=>{const selected=b===button;b.classList.toggle('is-selected',selected);b.setAttribute('aria-pressed',String(selected));});if(mode==='none'){vacationFrom.value=from;if(coveredLabel)coveredLabel.hidden=true;}else{vacationFrom.value='';if(coveredLabel)coveredLabel.hidden=false;covered?.focus();}refresh();}));
