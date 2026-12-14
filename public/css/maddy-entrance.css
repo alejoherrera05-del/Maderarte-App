@@ -10,7 +10,8 @@ body.maddy-entry-page { background:var(--bg); font-family:var(--font-sans); -web
 .maddy-entrance-brand img:first-child { width:28px; height:28px; object-fit:contain; }
 .maddy-entrance-brand img:last-child { width:clamp(130px,32vw,200px); height:auto; }
 .maddy-entrance-content { position:relative; z-index:2; width:calc(100% - 44px); max-width:620px; margin:0 auto; padding:32px 0 24px; }
-.maddy-entrance-eyebrow { margin:0 0 12px; color:#965021; font-size:12px; line-height:1.4; font-weight:500; letter-spacing:.24em; text-transform:uppercase; }
+.maddy-entrance-eyebrow { margin:0 0 12px; color:var(--brand-ink); font-size:12px; line-height:1.4; font-weight:500; letter-spacing:.24em; text-transform:uppercase; }
+.maddy-entrance-eyebrow::before { content:''; display:inline-block; width:20px; height:3px; margin:0 9px 3px 0; background:var(--brand-orange); }
 .maddy-entrance h1 { margin:0 0 30px; font:650 clamp(2.55rem,10.5vw,3.75rem)/1.05 var(--font-sans); letter-spacing:-.045em; overflow-wrap:normal; }
 .maddy-entrance .receipt-search-section { padding:0; }
 .maddy-entrance .clients-search-form { width:100%; margin:0; }
@@ -21,8 +22,8 @@ body.maddy-entry-page { background:var(--bg); font-family:var(--font-sans); -web
 .maddy-entrance input::placeholder { color:#68686d; opacity:1; }
 .maddy-entrance input:focus { box-shadow:none; outline:none; }
 .maddy-entrance .receipt-search:focus-within,.maddy-entrance .clients-search-field:focus-within { outline:2px solid #a65524; outline-offset:3px; }
-.maddy-entrance button[type=submit] { display:grid; place-items:center; flex:none; width:44px; height:44px; min-height:44px; border:0; border-radius:50%; padding:10px; background:#b6672b; cursor:pointer; }
-.maddy-entrance button[type=submit] img { width:24px; height:24px; filter:brightness(0) invert(1); }
+.maddy-entrance button[type=submit] { display:grid; place-items:center; flex:none; width:44px; height:44px; min-height:44px; border:0; border-radius:50%; padding:10px; background:var(--brand-orange); cursor:pointer; }
+.maddy-entrance button[type=submit] img { width:24px; height:24px; filter:brightness(0); }
 .maddy-entrance #remission-clear { position:static; transform:none; flex:none; width:30px; min-height:40px; height:40px; padding:6px; border:0; background:transparent; }
 .maddy-entrance #remission-clear img { width:18px; height:18px; }
 .maddy-entrance :focus-visible { outline:2px solid #a65524; outline-offset:3px; }
@@ -33,14 +34,14 @@ body.maddy-entry-page { background:var(--bg); font-family:var(--font-sans); -web
 .maddy-entrance .receipt-results button { padding:16px 10px; }
 .maddy-entrance .clients-suggestion-copy strong,.maddy-entrance .clients-suggestion-copy span { white-space:normal; overflow-wrap:anywhere; }
 .maddy-entrance-art { position:relative; flex:none; min-height:280px; height:min(128.57vw,calc(100svh - 310px)); width:100%; max-width:660px; margin:auto auto 0; pointer-events:none; }
-.maddy-entrance-folio { position:absolute; inset:15% 0 0; border-radius:0 72px 0 0; background:#282624; }
+.maddy-entrance-folio { position:absolute; inset:15% 0 0; border-radius:0 72px 0 0; background:var(--brand-tint); }
 .maddy-entrance-character { position:absolute; height:100%; max-width:none; width:auto; object-fit:contain; object-position:bottom right; right:-20%; bottom:0; }
-.maddy-entrance-signature { position:absolute; z-index:1; width:clamp(170px,45vw,230px); max-width:none; left:-24px; top:78%; filter:brightness(0) invert(1); }
+.maddy-entrance-signature { position:absolute; z-index:1; width:clamp(170px,45vw,230px); max-width:none; left:-24px; top:78%; filter:brightness(0); }
 .maddy-entrance.is-searching .maddy-entrance-art { display:none; }
 .maddy-entrance.is-searching .maddy-entrance-content { padding-top:20px; }
 .maddy-entrance.is-searching h1 { font-size:2rem; margin-bottom:20px; }
 .maddy-entrance.is-searching .maddy-entrance-eyebrow { display:none; }
-.maddy-new-search { border:1px solid var(--quote-line,#ddd); border-radius:999px; background:#fff; min-height:44px; padding:8px 14px; font:500 14px var(--font-sans); color:#81451e; cursor:pointer; }
+.maddy-new-search { border:1px solid var(--quote-line,#ddd); border-radius:999px; background:#fff; min-height:44px; padding:8px 14px; font:500 14px var(--font-sans); color:var(--brand-ink); cursor:pointer; }
 .maddy-workflow .quote-header-inner { display:flex; flex-wrap:wrap; }
 .maddy-workflow .quote-header-brand { flex:1; }
 .maddy-workflow .receipt-heading>p { font-size:14px; }
