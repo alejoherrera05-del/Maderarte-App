@@ -6,8 +6,8 @@
 #remission-account .account-meta { justify-content:flex-start; }
 #remission-account .receipt-client>:not(.rm-totals) { grid-column:1; }
 .rm-totals { display:flex; flex-wrap:wrap; gap:clamp(12px,2vw,30px); grid-row:1/5; grid-column:2; margin:0; }
-.rm-totals dt { font-size:14px; color:var(--muted); }
-.rm-totals dd { margin:4px 0 0; font-weight:500; font-size:24px; }
+.rm-totals dt { font-size:15px; color:var(--muted); }
+.rm-totals dd { margin:4px 0 0; font-weight:550; font-size:28px; font-variant-numeric:tabular-nums; }
 .rm-totals>div:last-child dd { color:var(--ink); font-weight:600; }
 #remission-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
 #remission-form.is-readonly #remission-fields { display:block; }
@@ -16,17 +16,17 @@
 .rm-load { padding-top:calc(var(--pad) - 10px); }
 .rm-load .receipt-topline { min-height:44px; }
 .rm-staff { border-left:1px solid var(--edge); }
-.rm-staff h2 { font-size:18px; margin:0; font-weight:560; }
+.rm-staff h2 { font-size:19px; margin:0; font-weight:560; }
 .rm-item {
   display:grid; grid-template-columns:22px minmax(0,1fr) auto; align-items:center; gap:0 10px;
   padding:6px 0;
 }
 .rm-item+.rm-item { border-top:1px solid var(--edge); }
 #remission-fields input[type=checkbox] { margin:0; flex:0 0 20px; width:20px; height:20px; accent-color:var(--ink); cursor:pointer; }
-.rm-item label { display:flex; flex-direction:column; justify-content:center; min-height:54px; margin:0; padding:6px 0; font-size:16px; color:var(--ink); cursor:pointer; }
+.rm-item label { display:flex; flex-direction:column; justify-content:center; min-height:56px; margin:0; padding:6px 0; font-size:17px; color:var(--ink); cursor:pointer; }
 .rm-item small { color:var(--muted); font-size:14px; margin-top:3px; font-weight:400; }
 .rm-item.is-available label {
-  display:grid; align-items:center; grid-template-columns:minmax(0,1fr) auto; gap:2px 12px; min-height:46px;
+  display:grid; align-items:center; grid-template-columns:minmax(0,1fr) auto; gap:2px 12px; min-height:52px;
 }
 .rm-item.is-available .rm-item-status { margin-top:0; max-width:15ch; text-align:right; }
 @media(min-width:1001px) {
@@ -41,7 +41,7 @@
 .rm-stepper button:disabled { color:var(--muted); }
 #remission-fields .rm-stepper input { appearance:textfield; text-align:center; width:54px; min-height:42px; background:white; border:1px solid var(--edge); border-radius:10px; padding:4px; }
 .rm-stepper input::-webkit-inner-spin-button { appearance:none; }
-.rm-selection:not(:empty) { padding:12px 0 0; font-size:15px; }
+.rm-selection:not(:empty) { padding:12px 0 0; font-size:16px; }
 .rm-selection.is-selected { color:var(--ink); font-weight:550; }
 .rm-selection.is-invalid { color:var(--danger); }
 .rm-driver { display:grid; grid-template-columns:36% minmax(0,1fr); gap:10px; align-items:end; }
@@ -53,13 +53,13 @@
 }
 .rm-person svg { color:var(--muted); width:19px; height:19px; flex-shrink:0; }
 .rm-person span { display:flex; flex:1; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px; }
-.rm-person small { font-size:13px; color:var(--muted); }
+.rm-person small { font-size:14px; color:var(--muted); }
 .rm-person:hover,.rm-person[aria-pressed=true] { background:var(--field); }
 .rm-options { display:flex; flex-wrap:wrap; column-gap:20px; justify-content:space-between; margin-top:3px; }
 #remission-fields .rm-check { display:flex; align-items:center; gap:9px; min-height:44px; font-size:15px; font-weight:400; margin:0; cursor:pointer; line-height:1.45; }
 #remission-fields .rm-options input[type=checkbox] { flex-basis:17px; width:17px; height:17px; }
 #remission-fields .rm-physical { margin:14px 0; color:var(--ink); }
-.rm-dispatcher { padding:14px 0; font-size:14px; }
+.rm-dispatcher { padding:14px 0; font-size:15px; }
 .rm-dispatcher strong { margin-left:6px; color:var(--ink); font-weight:500; }
 .rm-history-row { padding:12px 0; border-top:1px solid var(--edge); }
 .rm-history-row strong { color:var(--ink); font-weight:550; }
@@ -76,25 +76,26 @@
   .rm-totals { margin-top:16px; justify-content:space-between; gap:4px 10px; }
   .rm-totals>div { display:flex; align-items:baseline; gap:5px; }
   .rm-totals dt { font-size:14px; }
-  .rm-totals dd { font-size:16px; margin-top:0; }
+  .rm-totals dd { font-size:18px; margin-top:0; }
   .rm-load { padding-block:10px; }
   .rm-staff { padding-top:0; border:0; }
   .rm-staff h2 { position:absolute; height:1px; width:1px; overflow:hidden; }
   .rm-item { padding:0; }
-  .rm-selection:not(:empty) { padding-top:6px; font-size:14px; }
+  .rm-selection:not(:empty) { padding-top:6px; font-size:15px; }
   .rm-options { column-gap:8px; }
   .rm-driver label { margin-top:8px; }
   .rm-dispatcher { padding:10px 0 0; }
   #remission-fields .rm-physical { margin:12px 0; }
 }
 @media(max-width:420px) {
-  .rm-load .receipt-topline h2 { font-size:17px; }
+  .rm-load .receipt-topline h2 { font-size:18px; }
   .rm-driver { grid-template-columns:36% minmax(0,1fr); gap:14px; }
-  #remission-fields .rm-options .rm-check { font-size:14px; gap:7px; }
+  #remission-fields .rm-options .rm-check { gap:7px; }
 }
 @media(max-width:370px) {
   .rm-totals { gap:6px; }
-  .rm-totals dt { font-size:13px; }
+  .rm-totals>div { display:block; }
+  .rm-totals dd { margin-top:4px; }
   .rm-driver { grid-template-columns:38% minmax(0,1fr); gap:10px; }
 }
 #remission-search-form>label{font-size:18px;font-weight:500;margin-bottom:16px}
@@ -114,12 +115,12 @@
 .rm-client-heading>div{min-width:0;flex:1}
 .rm-client-heading h2{font-size:18px;font-weight:600;margin:0;overflow-wrap:anywhere}
 .rm-client-heading p{font-size:14px;color:var(--muted);margin:5px 0 0;overflow-wrap:anywhere}
-.rm-client-heading>span{font-size:13px;color:var(--muted);white-space:nowrap}
+.rm-client-heading>span{font-size:14px;color:var(--muted);white-space:nowrap}
 #remission-results .rm-order-option{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 20px;align-items:center;gap:20px;padding:20px 14px;border-top:0;border-bottom:1px solid var(--edge);border-radius:0}
 .rm-order-copy{display:grid;gap:7px;overflow-wrap:anywhere}
 .rm-order-copy strong{font-size:16px;font-weight:600;color:var(--ink)}
 .rm-order-detail{font-size:15px;line-height:1.5;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-#remission-results small{font-size:13px;line-height:1.5}
+#remission-results small{font-size:14px;line-height:1.5}
 .rm-order-option>img{width:20px;height:20px}
 .rm-search button:focus-visible,.rm-order-option:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:600px){.rm-search{flex-wrap:wrap;gap:10px}.rm-search-input{flex-basis:100%}.rm-search>button{width:100%}#remission-results .rm-order-option{padding-inline:0}.rm-client-heading{gap:10px}.rm-client-heading h2{font-size:17px}}

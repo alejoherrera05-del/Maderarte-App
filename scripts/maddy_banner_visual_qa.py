@@ -29,10 +29,12 @@ try:
               const i=document.querySelector('.home-interior'),hero=document.querySelector('.home-hero'),g=document.querySelector('.home-greeting');
               const r=i.getBoundingClientRect(),h=hero.getBoundingClientRect();
               const brand=getComputedStyle(document.documentElement).getPropertyValue('--brand-orange').trim().toLowerCase();
+              const title=g.querySelector('h1'), textBox=title.getBoundingClientRect(), copy=g.getBoundingClientRect();
+              const search=document.querySelector('.home-client');
               const actions=[...document.querySelectorAll('.dashboard-groups [data-menu-key]')];
               const accessible=actions.filter(action=>{
                 const box=action.getBoundingClientRect();
-                return box.height>=48 && box.width>=48 && box.bottom<=innerHeight && box.top>=0 &&
+                return box.height>=88 && box.width>=48 && box.bottom<=innerHeight && box.top>=0 &&
                   action.matches('a[href],button:not(:disabled)') && action.tabIndex>=0 &&
                   action.contains(document.elementFromPoint(box.left+box.width/2,box.top+box.height/2));
               }).map(action=>action.dataset.menuKey);
@@ -51,20 +53,34 @@ try:
               })).map(tool=>tool.innerText);
               return {key:hero.dataset.moment,src:i.getAttribute('src'),width:innerWidth,height:h.height,
                clippedTools,brand,accessible,saturated,icons:icons.length,
+               iconSize:Math.min(...icons.map(node=>node.getBoundingClientRect().width)),
+               headline:parseFloat(getComputedStyle(title).fontSize),
+               search:search.getBoundingClientRect().height, searchHref:search.pathname,
                natural:[i.naturalWidth,i.naturalHeight],density:i.naturalHeight/r.height,greeting:g.innerText,
                overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth,
-               overlap:g.getBoundingClientRect().right>r.left+1&&g.getBoundingClientRect().bottom>r.top+1,
+               // The greeting overlays the empty left side of the illustration. Keep
+               // all text within that column and clear of the character on the right.
+               overlap:copy.right>h.left+.60*h.width || textBox.bottom>h.bottom || title.scrollWidth>title.clientWidth+1 ||
+                [...g.children].some(n=>n.getBoundingClientRect().right>copy.right+1),
                imageHeight:r.height,
                actionsTop:document.querySelector('.dashboard-groups').getBoundingClientRect().top};
             """)
             assert data['key']==key and data['src'].endswith(key+'-v1.png'),data
-            assert data['density']>=2 and not data['overflow'] and not data['overlap'],data
+            assert not data['overflow'] and not data['overlap'],data
+            # 2172×724 native image. The full 390 px desktop banner uses 1.85×,
+            # while tablet and phone retain more than 2×.
+            assert data['density']>= (1.85 if width==1440 else 2),data
+            assert data['iconSize']>=48 and data['search']>=66 and data['searchHref']=='/clientes.html',data
+            assert data['headline']>=34,data
             assert not data['clippedTools'] and data['brand']=='#ff7a18',data
             assert data['icons']>=4 and not data['saturated'],data
             assert data['accessible']==['ventas','cotizaciones','abonos','remisiones'],data
             if width<=390:
-                assert 220<=data['height']<=300 and data['imageHeight']>=150,data
-                assert data['actionsTop']<=375,data
+                assert 258<=data['height']<=300 and data['imageHeight']==data['height'],data
+                assert data['actionsTop']<=485,data
+            else:
+                assert 320<=data['height']<=390 and data['imageHeight']==data['height'],data
+                if width==1440: assert data['height']==390 and data['headline']>=54,data
             driver.execute_async_script("const done=arguments[0];document.querySelector('.home-interior').decode().then(()=>requestAnimationFrame(()=>requestAnimationFrame(done)))")
             driver.save_screenshot(str(out/(key+'-'+str(width)+'-2x.png')))
             records.append(data)
@@ -73,7 +89,7 @@ try:
       window.Date=class extends PreviousDate {constructor(...args){super(...(args.length?args:[instant]))}static now(){return instant}};
       document.dispatchEvent(new Event('visibilitychange'));
     """)
-    wait.until(lambda d:d.execute_script("const h=document.querySelector('.home-hero'),i=h.querySelector('img');return h.dataset.moment==='afternoon'&&i.complete&&i.naturalWidth>0"))
+    wait.until(lambda d:d.execute_script("const h=document.querySelector('.home-hero'),i=h.querySelector('.home-interior');return h.dataset.moment==='afternoon'&&i.src.endsWith('afternoon-v1.png')&&i.complete&&i.naturalWidth>0"))
     assert '13 de septiembre' in driver.find_element('css selector','.home-greeting > p').text
     assert 'Buenas tardes' in driver.find_element('css selector','.home-greeting-welcome').text
     print('RETURN_TO_APP_QA=scene, greeting and date refreshed without reload')

@@ -246,15 +246,15 @@ a { color: inherit; }
 .tracking-control:focus { border-color: rgba(255, 122, 24, .78); background: #fff; box-shadow: 0 0 0 3px rgba(255, 122, 24, .1); }
 .tracking-apply {
   min-width: 118px;
-  height: 48px;
+  min-height: var(--brand-action-height);
   padding: 0 18px;
-  border: 0;
-  border-radius: 14px;
+  border: var(--brand-action-border);
+  border-radius: 12px;
   background: var(--brand-action);
   color: var(--brand-ink);
-  font-size: .84rem;
-  font-weight: 700;
-  box-shadow: 0 9px 22px rgba(255, 122, 24, .16);
+  font-size: 16px;
+  font-weight: 600;
+  box-shadow: var(--brand-action-shadow);
 }
 .tracking-apply:active { transform: scale(.98); }
 

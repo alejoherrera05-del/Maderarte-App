@@ -72,13 +72,13 @@ def audit_home_states(width):
     empty = driver.execute_script("""
       const r=s=>document.querySelector(s).getBoundingClientRect();
       return {viewport:innerWidth, overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth,
-        hero:r('.home-hero').height, actionsTop:r('.dashboard-groups').top,
+        hero:r('.home-hero').height, searchHeight:r('.home-client').height, actionsTop:r('.dashboard-groups').top,
         agenda:r('.home-today').height, toolsBottom:r('.home-tools').bottom};
     """)
     assert not empty['overflow'], empty
     if width <= 760:
-        assert 220 <= empty['hero'] <= 300, empty
-        assert empty['actionsTop'] <= 405, empty
+        assert 258 <= empty['hero'] <= 300, empty
+        assert empty['searchHeight'] >= 66 and empty['actionsTop'] <= 485, empty
     assert empty['agenda'] <= 220, empty
     ready = driver.execute_async_script("""
       const done=arguments[arguments.length-1];
@@ -148,8 +148,9 @@ def check_editor_and_home():
           return {width:innerWidth, overflow:document.documentElement.scrollWidth>innerWidth+1,
             rowHeight:row.getBoundingClientRect().height,
             titleSize:parseFloat(getComputedStyle(row.querySelector('strong')).fontSize),
-            descriptionHidden:getComputedStyle(row.querySelector('.dashboard-menu-copy > span')).display === 'none', iconBackground:getComputedStyle(row.querySelector('.dashboard-menu-icon')).backgroundImage, shortcuts:document.querySelectorAll('.dashboard-groups .dashboard-menu-item').length};''')
-        assert not home['overflow'] and home['rowHeight'] >= 72 and home['titleSize'] >= 14 and home['descriptionHidden'] and home['iconBackground'] == 'none' and home['shortcuts'] == 4, home
+            descriptionSize:parseFloat(getComputedStyle(row.querySelector('.dashboard-menu-copy > span')).fontSize),
+            descriptionVisible:row.querySelector('.dashboard-menu-copy > span').getBoundingClientRect().height > 0, iconBackground:getComputedStyle(row.querySelector('.dashboard-menu-icon')).backgroundImage, shortcuts:document.querySelectorAll('.dashboard-groups .dashboard-menu-item').length};''')
+        assert not home['overflow'] and home['rowHeight'] >= 88 and home['titleSize'] >= 17 and home['descriptionVisible'] and home['descriptionSize'] >= 14 and home['iconBackground'] == 'none' and home['shortcuts'] == 4, home
         driver.save_screenshot(str(PNG.with_name(f'inicio-{width}.png')))
         home['states'] = audit_home_states(width)
         if width == 390:
@@ -159,7 +160,7 @@ def check_editor_and_home():
             wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, '.dashboard-sheet-overlay.active')))
             wait.until(lambda d: d.find_element(By.ID, 'dashboard-dialog-title').text == 'Cotizaciones')
             wait.until(lambda d: d.execute_script("const panel=document.querySelector('.dashboard-sheet-content');const css=getComputedStyle(panel);return css.opacity==='1'&&Math.abs(new DOMMatrixReadOnly(css.transform).m42)<.5;"))
-            assert driver.find_element(By.CSS_SELECTOR, '.dashboard-dialog-option').size['height'] >= 60
+            assert driver.find_element(By.CSS_SELECTOR, '.dashboard-dialog-option').size['height'] >= 78
             driver.save_screenshot(str(PNG.with_name('inicio-opciones-mobile.png')))
         results.append({'editor': editor, 'home': home})
     print('EDITOR_HOME_QA=' + json.dumps(results, ensure_ascii=False))

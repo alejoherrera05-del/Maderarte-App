@@ -7,27 +7,26 @@ import { filterByPermission } from '../core/permissions.js';
 
 const MENU_GROUPS = Object.freeze([
   {
-    key: 'diario', label: 'Día a día', tone: 'orange', primary: true, items: [
-      { key: 'ventas', label: 'Ventas', description: 'Crear una OP o consultar tus ventas', icon: 'clipboard-text', permission: 'ordenes.read', options: [
+    key: 'diario', tone: 'orange', items: [
+      { key: 'ventas', label: 'Ventas', description: 'Crear o consultar pedidos', icon: 'clipboard-text', permission: 'ordenes.read', options: [
         { permission: 'ordenes.create', label: 'Nueva orden', description: 'Registrar una venta y sus muebles', href: '/pedido.html' },
         { label: 'Ver órdenes', description: 'Consultar OP, pagos y saldos', href: '/ordenes.html' }
       ] },
-      { key: 'cotizaciones', label: 'Cotizaciones', description: 'Crear propuestas y hacer seguimiento', icon: 'file-text', permission: 'cotizaciones.read', options: [
+      { key: 'cotizaciones', label: 'Cotizaciones', description: 'Crear y hacer seguimiento', icon: 'file-text', permission: 'cotizaciones.read', options: [
         { permission: 'cotizaciones.create', label: 'Nueva cotización', description: 'Cotizar muebles y generar el PDF', href: '/cotizacion.html?nueva=1' },
         { label: 'Ver cotizaciones', description: 'Buscar una propuesta o pasarla a pedido', href: '/cotizaciones.html' }
       ] },
-      { key: 'abonos', label: 'Abonos', description: 'Registrar pagos y emitir recibos de caja', icon: 'wallet', permission: 'abonos.read', href: '/abono.html' },
-      { key: 'remisiones', label: 'Remisiones', description: 'Buscar una OP y preparar la entrega', icon: 'truck', permission: 'remisiones.read', href: '/remision.html' }
+      { key: 'abonos', label: 'Abonos', description: 'Cobrar y emitir recibos', icon: 'wallet', permission: 'abonos.read', href: '/abono.html' },
+      { key: 'remisiones', label: 'Remisiones', description: 'Preparar una entrega', icon: 'truck', permission: 'remisiones.read', href: '/remision.html' }
     ]
   },
   {
     key: 'operacion', label: 'Más herramientas', tone: 'gold', items: [
-      { key: 'clientes', label: 'Clientes', description: 'Datos, cotizaciones y órdenes', icon: 'users-three', permission: 'clientes.read', href: '/clientes.html' },
       { key: 'produccion', label: 'Producción', description: 'Preparar solicitudes a fábrica', icon: 'stack', permission: 'produccion.read', href: '/produccion.html' },
       
       { key: 'garantias', label: 'Garantías', description: 'Reportes, visitas y reparaciones', icon: 'clipboard-text', permission: 'agenda.read', href: '/garantias.html' },
       { key: 'agenda', label: 'Agenda', description: 'Entregas y compromisos', icon: 'calendar-dots', permission: 'agenda.read', href: '/agenda.html' },
-      { key: 'nomina', label: 'Nómina', description: 'Trabajadores, comprobantes y comisiones', icon: 'wallet', permission: 'nomina.read', href: '/nomina.html' },
+      { key: 'nomina', label: 'Nómina', description: 'Comprobantes y comisiones', icon: 'wallet', permission: 'nomina.read', href: '/nomina.html' },
       { key: 'recaudos', label: 'Recaudos', description: 'Por sede y medio de pago', icon: 'wallet', permission: 'recaudos.read', href: '/recaudos.html' }
       ,{ key: 'facturacion', label: 'Facturación', description: 'Ritmo, meta mínima y control DIAN', icon: 'file-text', permission: 'facturacion.read', href: '/facturacion.html', available: false }
     ]
@@ -49,24 +48,23 @@ function menuItem(item, tone) {
   }
 
   if (item.href) {
-    return `<a class="dashboard-menu-item" data-menu-key="${escapeHtml(item.key)}" href="${escapeHtml(withPreview(item.href))}"${permission}>${core}<img class="dashboard-menu-caret" src="/assets/icons/caret-right.svg" alt="" aria-hidden="true"></a>`;
+    return `<a class="dashboard-menu-item" data-menu-key="${escapeHtml(item.key)}" aria-label="${escapeHtml(item.label)}" href="${escapeHtml(withPreview(item.href))}"${permission}>${core}<img class="dashboard-menu-caret" src="/assets/icons/caret-right.svg" alt="" aria-hidden="true"></a>`;
   }
 
-  return `<button class="dashboard-menu-item" type="button" data-menu-key="${escapeHtml(item.key)}" data-tone="${escapeHtml(tone)}" aria-haspopup="dialog" aria-expanded="false" aria-controls="dashboard-menu-sheet"${permission}>
+  return `<button class="dashboard-menu-item" type="button" data-menu-key="${escapeHtml(item.key)}" aria-label="${escapeHtml(item.label)}" data-tone="${escapeHtml(tone)}" aria-haspopup="dialog" aria-expanded="false" aria-controls="dashboard-menu-sheet"${permission}>
     ${core}<img class="dashboard-menu-caret" src="/assets/icons/caret-right.svg" alt="" aria-hidden="true">
   </button>`;
 }
 
-function menuGroup(group, index) {
-  const expanded = index === 0 ? 'true' : 'false';
-  return `<section class="dashboard-menu-group${group.primary ? ' is-primary' : ''}" data-tone="${escapeHtml(group.tone)}">
-    ${group.primary ? `<h2 class="dashboard-group-heading">${escapeHtml(group.label)}</h2>` : `<button class="dashboard-group-toggle" type="button" aria-expanded="${expanded}" aria-controls="dashboard-group-${escapeHtml(group.key)}">
-      <span>${escapeHtml(group.label)}</span><img src="/assets/icons/caret-down.svg" alt="" aria-hidden="true">
-    </button>`}
-    <div class="dashboard-menu-list" id="dashboard-group-${escapeHtml(group.key)}"${index === 0 ? '' : ' data-mobile-collapsed="true"'}>
-      ${group.items.map(item => menuItem(item, group.tone)).join('')}
-    </div>
+function dailyMenu(group) {
+  const panel = (title, items) => `<section class="dashboard-menu-group" data-tone="${group.tone}">
+    <h2 class="dashboard-group-heading">${escapeHtml(title)}</h2>
+    <div class="dashboard-menu-list">${items.map(item => menuItem(item, group.tone)).join('')}</div>
   </section>`;
+  return `<nav id="dashboard-group-diario" class="dashboard-groups" aria-label="Día a día">
+    ${panel('Gestión', group.items.slice(0, 2))}
+    ${panel('Caja y entregas', group.items.slice(2))}
+  </nav>`;
 }
 
 function findMenuItem(key) {
@@ -101,7 +99,7 @@ function bindDashboardInteractions(session) {
     if(!trigger || !panel || !sheet.classList.contains('active')) return;
     const mobile=window.matchMedia('(max-width: 760px)').matches;
     if(mobile){panel.style.left='';panel.style.top='';return;}
-    const rect=trigger.getBoundingClientRect(), width=Math.min(360,window.innerWidth-32);
+    const rect=trigger.getBoundingClientRect(), width=panel.offsetWidth;
     panel.style.left=Math.max(16,Math.min(rect.left,window.innerWidth-width-16))+'px';
     panel.style.top=Math.max(16,Math.min(rect.bottom+8,window.innerHeight-panel.offsetHeight-16))+'px';
   };
@@ -137,24 +135,6 @@ function bindDashboardInteractions(session) {
     button.addEventListener('click', event => { const item=findMenuItem(button.dataset.menuKey);if(item)openSheet(item,button,event.detail===0); });
   });
 
-  document.querySelectorAll('.dashboard-group-toggle').forEach(toggle => {
-    toggle.addEventListener('click', () => {
-      if (!window.matchMedia('(max-width: 760px)').matches) return;
-      const panel = document.getElementById(toggle.getAttribute('aria-controls'));
-      const nextExpanded = toggle.getAttribute('aria-expanded') !== 'true';
-      if (nextExpanded) {
-        document.querySelectorAll('.dashboard-group-toggle').forEach(otherToggle => {
-          if (otherToggle === toggle) return;
-          otherToggle.setAttribute('aria-expanded', 'false');
-          const otherPanel = document.getElementById(otherToggle.getAttribute('aria-controls'));
-          if (otherPanel) otherPanel.dataset.mobileCollapsed = 'true';
-        });
-      }
-      toggle.setAttribute('aria-expanded', String(nextExpanded));
-      if (panel) panel.dataset.mobileCollapsed = String(!nextExpanded);
-    });
-  });
-
   sheet?.addEventListener('click', event => {
     if (event.target === sheet) closeSheet();
   });
@@ -174,14 +154,20 @@ guardPage({
     const moment = getHomeMoment();
     const year = new Date().getFullYear();
     content.innerHTML = `<section class="dashboard-page">
-      <header class="home-brand" aria-label="Maddy by Maderarte"><img class="home-maddy-logo" src="/assets/brand/maddy-signature.svg" alt="Maddy" width="120" height="62"><img class="home-endorsement" src="/assets/brand/maddy-endorsement.svg" alt="by Maderarte" width="190" height="28"></header>
+      <header class="home-brand" aria-label="Maddy"><img class="home-maddy-logo" src="/assets/brand/maddy-signature.svg" alt="Maddy" width="120" height="62"></header>
       <section class="home-hero" data-moment="${moment.key}" aria-labelledby="dashboard-greeting">
-        <div class="home-greeting"><p>${escapeHtml(moment.dateLabel)}</p><h1 id="dashboard-greeting"><span class="home-greeting-welcome">${escapeHtml(moment.greeting)},</span><span>${escapeHtml(firstName(session.profile))}.</span></h1></div>
+        <div class="home-greeting"><div class="home-endorsement"><img src="/assets/brand/maderarte-logo-2026.webp" alt=""><img src="/assets/brand/maderarte-wordmark-algerian.png" alt="Maderarte"></div><p>${escapeHtml(moment.dateLabel)}</p><h1 id="dashboard-greeting"><span class="home-greeting-welcome">${escapeHtml(moment.greeting)},</span> <span>${escapeHtml(firstName(session.profile))}</span></h1></div>
         <img class="home-interior" src="${moment.image}" alt="${moment.alt}" width="2172" height="724" fetchpriority="high" decoding="async">
       </section>
-      <div class="dashboard-groups">${menuGroup(MENU_GROUPS[0],0)}</div>
+      <a class="home-client" data-menu-key="clientes" data-permission="clientes.read" href="${escapeHtml(withPreview('/clientes.html'))}">
+        <img src="/assets/icons/magnifying-glass.svg" alt="">Buscar cliente<span><img src="/assets/icons/arrow-right.svg" alt=""></span>
+      </a>
+      ${dailyMenu(MENU_GROUPS[0])}
       <section class="home-today" id="home-today" aria-label="Agenda de hoy"></section>
-      <nav class="home-tools" aria-label="Más herramientas">${MENU_GROUPS[1].items.map(item=>menuItem(item,'quiet')).join('')}</nav>
+      <nav class="home-tools" aria-label="Más herramientas">
+        <h2 class="dashboard-group-heading">Más herramientas</h2>
+        <div class="dashboard-menu-list">${MENU_GROUPS[1].items.map(item=>menuItem(item,'quiet')).join('')}</div>
+      </nav>
     </section>
     <footer class="dashboard-footer" aria-label="Información de Maderarte">
       <img class="dashboard-footer-seal" src="/assets/brand/maderarte-logo-2026.webp" alt="" aria-hidden="true">
@@ -195,6 +181,9 @@ guardPage({
         <div class="dashboard-dialog-options" id="dashboard-dialog-options"></div>
       </section>
     </div>`;
+    const profile = document.getElementById('dashboard-profile-button');
+    // Same permission and route as the profile menu.
+    profile?.insertAdjacentHTML('beforebegin', `<a class="dashboard-circle-action home-config" href="${escapeHtml(withPreview('/configuracion.html'))}" aria-label="Configuración" data-permission="config.read"><img src="/assets/icons/gear-six.svg" alt=""></a>`);
     // Agenda already owns reminders on this home; do not duplicate it with a bell.
     document.getElementById('dashboard-notifications-button')?.remove();
     document.getElementById('dashboard-notifications-popover')?.remove();

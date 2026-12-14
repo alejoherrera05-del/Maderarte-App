@@ -22,7 +22,8 @@ body.maddy-entry-page { background:var(--bg); font-family:var(--font-sans); -web
 .maddy-entrance input::placeholder { color:#68686d; opacity:1; }
 .maddy-entrance input:focus { box-shadow:none; outline:none; }
 .maddy-entrance .receipt-search:focus-within,.maddy-entrance .clients-search-field:focus-within { outline:2px solid var(--brand-ink); outline-offset:3px; }
-.maddy-entrance button[type=submit] { display:grid; place-items:center; flex:none; width:48px; height:48px; min-height:48px; border:0; border-radius:14px; padding:12px; color:var(--brand-ink); background:var(--brand-action); cursor:pointer; }
+.maddy-entrance button[type=submit] { display:grid; place-items:center; flex:none; width:48px; height:48px; min-height:48px; border:var(--brand-action-border); box-shadow:var(--brand-action-shadow); border-radius:14px; padding:10px; color:var(--brand-ink); background:var(--brand-action); cursor:pointer; }
+.maddy-entrance button[type=submit]:active { background:var(--brand-pressed); }
 .maddy-entrance button[type=submit] img { width:24px; height:24px; filter:brightness(0); }
 .maddy-entrance #remission-clear { position:static; transform:none; flex:none; width:30px; min-height:40px; height:40px; padding:6px; border:0; background:transparent; }
 .maddy-entrance #remission-clear img { width:18px; height:18px; }

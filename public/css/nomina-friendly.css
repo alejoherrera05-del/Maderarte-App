@@ -255,7 +255,7 @@
 /* Comprobantes y filtros del historial */
 .np-friendly .np-top{gap:18px}
 .np-friendly .np-top>.np-actions{flex-shrink:0}
-.np-friendly .np-tabs button{min-height:44px}
+.np-friendly .np-tabs button{min-height:48px;font-size:clamp(14px,3.9vw,16px)}
 .np-history{display:grid;grid-template-columns:1.45fr 1fr 1fr 1fr;gap:14px}
 #np-history-options{display:contents}
 #np-history-toggle{display:none}
@@ -323,14 +323,14 @@
 }
 /* El historial ya identifica cada comprobante y su estado. */
 .np-friendly .np-top:has(#np-new) h1{font-size:clamp(25px,3vw,34px);font-weight:600;letter-spacing:-.035em}
-.np-friendly .np-button.primary,.np-friendly .np-button.dark{background:var(--brand-action);border-color:transparent;color:var(--brand-ink);box-shadow:none;border-radius:14px}
+.np-friendly .np-button.primary,.np-friendly .np-button.dark{background:var(--brand-action);border:var(--brand-action-border);color:var(--brand-ink);box-shadow:var(--brand-action-shadow);border-radius:12px;font-size:16px;min-height:var(--brand-action-height)}
 .np-friendly .np-button.primary:hover:not(:disabled),.np-friendly .np-button.dark:hover:not(:disabled){background:var(--brand-pressed)}
 .np-friendly .np-tabs{background:#eeefef}
 .np-friendly .np-receipts .np-row{border-color:var(--brand-line)}
 @media(max-width:640px){
  .np-friendly .np-top:has(#np-new) p{display:none}
- .np-friendly .np-top #np-new{min-height:48px;font-size:16px}
+ .np-friendly .np-top #np-new{min-height:var(--brand-action-height);font-size:16px}
  .np-friendly .np-tabs button{min-height:44px}
  .np-friendly .np-receipts .np-row{gap:12px;padding:19px 16px}
- .np-friendly .np-open-receipt{font-size:14px;font-weight:500}
+ .np-friendly .np-open-receipt{font-size:15px;font-weight:500}
 }
