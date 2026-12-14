@@ -72,8 +72,8 @@ def audit_home_states(width):
     """)
     assert not empty['overflow'], empty
     if width <= 760:
-        assert empty['hero'] >= 350, empty
-        # The page intentionally scrolls: readable controls outrank fitting above the fold.
+        assert 220 <= empty['hero'] <= 300, empty
+        assert empty['actionsTop'] <= 405, empty
     assert empty['agenda'] <= 220, empty
     ready = driver.execute_async_script("""
       const done=arguments[arguments.length-1];

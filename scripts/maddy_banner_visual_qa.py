@@ -25,9 +25,24 @@ try:
             handle=driver.execute_cdp_cmd('Page.addScriptToEvaluateOnNewDocument',{'source':script})['identifier']
             driver.get('http://127.0.0.1:4173/index.html?preview=1')
             wait.until(lambda d:d.execute_script("const i=document.querySelector('.home-interior');return i&&i.complete&&i.naturalWidth>0"))
-            data=driver.execute_script("""
+            data=driver.execute_script(r"""
               const i=document.querySelector('.home-interior'),hero=document.querySelector('.home-hero'),g=document.querySelector('.home-greeting');
               const r=i.getBoundingClientRect(),h=hero.getBoundingClientRect();
+              const brand=getComputedStyle(document.documentElement).getPropertyValue('--brand-orange').trim().toLowerCase();
+              const actions=[...document.querySelectorAll('.dashboard-groups [data-menu-key]')];
+              const accessible=actions.filter(action=>{
+                const box=action.getBoundingClientRect();
+                return box.height>=48 && box.width>=48 && box.bottom<=innerHeight && box.top>=0 &&
+                  action.matches('a[href],button:not(:disabled)') && action.tabIndex>=0 &&
+                  action.contains(document.elementFromPoint(box.left+box.width/2,box.top+box.height/2));
+              }).map(action=>action.dataset.menuKey);
+              const icons=[...document.querySelectorAll('.dashboard-menu-icon')];
+              const saturated=icons.filter(icon=>{
+                const style=getComputedStyle(icon),color=style.backgroundColor;
+                const [r,g,b,a=1]=color.match(/[\d.]+/g).map(Number);
+                const scale=color.startsWith('color(srgb')?255:1;
+                return style.backgroundImage!=='none'||(Math.max(r,g,b)-Math.min(r,g,b))*scale*a>70;
+              }).length;
               const tools=[...document.querySelectorAll('.home-tools .dashboard-menu-item.is-disabled')];
               const clippedTools=tools.filter(tool=>tool.offsetWidth && [...tool.querySelectorAll('strong,.dashboard-menu-status,.dashboard-menu-icon img')].some(part=>{
                 const box=part.getBoundingClientRect(), parent=tool.getBoundingClientRect();
@@ -35,7 +50,7 @@ try:
                        (part.tagName==='IMG' && box.width<20);
               })).map(tool=>tool.innerText);
               return {key:hero.dataset.moment,src:i.getAttribute('src'),width:innerWidth,height:h.height,
-               clippedTools,accent:getComputedStyle(document.querySelector('.dashboard-groups .dashboard-menu-icon')).backgroundColor,
+               clippedTools,brand,accessible,saturated,icons:icons.length,
                natural:[i.naturalWidth,i.naturalHeight],density:i.naturalHeight/r.height,greeting:g.innerText,
                overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth,
                overlap:g.getBoundingClientRect().right>r.left+1&&g.getBoundingClientRect().bottom>r.top+1,
@@ -44,8 +59,12 @@ try:
             """)
             assert data['key']==key and data['src'].endswith(key+'-v1.png'),data
             assert data['density']>=2 and not data['overflow'] and not data['overlap'],data
-            assert not data['clippedTools'] and data['accent']=='rgb(255, 122, 24)',data
-            if width<=390:assert data['height']>=350 and data['imageHeight']>=220,data
+            assert not data['clippedTools'] and data['brand']=='#ff7a18',data
+            assert data['icons']>=4 and not data['saturated'],data
+            assert data['accessible']==['ventas','cotizaciones','abonos','remisiones'],data
+            if width<=390:
+                assert 220<=data['height']<=300 and data['imageHeight']>=150,data
+                assert data['actionsTop']<=375,data
             driver.execute_async_script("const done=arguments[0];document.querySelector('.home-interior').decode().then(()=>requestAnimationFrame(()=>requestAnimationFrame(done)))")
             driver.save_screenshot(str(out/(key+'-'+str(width)+'-2x.png')))
             records.append(data)
