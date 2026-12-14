@@ -250,7 +250,7 @@ a { color: inherit; }
   padding: 0 18px;
   border: 0;
   border-radius: 14px;
-  background: var(--track-copper);
+  background: var(--brand-action);
   color: var(--brand-ink);
   font-size: .84rem;
   font-weight: 700;
