@@ -1,3 +1,4 @@
+import { itemIcon } from '../core/furniture-category.js?v=venta-1';
 import {exchangeNumber,prepareExchange} from '../core/order-exchange.js';
 import { sandboxDraftType, bindSandboxBanner } from '../core/order-sandbox-context.js';
 import { apiRequest } from '../core/api.js?v=runtime-1';
@@ -208,11 +209,11 @@ function openBranchGate() {
 function itemMarkup(id) {
   return `<article class="quote-item" data-item-id="${id}">
     <div class="quote-item-head">
-      <div class="quote-item-index"><span data-item-position>01</span><div><strong data-item-caption>Mueble</strong><small data-item-units></small></div></div>
+      <div class="quote-item-index"><img data-sale-art alt="" height="52" width="52"><span data-item-position>01</span><div><strong data-item-caption>Mueble</strong><small data-item-units></small></div></div>
       <button class="quote-remove-item" type="button" data-remove-item>Eliminar</button>
     </div>
     <div class="quote-item-grid quote-item-essential">
-      <div class="quote-field quote-item-description"><label for="quote-item-${id}-description">¿Qué mueble lleva?</label><input id="quote-item-${id}-description" data-field="description" placeholder="Ej. Sala Oslo de 2.10 m" required></div>
+      <div class="quote-field quote-item-description"><label for="quote-item-${id}-description">Descripción del mueble</label><input id="quote-item-${id}-description" data-field="description" placeholder="Ej. Sala Oslo de 2.10 m" required></div>
       <div class="quote-field quote-item-quantity"><label for="quote-item-${id}-quantity">Cantidad</label><input id="quote-item-${id}-quantity" data-field="quantity" type="number" min="1" step="1" value="1" inputmode="numeric" required></div>
       <div class="quote-field quote-item-value"><label for="quote-item-${id}-unitValue">Precio por unidad</label><input id="quote-item-${id}-unitValue" data-field="unitValue" inputmode="numeric" placeholder="$ 0" required></div>
       <div class="quote-item-line-total"><span>Total de este mueble</span><strong data-line-total>$ 0</strong></div>
@@ -369,6 +370,7 @@ function bindItem(card) {
   });
 
   card.querySelector('[data-field="description"]').addEventListener('input', calculate);
+  card.querySelector('[data-field="category"]').addEventListener('change', calculate);
 
   const photoInput = card.querySelector('[data-photo-input]');
   card.querySelector('[data-add-photos]')?.addEventListener('click', () => photoInput?.click());
@@ -398,7 +400,11 @@ function calculate() {
   [...document.querySelectorAll('.quote-item')].forEach((card, index) => {
     const item = values.items[index];
     card.querySelector('[data-line-total]').textContent = money(item.subtotal);
-    card.querySelector('[data-item-caption]').textContent = item.description || 'Mueble';
+    const icon = card.querySelector('[data-sale-art]');
+    const src = itemIcon(item);
+    if (icon.getAttribute('src') !== src) icon.src = src;
+    icon.hidden = src.endsWith('/stack.svg');
+    card.querySelector('[data-item-caption]').textContent = state.conversion ? item.description : item.category ? card.querySelector('[data-field="category"] option:checked')?.textContent : 'Mueble';
     card.querySelector('[data-item-units]').textContent = state.conversion ? `${item.quantity} × ${money(item.unitValue)}` : '';
     const splitHelp = card.querySelector('[data-quantity-help]');
     if (splitHelp) splitHelp.hidden = !(item.quantity > 1);
@@ -435,6 +441,7 @@ function calculate() {
     }
     const due = document.getElementById('sale-due');
     if (due) due.textContent = money(balance);
+    document.getElementById('sale-due-mobile').textContent = money(balance);
   }
 }
 

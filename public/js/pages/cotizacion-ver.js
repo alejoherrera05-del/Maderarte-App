@@ -1,3 +1,4 @@
+import { itemIcon } from '../core/furniture-category.js?v=venta-1';
 import { sandboxLink, bindSandboxBanner, currentSandboxId } from '../core/order-sandbox-context.js';
 import { apiRequest } from '../core/api.js?v=runtime-1';
 import { guardStandalonePage } from '../core/page-guard.js';
@@ -10,9 +11,9 @@ const money = value => new Intl.NumberFormat('es-CO',{style:'currency',currency:
 const params = new URLSearchParams(location.search);
 const number = String(params.get('cot') || '').trim();
 
-function itemMarkup(item,index){
+function itemMarkup(item){
   const facts=[item.category,item.fabric,item.wood].filter(Boolean).join(' · ');
-  return `<article class="qv-item"><span class="qv-index">${String(index+1).padStart(2,'0')}</span><div><h3>${escapeHtml(item.description||'Mueble')}</h3><p>${escapeHtml([`${item.quantity} × ${money(item.unitValue)}`,facts,item.specifications].filter(Boolean).join(' · '))}</p></div><strong class="qv-item-price">${escapeHtml(money(item.subtotal))}</strong></article>`;
+  return `<article class="qv-item"><img class="qv-picture" src="${itemIcon(item)}" alt="" width="58" height="58"><div><h3>${escapeHtml(item.description||'Mueble')}</h3><p>${escapeHtml([`${item.quantity} × ${money(item.unitValue)}`,facts,item.specifications].filter(Boolean).join(' · '))}</p></div><strong class="qv-item-price">${escapeHtml(money(item.subtotal))}</strong></article>`;
 }
 
 async function resumePdf(button, session) {
@@ -61,14 +62,14 @@ function render(data,session){
   const issued = Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat('es-CO',{dateStyle:'medium',timeZone:'America/Bogota'}).format(date) : '';
   app.innerHTML=`<div class="qv-shell">
     <header class="qv-header">
-      <a class="qv-back" href="/cotizaciones.html" aria-label="Volver a cotizaciones">‹ Volver</a>
+      <a class="qv-back" href="/cotizaciones.html" aria-label="Volver a cotizaciones"><img src="/assets/icons/arrow-left.svg" alt="" width="20" height="20"></a>
       <div class="qv-title"><img src="/assets/brand/maderarte-logo-2026.webp" alt=""><h1>Cotización</h1></div>
       ${canIssue && !currentSandboxId() ? '<a class="qv-action" href="/cotizacion.html?nueva=1">Nueva cotización</a>' : ''}
     </header>
     <section class="qv-card qv-hero">
       <div>
-        <p class="qv-eyebrow">${escapeHtml(data.client || c.name || 'Propuesta comercial')}</p>
-        <h2 class="qv-number">${escapeHtml(data.number)}</h2>
+        <p class="qv-eyebrow">${escapeHtml(data.number)}</p>
+        <h2 class="qv-number">${escapeHtml(data.client || c.name || 'Propuesta comercial')}</h2>
         <p class="qv-meta">${escapeHtml([data.branch,issued].filter(Boolean).join(' · '))}</p>
       </div>
       <div class="qv-total"><small>Total cotizado</small><strong>${escapeHtml(money(data.total))}</strong></div>
@@ -87,8 +88,8 @@ function render(data,session){
           : 'La cotización ya tiene número. Completa el PDF sin volver a emitirla.'}</p>
       </div>
     </section>
-    <section class="qv-card"><h2 class="qv-section-title">Cliente</h2><div class="qv-grid"><div class="qv-field"><small>Nombre</small><strong>${escapeHtml(data.client||c.name||'—')}</strong></div><div class="qv-field"><small>Cédula / NIT</small><strong>${escapeHtml(data.document||c.document||'—')}</strong></div><div class="qv-field"><small>Teléfono</small><strong>${escapeHtml(data.phone||c.phone||'—')}</strong></div><div class="qv-field"><small>Correo</small><strong>${escapeHtml(c.email||'—')}</strong></div><div class="qv-field"><small>Ciudad</small><strong>${escapeHtml(c.city||'—')}</strong></div><div class="qv-field"><small>Dirección</small><strong>${escapeHtml(c.address||data.address||'—')}</strong></div></div></section>
-    <section class="qv-card"><h2 class="qv-section-title">Mobiliario cotizado</h2><div class="qv-items">${items.map(itemMarkup).join('')}</div></section>
+    <section class="qv-card"><h2 class="qv-section-title">Muebles cotizados</h2><div class="qv-items">${items.map(itemMarkup).join('')}</div></section>
+    <details class="qv-card qv-contact"><summary>Datos de contacto</summary><div class="qv-grid"><div class="qv-field"><small>Nombre</small><strong>${escapeHtml(data.client||c.name||'—')}</strong></div><div class="qv-field"><small>Cédula / NIT</small><strong>${escapeHtml(data.document||c.document||'—')}</strong></div><div class="qv-field"><small>Teléfono</small><strong>${escapeHtml(data.phone||c.phone||'—')}</strong></div><div class="qv-field"><small>Correo</small><strong>${escapeHtml(c.email||'—')}</strong></div><div class="qv-field"><small>Ciudad</small><strong>${escapeHtml(c.city||'—')}</strong></div><div class="qv-field"><small>Dirección</small><strong>${escapeHtml(c.address||data.address||'—')}</strong></div></div></details>
     <section class="qv-card"><h2 class="qv-section-title">Resumen</h2><div class="qv-finance"><div><span>Subtotal</span><strong>${escapeHtml(money(data.subtotal))}</strong></div><div><span>Descuento</span><strong>${escapeHtml(money(data.discount))}</strong></div><div><span>Total</span><strong>${escapeHtml(money(data.total))}</strong></div></div>${data.observations?`<p class="qv-note">${escapeHtml(data.observations)}</p>`:''}</section>
   </div>`;
   app.hidden=false;

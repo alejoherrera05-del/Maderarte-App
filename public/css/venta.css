@@ -109,6 +109,9 @@
 #quote-form .quote-item-index > span { width: 34px; height: 34px; font-size: 15px; background: #f1ede8; color: var(--sale-accent); border-radius: 50%; }
 #quote-form .quote-item-index strong { display: block; font-size: 18px; white-space: normal; overflow-wrap: anywhere; font-weight: 600; }
 #quote-form .quote-item-index small { white-space: normal; color: var(--sale-mute); font-size: 15px; max-width: none; }
+#quote-form .quote-item-index img { object-fit: contain; flex: none; border-radius: 10px; }
+#quote-form .quote-item-index img:not([hidden]) + span { display: none; }
+#quote-form .quote-item-index:has(img:not([hidden])) { align-items: center; }
 #quote-form .quote-remove-item { color: #904033; background: none; font-weight: 500; border: 0; padding: 0; min-height: 44px; font-size: 15px; }
 #quote-form .quote-remove-item:disabled { display: none; }
 #quote-form .quote-item-grid { gap: 14px 22px; }
@@ -179,7 +182,13 @@
   #quote-workspace:has(.quote-editor[hidden]) .sale-dock { display: none; }
   .sale-running { min-width: 0; padding: 0; display: grid; text-align: left; background: transparent; border: none; gap: 2px; }
   .sale-running span { color: var(--sale-mute); font-size: 14px; }
-  #sale-total { font-weight: 600; font-size: 21px; color: var(--sale-ink); letter-spacing: -.03em; overflow-wrap: anywhere; }
+  #sale-total, #sale-due-mobile { font-weight: 600; font-size: 21px; color: var(--sale-ink); letter-spacing: -.03em; overflow-wrap: anywhere; }
+  .sale-dock.show-due .sale-running > :nth-child(-n+2), .sale-dock:not(.show-due) .sale-running > :nth-child(n+3) { display: none; }
+  #sale-review #quote-notes { min-height: 68px; height: 72px; }
+  #quote-form .quote-summary-card > .quote-helper { margin: 0 0 10px; }
+  #quote-form .quote-summary-total { padding-block: 10px; }
+  #quote-form .quote-summary-row { padding-block: 6px; }
+  #quote-form .quote-summary-card .quote-discount-field { margin-block: 6px; }
   #quote-app #sale-next { background: var(--sale-accent); color: white; font-size: 16px; font-weight: 550; min-height: 48px; border: none; border-radius: 12px; min-width: min(38vw,190px); padding: 0 12px; }
   #sale-next::after { content: '→'; margin-left: 10px; }
 }
@@ -216,7 +225,6 @@
   #quote-form .order-item-plan-heading { margin-bottom: 4px; }
   #quote-form .quote-item-index { gap: 10px; }
   #quote-form .quote-item-head { flex-direction: row; }
-  #quote-form .quote-payment-fields { gap: 14px; }
 }
 @media (max-width: 365px) {
   #quote-app .quote-header-brand img { display: none; }

@@ -1,5 +1,5 @@
 import { furnitureNextAction } from './production-actions.js';
-import { furnitureIcon } from './furniture-category.js?v=category-images-1';
+import { itemIcon } from './furniture-category.js?v=venta-1';
 import { productState, journeySteps } from './product-journey.js?v=returns-1';
 import { escapeHtml as esc, money } from './format.js';
 import { sandboxLink } from './order-sandbox-context.js';
@@ -20,25 +20,6 @@ function statusLabel(item, order, compact = false) {
   const state = productState(item, order);
   const short = {'Por solicitar a fábrica':'Por solicitar','Disponible para despacho':'Disponible'};
   return `${statusSymbol(state)}<span>${esc(compact ? (short[state.label] || state.label) : state.label)}</span>`;
-}
-
-// Category art is only a navigation cue. A customer's photos live in Referencias.
-const categoryWords = new Map(Object.entries({
-  sala: 'sala', salas: 'sala', sofa: 'sala', sofas: 'sala', sofacama: 'sala', poltrona: 'sala',
-  comedor: 'comedor', comedores: 'comedor', silla: 'silla', sillas: 'silla',
-  mesa: 'mesa', mesas: 'mesa', alcoba: 'alcoba', cama: 'alcoba', camas: 'alcoba',
-  cabecero: 'alcoba', infantil: 'infantil', cuna: 'infantil', oficina: 'oficina',
-  escritorio: 'oficina', complemento: 'complemento'
-}));
-function itemIcon(item) {
-  for (const value of [item.category, item.description]) {
-    const words = String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z]+/);
-    for (const word of words) {
-      const category = categoryWords.get(word);
-      if (category) return furnitureIcon(category);
-    }
-  }
-  return '/assets/icons/stack.svg';
 }
 
 export function renderWorkbench(items, order, session) {

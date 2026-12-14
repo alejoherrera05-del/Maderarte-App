@@ -24,6 +24,10 @@ try:
             page.get_by_role('link',name='Probar cotización',exact=True).click(timeout=60000)
             page.locator('[data-quote-branch="MP"]').click();page.locator('#quote-workspace').wait_for(state='visible')
             expect(page.locator('#quote-client-document')).to_have_value('0000000001')
+            expect(page.locator('.sale-steps [aria-current]')).to_have_text('Cliente')
+            page.locator('.sale-steps [data-sale-go="sale-items"]').click()
+            expect(page.locator('.sale-steps [aria-current]')).to_have_text('Muebles')
+            expect(page.locator('#quote-client-document')).to_have_value('0000000001')
             for i in range(2):
                 if i:page.locator('#quote-add-item').click()
                 card=page.locator('.quote-item').nth(i)
@@ -79,6 +83,16 @@ try:
             expect(page.locator('#quote-discount')).to_have_value('200000')
             assert page.locator('#quote-client-document').evaluate('e=>e.readOnly')
             expect(page.locator('#quote-add-item')).to_be_disabled()
+            expect(page.locator('#sale-more')).not_to_be_visible()
+            page.locator('.sale-contact summary').click()
+            expect(page.locator('#quote-client-document')).to_be_visible()
+            page.locator('.sale-contact summary').click()
+            expect(page.locator('[data-payment-row]')).to_have_count(1)
+            page.locator('[data-payment-method]').select_option('EFECTIVO')
+            page.locator('[data-payment-amount]').fill('1250000')
+            expect(page.locator('#sale-due')).to_contain_text('2.050.000')
+            page.locator('[data-payment-method]').select_option('')
+            page.locator('[data-payment-amount]').fill('')
             expect(page.locator('.quote-photo-thumb img')).to_have_count(1)
             assert api('/__qa/evidence')['counts']['Ordenes_Pedido']==0
             for card in page.locator('.quote-item').all():
@@ -89,7 +103,10 @@ try:
             expect(page.locator('#quote-submit')).to_be_enabled()
             page.locator('#quote-submit').click()
             page.wait_for_url('**/orden.html?**',timeout=60000)
+            # Each tab now preserves its own location. A repeated conversion opens the order itself.
+            order_url=page.url
             page.locator('[data-order-section="4"]').click()
+            expect(page).to_have_url(order_url+'&seccion=documentos')
             source_link=page.get_by_role('link',name='Cotización de origen',exact=False)
             expect(source_link).to_be_visible(timeout=30000)
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
@@ -98,13 +115,12 @@ try:
             assert evidence['counts']['Cotizaciones']==1 and evidence['counts']['Ordenes_Pedido']==1
             assert evidence['counts']['Abonos']==0 and evidence['pdfs']==2
             assert evidence['productionUnchanged'] and not evidence['commercialWrites']
-            order_url=page.url
             source_link.click()
             expect(page.get_by_role('link',name='Ver OP',exact=False)).to_be_visible(timeout=30000)
             expect(page.get_by_role('link',name='Preparar orden de pedido',exact=True)).to_have_count(0)
             page.goto(conversion_url);page.wait_for_url(order_url,timeout=30000)
             assert api('/__qa/evidence')['counts']['Ordenes_Pedido']==1
-            page.get_by_role('link',name='Registrar abono',exact=True).click()
+            page.get_by_role('link',name='Abonar',exact=True).click()
             page.wait_for_url('**/abono.html?**',timeout=30000)
             expect(page.locator('#receipt-account')).to_be_visible(timeout=30000)
             expect(page.locator('#receipt-balance')).to_contain_text('3.300.000')
@@ -141,6 +157,7 @@ try:
                 page.get_by_role('button',name='Nuevo abono',exact=True).click()
                 page.wait_for_url('**/abono.html?prueba=**',timeout=30000)
                 page.goto(order_url)
+                page.locator('[data-order-section="2"]').click()
                 page.get_by_role('link',name='Registrar abono',exact=True).click()
                 expect(page.locator('#receipt-account')).to_be_visible(timeout=30000)
                 expect(page.locator('.receipt-history-row')).to_have_count(payment_index-1)

@@ -72,9 +72,12 @@ export function bindSaleEditor({ fromQuote }) {
       else button.removeAttribute('aria-current');
     });
     dock.hidden = index === steps.length - 1;
+    dock.classList.toggle('show-due', sections[index].id === 'sale-payment');
     next.textContent = steps[index + 1]?.textContent || 'Cierre';
   }
   function track() {
+    // Printing can replace the editor DOM without a page navigation.
+    if (!form.isConnected) return;
     if (id('quote-workspace').hidden || !window.scrollY) { select(0); return; }
     const edge = steps[0].parentElement.getBoundingClientRect().bottom + 30;
     const atEnd = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 3;

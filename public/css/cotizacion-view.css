@@ -29,3 +29,40 @@
 }
 @media (max-width: 410px) { .qv-header .qv-title img { display: none; } }
 @media (max-width: 355px) { .qv-header:has(.qv-action) .qv-title { position: absolute; clip-path: inset(50%); } }
+
+/* Mismo resumen de cliente y valores que en la orden y en caja. */
+.quote-view-page { background: #f5f4f1; color: #282624; }
+.qv-shell { max-width: 1000px; }
+.qv-shell .qv-header { align-items: center; }
+.qv-shell .qv-back { width: 44px; min-height: 44px; padding: 0; border-radius: 50%; }
+.qv-shell .qv-header .qv-action { color: #984c22; background: none; border: 0; min-height: 44px; font-size: 15px; padding: 0 4px; }
+.qv-shell .qv-card { box-shadow: none; border-color: #e5dfd9; border-radius: 16px; }
+.qv-shell .qv-hero { background: #282624; color: white; border: none; gap: 12px; }
+.qv-shell .qv-eyebrow { color: #ffc28f; font-size: 16px; font-weight: 550; margin: 0 0 6px; letter-spacing: 0; }
+.qv-shell .qv-number { font-size: 24px; line-height: 1.25; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.qv-shell .qv-meta, .qv-shell .qv-state, .qv-shell .qv-total small { color: #ede4dd; font-size: 15px; letter-spacing: 0; text-transform: none; }
+.qv-shell .qv-next { grid-column: 1 / -1; }
+.qv-shell .qv-status { font-size: 14px; font-weight: 550; }
+.qv-shell .qv-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.qv-shell .qv-hero .qv-action { border: 1px solid #aba49c; color: white; background: transparent; font-size: 16px; border-radius: 12px; }
+.qv-shell .qv-hero .qv-action-primary { color: #282624; background: #f1b780; border: 0; }
+.qv-shell .qv-section-title, .qv-contact summary { font-size: 19px; letter-spacing: -.018em; text-transform: none; font-weight: 600; color: #282624; }
+.qv-shell .qv-item { grid-template-columns: 58px minmax(0,1fr) auto; gap: 12px; padding: 14px 0; align-items: center; }
+.qv-picture { object-fit: contain; border-radius: 10px; }
+.qv-shell .qv-item-price { grid-column: 3; }
+.qv-shell .qv-item h3 { font-size: 17px; }
+.qv-shell .qv-item p, .qv-shell .qv-field small, .qv-shell .qv-finance span { font-size: 15px; color: #68605b; }
+.qv-shell .qv-item:last-child { padding-bottom: 0; }
+.qv-shell .qv-contact { padding-block: 8px; }
+.qv-contact summary { padding-block: 10px; cursor: pointer; line-height: 24px; }
+.qv-contact .qv-grid { margin-block: 12px; }
+.qv-shell .qv-field strong { overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+  .qv-shell .qv-hero { grid-template-columns: minmax(0,1fr); }
+  .qv-shell .qv-number { font-size: 21px; }
+  .qv-shell .qv-total { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .qv-shell .qv-item { grid-template-columns: 58px minmax(0,1fr); gap: 5px 12px; }
+  .qv-shell .qv-picture { grid-row: 1 / 3; }
+  .qv-shell .qv-item-price { grid-column: 2; }
+  .qv-shell .qv-hero .qv-action { flex: 1 1 100%; min-height: 46px; }
+}

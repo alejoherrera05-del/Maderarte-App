@@ -180,7 +180,9 @@
 .ow-order-tabs {
   display: flex;
   align-items: stretch;
-  justify-content: space-evenly;
+  justify-content: flex-start;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
   gap: 12px;
   padding: 0 var(--op-inset);
   border-bottom: 1px solid var(--op-line);
@@ -189,6 +191,7 @@
 .ow-order-tabs button {
   position: relative;
   display: flex;
+  flex: 1 0 auto;
   align-items: center;
   justify-content: center;
   gap: 9px;
@@ -205,7 +208,7 @@
 .ow-order-tabs button[aria-pressed="true"]::before {
   content: "";
   position: absolute;
-  inset: auto 0 -1px;
+  inset: auto 3px 0;
   height: 3px;
   border-radius: 3px 3px 0 0;
   background: currentColor;
@@ -276,7 +279,7 @@
   .ow-amounts progress { margin: 9px 0 7px; }
   .ow-actions { gap: 7px; }
   .ow-actions > a, .ow-actions > .aj-entry { flex: 1; padding: 10px 6px; gap: 6px; }
-  .ow-order-tabs { justify-content: space-evenly; gap: 0; padding: 0 6px; }
+  .ow-order-tabs { gap: 0; padding: 0 6px; }
   .ow-order-tabs button { flex-direction: column; gap: 5px; padding: 10px 3px; }
   .ow-order-tabs button[data-count]::after { display: none; }
   .order-detail-page .ow-support { padding: 16px; }
@@ -302,7 +305,7 @@
   .ow-tabs { gap: 16px; }
   .ow-specs { grid-template-columns: 1fr; }
 }
-@media (max-width: 364px) {
+@media (max-width: 414px) {
   .ow-order-tabs button[data-compact] span { display: none; }
   .ow-order-tabs button[data-compact]::after {
     content: attr(data-compact);
