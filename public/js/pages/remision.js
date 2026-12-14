@@ -46,13 +46,13 @@ function calculate(){
   if(!account)return;
   const selected=selection(), sum=selected.reduce((n,i)=>n+i.quantity,0);
   const valid=selected.length>0 && selected.length<=100 && selected.every(validQuantity);
-  $('selection').textContent=!selected.length?'Selecciona los muebles que vas a cargar.'
+  $('selection').textContent=!selected.length?''
     : selected.length>100?'Máximo 100 muebles por remisión.'
     : !valid?'Revisa la cantidad disponible de cada mueble.'
     : `${sum===1?'1 unidad seleccionada':sum+' unidades seleccionadas'} en ${selected.length} ${selected.length===1?'mueble':'muebles'}.`;
   $('selection').classList.toggle('is-selected',valid);
   $('selection').classList.toggle('is-invalid',!valid && Boolean(selected.length));
-  $('all').textContent=selected.length?'Quitar selección':'Marcar disponibles';
+  $('all').textContent=selected.length?'Desmarcar':'Marcar disponibles';
   $('physical').disabled=!valid;
   if(!locked){
     $('submit').textContent=valid?'Confirmar despacho · '+sum+(sum===1?' unidad':' unidades'):'Confirmar despacho y crear remisión';
@@ -102,6 +102,7 @@ function renderItems(){
   for(const [index,item] of account.position.items.entries()){
     const row=document.createElement('div'),available=availableUnits(item);
     row.className='rm-item'+(!item.pending&&!item.cancelled?' is-complete':!available?' is-blocked':'');
+    if(available && available===item.pending && !item.cancelled && !item.delivered)row.classList.add('is-available');
     row.dataset.itemId=item.id;
     row.innerHTML=`
       <input type="checkbox" id="rm-select-${index}" ${available?'':'disabled'}>
@@ -200,6 +201,7 @@ async function selectOrder(number){
         fromAgenda=true;
       }
     }
+    $('notes').closest('details').open=Boolean($('notes').value.trim());
     const history=$('history');history.replaceChildren();
     for(const r of [...data.position.history].reverse()){const row=document.createElement('article');row.className='rm-history-row';row.innerHTML=`<strong>${esc(r.number)}</strong><p>${esc(dateTime(r.date))} · Transporta ${esc(r.transporter.name)}</p><p>${esc(r.items.map(i=>i.quantity+' × '+i.description).join(' · '))}</p><a href="${esc(path(r.number))}">Ver remisión y PDF</a>`;history.append(row);}
     $('count').textContent='('+history.children.length+')';

@@ -208,6 +208,9 @@ function openBranchGate() {
 
 function itemMarkup(id) {
   return `<article class="quote-item" data-item-id="${id}">
+    <button class="sale-item-summary" data-edit-line type="button" aria-controls="quote-item-${id}-description">
+      <img alt="" width="44" height="44"><span><strong></strong><small></small></span><span data-amount></span>
+    </button>
     <div class="quote-item-head">
       <div class="quote-item-index"><img data-sale-art alt="" height="52" width="52"><span data-item-position>01</span><div><strong data-item-caption>Mueble</strong><small data-item-units></small></div></div>
       <button class="quote-remove-item" type="button" data-remove-item>Eliminar</button>
@@ -350,6 +353,11 @@ function undoRemoveItem() {
 
 function bindItem(card) {
   const itemId = Number(card.dataset.itemId);
+  card.querySelector('[data-edit-line]').addEventListener('click', () => {
+    card.classList.remove('is-compact');
+    card.querySelector('[data-field="description"]').focus({ preventScroll: true });
+    card.scrollIntoView?.({ block: 'nearest' });
+  });
   card.querySelector('[data-remove-item]')?.addEventListener('click', () => {
     if (document.querySelectorAll('.quote-item').length <= 1) return;
     removeItem(card);
@@ -377,6 +385,25 @@ function bindItem(card) {
   photoInput?.addEventListener('change', async () => {
     await addPhotos(itemId, photoInput.files);
     photoInput.value = '';
+  });
+}
+
+// Close only complete quote lines. Orders keep the delivery agreement in view.
+function summarizeLines() {
+  if (COMMERCIAL_DOCUMENT.isOrder || state.mediaReads) return;
+  const items = readCommercialValues().items;
+  document.querySelectorAll('.quote-item').forEach((card, i) => {
+    const item = items[i];
+    if (!item?.description?.trim() || !Number.isSafeInteger(item.quantity) || item.quantity <= 0 ||
+        !Number.isSafeInteger(item.subtotal) || item.subtotal <= 0 || card.querySelector('[aria-invalid="true"]')) return;
+    const row = card.querySelector('[data-edit-line]');
+    row.querySelector('strong').textContent = item.description;
+    row.querySelector('img').src = itemIcon(item);
+    const photos = state.photos.get(Number(card.dataset.itemId))?.length || 0;
+    row.querySelector('small').textContent = `${item.quantity} × ${money(item.unitValue)}${photos ? ' · ' + photos + (photos === 1 ? ' foto' : ' fotos') : ''}`;
+    row.querySelector('[data-amount]').textContent = money(item.subtotal);
+    row.setAttribute('aria-label', `Editar ${item.description}, ${item.quantity} × ${money(item.unitValue)}, total ${money(item.subtotal)}`);
+    card.classList.add('is-compact');
   });
 }
 
@@ -545,6 +572,8 @@ function bindGlobalInteractions() {
   });
   document.getElementById('quote-change-branch')?.addEventListener('click', openBranchGate);
   document.getElementById('quote-add-item')?.addEventListener('click', () => {
+    state.editor?.summarizeContact();
+    summarizeLines();
     addItem();
     const description = document.querySelector('.quote-item:last-child [data-field="description"]');
     description?.focus({ preventScroll: true });
@@ -577,9 +606,9 @@ function bindGlobalInteractions() {
     list: document.getElementById('quote-client-suggestions'),
     message: document.getElementById('quote-client-message'),
     fields: Object.fromEntries(['name', 'phone', 'alternatePhone', 'email', 'address', 'city'].map(key => [key, document.getElementById(`quote-client-${key}`)])),
-    onSelect: () => {
+    onSelect: explicit => {
       state.clientMode.selected();
-      state.editor?.refreshClient();
+      state.editor?.clientSelected(explicit);
       state.draft?.changed();
     },
     async search(query) {

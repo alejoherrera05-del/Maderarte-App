@@ -22,7 +22,7 @@
 }
 .button { padding: 10px 16px; border: 1px solid transparent; }
 .button:hover:not(:disabled), .icon-button:hover:not(:disabled) { transform: translateY(-1px); }
-.button.primary { background: var(--brand-orange); color: var(--brand-ink); }
+.button.primary { background: var(--brand-action); color: var(--brand-ink); }
 .button.primary:hover:not(:disabled) { box-shadow: 0 3px 12px #18151220; }
 .button.secondary { border-color: var(--line-strong); background: var(--surface); color: var(--text); }
 .button:disabled { opacity: .46; }

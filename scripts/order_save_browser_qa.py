@@ -80,12 +80,19 @@ try:
             assert first.locator('.quote-photo-thumb img').count() == 1
             first.locator('[data-remove-photo]').click()
             first.locator('summary').click()
+            page.locator('#quote-draft-status summary').click()
+            discard = page.get_by_role('button', name='Descartar borrador', exact=True)
+            assert discard.is_visible() and discard.is_enabled()
+            page.locator('#quote-draft-status summary').click()
             page.locator('#quote-submit').click()
             page.get_by_role('button', name='Consultar resultado', exact=True).wait_for()
             assert len(posts) == 1
             assert page.locator('[data-field=description]').first.is_disabled()
             assert page.locator('#quote-preview-button').is_disabled()
-            assert not page.get_by_role('button', name='Descartar borrador', exact=True).is_enabled()
+            # The pending-save modal blocks interaction with the closed draft menu.
+            assert page.locator('dialog.order-progress-dialog[open]').is_visible()
+            locked_discard = page.locator('#quote-draft-status button')
+            assert locked_discard.text_content() == 'Descartar borrador' and locked_discard.is_disabled()
             cmd = posts[0]['payload']
             assert cmd['payments'][0]['internalNote'] == 'PRIVADO-NO-PDF-QA'
             assert cmd['client']['document'] == '000000001'
@@ -114,6 +121,9 @@ try:
             page.evaluate("for(const k of Object.keys(localStorage)) if(k.startsWith('maderarte.order-save.')) localStorage.removeItem(k)")
             page.goto('http://127.0.0.1:4173/pedido.html')
             page.locator('[data-quote-branch="MP"]').click()
+            assert not page.locator('#quote-client-name').is_visible()
+            page.locator('#sale-enter-contact').click()
+            assert page.locator('#quote-client-document').evaluate('el => document.activeElement === el')
             page.locator('#quote-client-name').fill('Borrador sin activar')
             assert page.locator('#quote-submit').is_disabled()
             assert page.locator('#quote-preview-button').is_enabled()

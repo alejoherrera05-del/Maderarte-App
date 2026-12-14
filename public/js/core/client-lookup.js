@@ -81,7 +81,7 @@ export function bindClientLookup({ input, list, message, fields, search, load, o
         filled.set(key, field.value);
       }
       say('Cliente seleccionado. Verifica sus datos antes de continuar.');
-      onSelect();
+      onSelect(explicit);
     } catch (error) {
       if (token !== revision) return;
       if (error.code === 'CLIENT_DOCUMENT_AMBIGUOUS') ambiguous();

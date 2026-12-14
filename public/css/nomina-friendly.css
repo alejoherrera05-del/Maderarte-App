@@ -5,7 +5,7 @@
 .np-friendly-guide strong{font-size:16px;font-weight:600}
 .np-friendly-guide span{font-size:14px;line-height:1.5;color:var(--np-muted);text-align:right}
 .np-friendly .np-run-person{transition:background .18s ease,border-color .18s ease}
-.np-friendly .np-run-person:not(.np-friendly-paid)>.np-button.primary{box-shadow:0 8px 24px #ff7a1820}
+.np-friendly .np-run-person:not(.np-friendly-paid)>.np-button.primary{box-shadow:none}
 .np-friendly .np-run-person.np-friendly-paid{background:#f8f8f9}
 .np-friendly .np-run-person.np-friendly-paid .np-run-name,.np-friendly .np-run-person.np-friendly-paid .np-run-value{opacity:.72}
 .np-friendly .np-run-person.np-friendly-paid>.np-button{background:#fff;border-color:#dedee2;color:#454348}
@@ -320,4 +320,17 @@
   .np-friendly .np-dialog-body .np-actions{display:grid;grid-template-columns:minmax(0,1fr)}
   .np-friendly #np-pdf-slot span{width:100%;text-align:center}
   .np-friendly .np-form .np-grid{grid-template-columns:minmax(0,1fr)}
+}
+/* El historial ya identifica cada comprobante y su estado. */
+.np-friendly .np-top:has(#np-new) h1{font-size:clamp(25px,3vw,34px);font-weight:600;letter-spacing:-.035em}
+.np-friendly .np-button.primary,.np-friendly .np-button.dark{background:var(--brand-action);border-color:transparent;color:var(--brand-ink);box-shadow:none;border-radius:14px}
+.np-friendly .np-button.primary:hover:not(:disabled),.np-friendly .np-button.dark:hover:not(:disabled){background:var(--brand-pressed)}
+.np-friendly .np-tabs{background:#eeefef}
+.np-friendly .np-receipts .np-row{border-color:var(--brand-line)}
+@media(max-width:640px){
+ .np-friendly .np-top:has(#np-new) p{display:none}
+ .np-friendly .np-top #np-new{min-height:48px;font-size:16px}
+ .np-friendly .np-tabs button{min-height:44px}
+ .np-friendly .np-receipts .np-row{gap:12px;padding:19px 16px}
+ .np-friendly .np-open-receipt{font-size:14px;font-weight:500}
 }

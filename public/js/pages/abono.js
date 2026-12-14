@@ -43,7 +43,7 @@ function calculate(){
   $('receipt-hint').textContent=!invalid?'':amount>balance
     ? 'Supera el saldo por '+money(amount-balance)+'. Revisa el valor recibido.'
     : 'Usa pesos enteros y un valor mayor que cero.';
-  $('receipt-next-balance').textContent=invalid?'—':money(balance-(valid?amount:0));
+  $('receipt-next-balance').textContent=valid?money(balance-amount):'—';
   $('receipt-balance-label').textContent=settled?'Quedará a paz y salvo':'Nuevo saldo';
   $('receipt-next-balance').parentElement.classList.toggle('is-paid',settled);
   if(!locked){
@@ -54,6 +54,9 @@ function calculate(){
 }
 function bindPaymentFields(){
   const input=$('receipt-amount');
+  for(const id of ['receipt-reference','receipt-internal']){
+    $(id).addEventListener('input',()=>{if($(id).value.trim())$(id).closest('details').open=true;});
+  }
   $('receipt-form').addEventListener('input',()=>{error('');calculate();});
   // Enter avanza al siguiente dato. Guardar requiere activar el botón.
   $('receipt-form').addEventListener('keydown',event=>{
@@ -190,17 +193,17 @@ async function selectOrder(number){
     $('receipt-client-id').textContent=[data.order.document,data.order.phone].filter(Boolean).join(' · ');
     $('receipt-count').textContent='('+data.payments.length+')';
     $('receipt-history').parentElement.open=Boolean(data.payments.length && (!manager?.getState().canSave || !data.position.balance || !data.canReceive || window.innerWidth>830));
-    $('receipt-internal').closest('details').open=false;
     $('receipt-back').href=orderReturnPath(number);$('receipt-back').setAttribute('aria-label','Volver a la orden');
     for(const key of ['total','paid','balance'])$('receipt-'+key).textContent=money(data.position[key]);
     const progress=$('receipt-progress');
-    progress.parentElement.hidden=!data.position.total;
+    progress.parentElement.hidden=!data.position.paid || !data.position.total;
     progress.max=data.position.total || 1;
     progress.value=data.position.paid;
     const history=$('receipt-history');history.replaceChildren();
     history.parentElement.hidden=!data.payments.length;
     for(const p of data.payments){const row=document.createElement('div');row.className='receipt-history-row';row.innerHTML=`<div>${esc(p.number)}<small>${esc(date(p.date))} · ${esc(humanizeCode(p.method))}${p.comment?' · '+esc(p.comment):''}</small></div><div><strong>${esc(money(p.value))}</strong></div>`;action(row.lastElementChild,'Ver recibo',()=>window.location.assign(receiptPath(p.number)));history.append(row);}
     $('receipt-form').reset();$('receipt-concept').value='Abono a la orden '+number;error('');
+    $('receipt-internal').closest('details').open=Boolean($('receipt-internal').value.trim() || $('receipt-reference').value.trim());
     if(manager?.getState().phase==='rejected')await manager.refresh();
     if(ticket!==sequence)return;
     $('receipt-feedback').textContent='';

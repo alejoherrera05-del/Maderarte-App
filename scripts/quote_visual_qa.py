@@ -30,6 +30,11 @@ def close_preview():
     wait.until(EC.invisibility_of_element_located((By.ID, 'quote-preview-overlay')))
 
 def setv(node, text):
+    folded = node.find_elements(By.XPATH, 'ancestor::article[contains(@class,"is-compact")]')
+    if folded:
+        edit = folded[0].find_element(By.CSS_SELECTOR, '[data-edit-line]')
+        driver.execute_script("arguments[0].scrollIntoView({block:'center'});", edit)
+        edit.click()
     details = node.find_elements(By.XPATH, 'ancestor::details[1]')
     if details and not details[0].get_attribute('open'):
         summary = details[0].find_element(By.TAG_NAME, 'summary')
@@ -72,8 +77,8 @@ def audit_home_states(width):
     """)
     assert not empty['overflow'], empty
     if width <= 760:
-        assert empty['hero'] >= 350, empty
-        # The page intentionally scrolls: readable controls outrank fitting above the fold.
+        assert 220 <= empty['hero'] <= 300, empty
+        assert empty['actionsTop'] <= 405, empty
     assert empty['agenda'] <= 220, empty
     ready = driver.execute_async_script("""
       const done=arguments[arguments.length-1];
@@ -393,15 +398,22 @@ try:
     wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR,'[data-quote-branch="MP"]'))).click()
     wait.until(EC.visibility_of_element_located((By.ID,'quote-workspace')))
     driver.execute_script("document.getElementById('quote-meta-number').textContent='MP-0251';document.getElementById('quote-meta-date').textContent='04 de sept de 2026';document.getElementById('quote-meta-advisor').textContent='Alejandro Herrera';")
+    driver.find_element(By.ID, 'sale-enter-contact').click()
     for id_, val in [('quote-client-name','María Fernanda López'),('quote-client-document','1061760852'),('quote-client-phone','3125559081'),('quote-client-email','mariafernanda@email.com'),('quote-client-address','Cra. 8 # 12-44, Apto 705'),('quote-client-city','Popayán')]:
         setv(driver.find_element(By.ID,id_), val)
 
     cards=driver.find_elements(By.CSS_SELECTOR,'.quote-item')
     fill(cards[0],'Sofá Oslo 2.10 m','SALA',1,'Bouclé marfil de textura media','Patas en poliuretano champaña satinado','Medidas 2.10 x 0.88 m. Espuma de alta densidad, estructura en madera inmunizada y cojines decorativos incluidos.',3800000)
-    driver.find_element(By.ID,'quote-add-item').click(); wait.until(lambda d: len(d.find_elements(By.CSS_SELECTOR,'.quote-item'))==2)
+    add = driver.find_element(By.ID,'quote-add-item')
+    driver.execute_script("arguments[0].scrollIntoView({block:'center'});", add)
+    add.click()
+    wait.until(lambda d: len(d.find_elements(By.CSS_SELECTOR,'.quote-item'))==2)
     cards=driver.find_elements(By.CSS_SELECTOR,'.quote-item')
     fill(cards[1],'Poltrona Nova giratoria','SALA',2,'Lino premium tono taupe','Base metálica negro mate y detalles en nogal','Asiento envolvente, espuma de alta resiliencia, respaldo ergonómico y costura perimetral decorativa.',1150000)
-    driver.find_element(By.ID,'quote-add-item').click(); wait.until(lambda d: len(d.find_elements(By.CSS_SELECTOR,'.quote-item'))==3)
+    add = driver.find_element(By.ID,'quote-add-item')
+    driver.execute_script("arguments[0].scrollIntoView({block:'center'});", add)
+    add.click()
+    wait.until(lambda d: len(d.find_elements(By.CSS_SELECTOR,'.quote-item'))==3)
     cards=driver.find_elements(By.CSS_SELECTOR,'.quote-item')
     fill(cards[2],'Mesa de centro Mandala','COMPLEMENTO',1,'Acabado protector semimate transparente','Madera tono nogal con tallado artesanal','Mesa redonda de 90 cm de diámetro, base robusta tallada y acabado poliuretano de alta resistencia.',1200000)
     setv(driver.find_element(By.ID,'quote-discount'),300000)

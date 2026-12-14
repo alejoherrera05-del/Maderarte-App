@@ -33,7 +33,7 @@ export function bindFormDraft({ session, type, capture, restore, root = document
     } catch { /* The save journal still prevents another submission. */ }
     status?.replaceChildren();
   }
-  const tell = message => {
+  const tell = (message, saved = false) => {
     if (!status) return;
     const copy = root.createElement('span');
     copy.textContent = message;
@@ -52,7 +52,14 @@ export function bindFormDraft({ session, type, capture, restore, root = document
       dirty = false;
       window.location.reload();
     });
-    status.replaceChildren(copy, discard);
+    status.classList.toggle('is-saved', saved);
+    if (saved && status.closest('.quote-shell')) {
+      const menu = root.createElement('details');
+      const summary = root.createElement('summary');
+      summary.textContent = 'Borrador guardado';
+      menu.append(summary, copy, discard);
+      status.replaceChildren(menu);
+    } else status.replaceChildren(copy, discard);
   };
   function save() {
     if (recovering || !dirty || locked || completed || blocked) return;
@@ -70,7 +77,7 @@ export function bindFormDraft({ session, type, capture, restore, root = document
       expected = raw;
       safe = true;
       try { if (legacyStorage !== storage) legacyStorage.removeItem(key); } catch { /* Durable copy confirmed. */ }
-      tell(`Guardado en este dispositivo · ${new Date(savedAt).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}`);
+      tell(`Guardado en este dispositivo · ${new Date(savedAt).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}`, true);
     } catch {
       safe = false;
       // setItem is atomic: preserve the last confirmed copy on quota failures.
