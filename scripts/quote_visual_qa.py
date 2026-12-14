@@ -30,6 +30,11 @@ def close_preview():
     wait.until(EC.invisibility_of_element_located((By.ID, 'quote-preview-overlay')))
 
 def setv(node, text):
+    folded = node.find_elements(By.XPATH, 'ancestor::article[contains(@class,"is-compact")]')
+    if folded:
+        edit = folded[0].find_element(By.CSS_SELECTOR, '[data-edit-line]')
+        driver.execute_script("arguments[0].scrollIntoView({block:'center'});", edit)
+        edit.click()
     details = node.find_elements(By.XPATH, 'ancestor::details[1]')
     if details and not details[0].get_attribute('open'):
         summary = details[0].find_element(By.TAG_NAME, 'summary')
@@ -393,6 +398,7 @@ try:
     wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR,'[data-quote-branch="MP"]'))).click()
     wait.until(EC.visibility_of_element_located((By.ID,'quote-workspace')))
     driver.execute_script("document.getElementById('quote-meta-number').textContent='MP-0251';document.getElementById('quote-meta-date').textContent='04 de sept de 2026';document.getElementById('quote-meta-advisor').textContent='Alejandro Herrera';")
+    driver.find_element(By.ID, 'sale-enter-contact').click()
     for id_, val in [('quote-client-name','María Fernanda López'),('quote-client-document','1061760852'),('quote-client-phone','3125559081'),('quote-client-email','mariafernanda@email.com'),('quote-client-address','Cra. 8 # 12-44, Apto 705'),('quote-client-city','Popayán')]:
         setv(driver.find_element(By.ID,id_), val)
 

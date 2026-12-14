@@ -83,7 +83,7 @@ try:
             expect(page.locator('#quote-discount')).to_have_value('200000')
             assert page.locator('#quote-client-document').evaluate('e=>e.readOnly')
             expect(page.locator('#quote-add-item')).to_be_disabled()
-            expect(page.locator('#sale-more')).not_to_be_visible()
+            expect(page.locator('#quote-add-item')).not_to_be_visible()
             page.locator('.sale-contact summary').click()
             expect(page.locator('#quote-client-document')).to_be_visible()
             page.locator('.sale-contact summary').click()

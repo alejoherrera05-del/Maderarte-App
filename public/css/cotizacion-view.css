@@ -38,7 +38,7 @@
 }
 .qv-back { width: 44px; min-height: 44px; padding: 0; background: white; border-radius: 50%; }
 .qv-header .qv-action { background: transparent; padding-inline: 4px; font-size: 15px; font-weight: 500; }
-.qv-action-primary { background: var(--brand-action, #ffe3cc); font-weight: 600; }
+.qv-action-primary { background: var(--brand-action, #ff9a4f); font-weight: 600; }
 .qv-action:disabled { opacity: .6; cursor: wait; }
 .qv-shell :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .qv-action:active, .qv-back:active { transform: scale(.985); }
@@ -120,7 +120,7 @@
 .qv-error p { margin-block: 12px; }
 @media (hover:hover) {
   .qv-action:hover, .qv-back:hover { background: var(--brand-tint, #fff5ed); }
-  .qv-action-primary:hover { background: var(--brand-action, #ffe3cc); box-shadow: 0 3px 12px #25242214; }
+  .qv-action-primary:hover { background: var(--brand-action, #ff9a4f); box-shadow: 0 3px 12px #25242214; }
 }
 @media (max-width: 640px) {
   .qv-shell { width: 100%; padding-top: env(safe-area-inset-top); }

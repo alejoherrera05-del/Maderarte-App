@@ -19,8 +19,8 @@
   --brand-paper: #f6f6f5;
   --brand-line: #e9e8e6;
   --brand-tint: color-mix(in srgb, var(--brand-orange) 8%, white);
-  --brand-action: color-mix(in srgb, var(--brand-orange) 22%, white);
-  --brand-pressed: color-mix(in srgb, var(--brand-orange) 30%, white);
+  --brand-action: color-mix(in srgb, var(--brand-orange) 76%, white);
+  --brand-pressed: color-mix(in srgb, var(--brand-orange) 83%, white);
   --copper: var(--brand-orange);
   --copper-strong: var(--brand-orange);
   --copper-soft: var(--brand-tint);

@@ -107,7 +107,7 @@
   --op-line: var(--brand-line, #e9e8e6);
   --op-highlight: var(--brand-orange, #ff7a18);
   --op-soft: var(--brand-tint, #fff5ed);
-  --op-action: var(--brand-action, #ffe3cc);
+  --op-action: var(--brand-action, #ff9a4f);
   --op-inset: clamp(20px, 3vw, 36px);
 }
 .order-detail-page .ow-summary {

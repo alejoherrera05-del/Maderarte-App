@@ -13,8 +13,44 @@ export function bindSaleEditor({ fromQuote }) {
   const noEmail = id('sale-no-email');
   const dock = next.parentElement;
   const location = document.querySelector('.sale-location');
+  const search = id('quote-client-document');
+  const phone = id('quote-client-phone');
+  const addContact = id('sale-enter-contact');
+  const compact = id('sale-customer');
+  const required = [...grid.querySelectorAll('input[required]')];
   let clientDetails;
   let active = -1;
+  let enteringContact = false;
+
+  // Keep the original fields mounted. Drafts, validation and the PDF use
+  // the very same values whether a customer is collapsed or being edited.
+  function contactState(mode) {
+    const expanded = mode === 'edit';
+    const chosen = mode === 'chosen';
+    client.classList.toggle('looking-up', mode === 'search');
+    grid.hidden = chosen;
+    compact.hidden = !chosen;
+    addContact.hidden = mode !== 'search' || search.readOnly;
+    addContact.setAttribute('aria-expanded', String(expanded));
+    compact.setAttribute('aria-expanded', String(expanded));
+    if (chosen) {
+      compact.querySelector('strong').textContent = name.value.trim();
+      compact.querySelector('small').textContent = [search.value, phone.value].filter(Boolean).join(' · ');
+      compact.querySelector('.sale-monogram').textContent = name.value.trim().split(/\s+/).slice(0,2).map(part => part[0]).join('').toUpperCase();
+    }
+  }
+  function summarizeContact() {
+    if (fromQuote || search.dataset.searchMode === 'contact' || search.validity.customError ||
+        grid.querySelector('[aria-invalid="true"]') || required.some(field => !field.value.trim())) return;
+    contactState('chosen');
+  }
+  function editContact() {
+    enteringContact = true;
+    if (search.dataset.searchMode === 'contact') grid.querySelector('[data-client-mode]').click();
+    contactState('edit');
+    search.focus({ preventScroll: true });
+    search.select();
+  }
 
   function refreshClient() {
     const label = name.value.trim();
@@ -29,10 +65,18 @@ export function bindSaleEditor({ fromQuote }) {
     email.dispatchEvent(new window.Event('input', { bubbles: true }));
     id('quote-client-address').focus();
   });
-  grid.addEventListener('input', refreshClient);
+  grid.addEventListener('input', event => {
+    refreshClient();
+    if (event.target === search && !fromQuote) {
+      const byId = search.dataset.searchMode !== 'contact';
+      const populated = [...grid.querySelectorAll('input')].some(field => field !== search && field.value.trim());
+      contactState(byId && (enteringContact || search.value.trim() || populated) ? 'edit' : 'search');
+    }
+  });
   refreshClient();
 
   if (fromQuote) {
+    addContact.hidden = true;
     form.classList.add('from-quote');
     clientDetails = document.createElement('details');
     clientDetails.className = 'sale-contact';
@@ -52,8 +96,12 @@ export function bindSaleEditor({ fromQuote }) {
       details.hidden = !hasExtras && !count;
       details.querySelector('summary').textContent = 'Ver detalles' + (count ? ' · ' + count + (count === 1 ? ' foto' : ' fotos') : '');
     }
+  } else {
+    addContact.addEventListener('click', editContact);
+    compact.addEventListener('click', editContact);
+    const hasContact = [...grid.querySelectorAll('input')].some(field => field.value.trim());
+    contactState(hasContact ? 'edit' : 'search');
   }
-  id('sale-more').addEventListener('click', () => id('quote-add-item').click());
   document.addEventListener('click', event => {
     if (location.open && !location.contains(event.target)) location.open = false;
   });
@@ -95,6 +143,7 @@ export function bindSaleEditor({ fromQuote }) {
   }
   function visit(section) {
     if (!section) return;
+    if (section !== client) summarizeContact();
     const heading = section.querySelector('h2');
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
@@ -111,8 +160,18 @@ export function bindSaleEditor({ fromQuote }) {
   window.addEventListener('pageshow', track);
   return {
     refreshClient,
+    clientSelected(explicit) {
+      refreshClient();
+      if (explicit) {
+        summarizeContact();
+        if (!compact.hidden) compact.focus({ preventScroll: true });
+      }
+    },
+    summarizeContact,
     reveal(input) {
       if (clientDetails && grid.contains(input)) clientDetails.open = true;
+      if (!fromQuote && grid.contains(input)) contactState('edit');
+      input.closest('.quote-item')?.classList.remove('is-compact');
       if (input.closest('.quote-item-essential')) input.closest('.quote-item').classList.add('show-source');
     }
   };

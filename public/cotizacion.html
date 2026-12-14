@@ -37,11 +37,11 @@
     <section class="quote-branch-gate" id="quote-branch-gate" aria-labelledby="quote-gate-title">
       <div class="quote-gate-stage">
         <div class="quote-gate-brand" aria-label="Maderarte"><img src="/assets/brand/maderarte-logo-2026.webp" alt="Logo de Maderarte"><img src="/assets/brand/maderarte-wordmark-algerian.png" alt="MADERARTE"></div>
-        <p class="quote-gate-eyebrow">Nueva cotización</p><h1 id="quote-gate-title">¿Desde qué sede se emite?</h1>
-        <p class="quote-gate-intro">La sede determina el número y los datos del documento.</p>
+        <p class="quote-gate-eyebrow">Nueva cotización</p><h1 id="quote-gate-title">Elige la sede</h1>
+        <p class="quote-gate-intro">El número se asigna al emitir.</p>
         <div class="quote-gate-options" id="quote-gate-options">
           <button class="quote-gate-option" type="button" data-quote-branch="MP"><span class="quote-gate-code">MP</span><span class="quote-gate-option-copy"><strong>Sede principal</strong><small>Transversal 9 # 6N-26 · Edificio Dorado</small></span><span class="quote-gate-arrow" aria-hidden="true">›</span></button>
-          <button class="quote-gate-option" type="button" data-quote-branch="TP"><span class="quote-gate-code">TP</span><span class="quote-gate-option-copy"><strong>Sede norte · Terraplaza</strong><small>Local 113 · Primer piso</small></span><span class="quote-gate-arrow" aria-hidden="true">›</span></button>
+          <button class="quote-gate-option" type="button" data-quote-branch="TP"><span class="quote-gate-code">TP</span><span class="quote-gate-option-copy"><strong>Terraplaza</strong><small>Local 113 · Primer piso</small></span><span class="quote-gate-arrow" aria-hidden="true">›</span></button>
         </div>
         <p class="quote-gate-message" id="quote-gate-message" role="status"></p>
       </div>
@@ -71,12 +71,20 @@
         <form id="quote-form" class="quote-form" novalidate>
           <div class="quote-editor">
             <section id="sale-client" class="quote-editor-section">
-              <div class="quote-section-title"><h2>Cliente</h2></div>
-              <div class="quote-field-grid quote-field-grid-client">
-                <div class="quote-field quote-client-lookup"><label for="quote-client-document">Cédula / NIT</label><button type="button" class="client-mode" data-client-mode aria-label="Buscar por nombre o teléfono">Nombre o teléfono</button><div class="quote-client-control"><input id="quote-client-document" required type="text" inputmode="numeric" placeholder="Número de identificación" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="quote-client-suggestions" aria-describedby="quote-client-message"><div id="quote-client-suggestions" class="quote-client-suggestions" role="listbox" aria-label="Clientes coincidentes" hidden></div></div><p id="quote-client-message" class="quote-helper" role="status" aria-live="polite"></p></div>
+              <div class="quote-section-title">
+                <h2>Cliente</h2>
+                <button type="button" id="sale-enter-contact" aria-controls="sale-fields" aria-expanded="false">+ Nuevo</button>
+              </div>
+              <button type="button" id="sale-customer" aria-controls="sale-fields" aria-expanded="false" hidden>
+                <span class="sale-monogram" aria-hidden="true"></span>
+                <span class="sale-customer-copy"><strong></strong><small></small></span>
+                <span>Editar</span>
+              </button>
+              <div id="sale-fields" class="quote-field-grid quote-field-grid-client">
+                <div class="quote-field quote-client-lookup"><label for="quote-client-document">Cédula / NIT</label><button type="button" class="client-mode" data-client-mode aria-label="Buscar por nombre o teléfono">Nombre o teléfono</button><div class="quote-client-control"><input id="quote-client-document" required type="text" inputmode="numeric" placeholder="Buscar por cédula o NIT" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="quote-client-suggestions" aria-describedby="quote-client-message"><div id="quote-client-suggestions" class="quote-client-suggestions" role="listbox" aria-label="Clientes coincidentes" hidden></div></div><p id="quote-client-message" class="quote-helper" role="status" aria-live="polite"></p></div>
                 <div class="quote-field quote-field-name"><label for="quote-client-name">Nombre completo</label><input id="quote-client-name" required autocomplete="name"></div>
                 <div class="quote-field"><label for="quote-client-phone">Teléfono</label><input id="quote-client-phone" required type="tel" inputmode="tel" autocomplete="tel"></div>
-                <div class="quote-field"><label for="quote-client-alternatePhone">Otro teléfono (opcional)</label><input id="quote-client-alternatePhone" type="tel" inputmode="tel" autocomplete="off" ></div>
+                <div class="quote-field"><label for="quote-client-alternatePhone">Otro teléfono</label><input id="quote-client-alternatePhone" type="tel" inputmode="tel" autocomplete="off" ></div>
                 <div class="quote-field quote-field-email"><label for="quote-client-email">Correo</label><button type="button" id="sale-no-email">Sin correo</button><input id="quote-client-email" required type="text" inputmode="email" autocomplete="email" spellcheck="false" aria-describedby="quote-email-help"><p id="quote-email-help" class="quote-helper">Si no tiene correo, usa N/A.</p></div>
                 <div class="quote-field quote-field-address"><label for="quote-client-address">Dirección</label><input id="quote-client-address" required autocomplete="street-address"></div>
                 <div class="quote-field"><label for="quote-client-city">Ciudad</label><input id="quote-client-city" required autocomplete="address-level2"></div>
@@ -84,15 +92,15 @@
             </section>
 
             <section id="sale-items" class="quote-editor-section quote-items-section">
-              <div class="quote-section-title quote-items-title"><h2>Muebles</h2><button class="quote-add-item" id="quote-add-item" type="button">+ Añadir mueble</button></div>
+              <div class="quote-section-title quote-items-title"><h2>Muebles</h2></div>
               <div id="quote-removed-item" class="quote-removed-item" role="status" hidden></div><div id="quote-items" class="quote-items"></div>
-              <button id="sale-more" type="button">+ Añadir otro mueble</button>
+              <button class="quote-add-item" id="quote-add-item" type="button">+ Añadir mueble</button>
             </section>
 
             <section id="sale-review" class="quote-editor-section">
               <div class="quote-section-title"><h2><label for="quote-notes">Observaciones</label></h2></div>
               <div class="quote-field"><textarea id="quote-notes" rows="3" placeholder="Ej. Medidas pendientes de confirmar en casa del cliente."></textarea></div>
-              <p class="quote-helper">Las condiciones de pago y entrega se acuerdan con el cliente. Si requiere fabricación, el plazo estimado es de 25 a 30 días desde la confirmación de la solicitud.</p>
+              <p class="quote-helper">Fabricación estimada de 25 a 30 días desde la confirmación de la solicitud.</p>
             </section>
           </div>
 
@@ -103,8 +111,8 @@
               <div class="quote-summary-row"><span>Subtotal</span><strong id="quote-subtotal">$ 0</strong></div>
               <div class="quote-discount-field"><label for="quote-discount">Descuento</label><div><span>−</span><input id="quote-discount" type="text" inputmode="numeric" placeholder="$ 0"></div></div>
               <div class="quote-summary-total"><span>Total cotizado</span><strong id="quote-total">$ 0</strong></div>
-              <p class="quote-helper">El abono se acuerda con el cliente y se indica al preparar el pedido.</p>
-              <button class="quote-secondary-action" id="quote-summary-preview" type="button">Revisar documento</button>
+              <p class="quote-helper">Los abonos se registran al hacer el pedido.</p>
+              <button class="quote-secondary-action" id="quote-summary-preview" type="button">Vista previa</button>
               <button class="quote-primary-action" id="quote-submit" type="submit" disabled>Emitir cotización</button>
               <p class="quote-write-note" role="status">Comprobando si puedes emitir la cotización…</p>
             </section>
