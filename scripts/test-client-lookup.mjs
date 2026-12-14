@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { bindClientLookup } from '../public/js/core/client-lookup.js';
+import { bindClientSearchMode } from '../public/js/core/client-search-mode.js';
 
 const dom = new JSDOM(readFileSync('public/cotizacion.html', 'utf8'));
 const { window } = dom;
@@ -19,6 +20,7 @@ const loads = [];
 let releaseSearch;
 let releaseLoad;
 let delayLoad = false;
+let failLoad = false;
 const pause = () => new Promise(resolve => setTimeout(resolve, 2));
 async function until(check) {
   for (let i = 0; i < 100; i++) { if (check()) return; await pause(); }
@@ -30,19 +32,26 @@ function type(value) {
   input.dispatchEvent(new window.Event('input', { bubbles: true }));
 }
 function key(value) { input.dispatchEvent(new window.KeyboardEvent('keydown', { key: value, bubbles: true, cancelable: true })); }
-bindClientLookup({ input, list, message, fields, delay: 0,
+const lookup = bindClientLookup({ input, list, message, fields, delay: 0,
+  onSelect: () => mode.selected(),
   async search(query) {
     searches.push(query);
     if (query === '88') await new Promise(resolve => { releaseSearch = resolve; });
     if (query === '77') throw new Error('Consulta no disponible');
+    if (query === '66') return [{ document: '66', name: 'Primera' }, { document: '66', name: 'Segunda' }];
+    if (query === 'Ana') return { items: records.map(item => ({ ...item, name: 'Ana' })), total: 4000 };
+    if (query === records[1].phone) return { items: [records[1]], total: 1 };
     return records.filter(item => item.document.includes(query)).map(({ document, name }) => ({ document, name }));
   },
   async load(document) {
     loads.push(document);
+    if (failLoad) throw new Error('No se pudo cargar la ficha');
     if (delayLoad) await new Promise(resolve => { releaseLoad = resolve; });
     return records.find(item => item.document === document);
   }
 });
+const mode = bindClientSearchMode(input, lookup);
+const toggle = doc.querySelector('[data-client-mode]');
 try {
   assert.equal(doc.getElementById('quote-client-search'), null);
   assert.equal(doc.querySelector('.quote-field-grid-client input'), input);
@@ -119,5 +128,54 @@ try {
   assert.equal(doc.activeElement, fields.name);
   assert.equal(fields.name.value, 'Captura manual');
   assert.equal(doc.getElementById('quote-submit').disabled, true);
-  console.log('OK · cédula integrada: coincidencias, ficha completa, teclado, selección, cliente nuevo y respuestas atrasadas');
+
+  type('66');
+  await until(() => input.validity.customError);
+  assert.match(input.validationMessage, /duplicado/);
+  assert.notEqual(loads.at(-1), '66', 'No autocompletar con fichas duplicadas');
+  type('001234');
+  await until(() => fields.name.value === records[0].name);
+  assert.equal(input.validity.customError, false);
+  const before = loads.length;
+  toggle.click();
+  assert.equal(input.inputMode, 'text');
+  type('001299');
+  await until(() => !list.hidden);
+  assert.equal(loads.length, before, 'El modo contacto nunca abre sólo por coincidir con una cédula');
+  assert.equal(mode.draftValue(), '001234', 'El borrador conserva la identificación, nunca el texto de búsqueda');
+  assert.equal(fields.name.value, records[0].name);
+  toggle.click();
+  assert.equal(input.inputMode, 'numeric');
+  assert.equal(input.value, '001234');
+  toggle.click();
+  type('Ana');
+  await until(() => list.children.length === 2);
+  assert.match(message.textContent, /4\.?000/);
+  assert.ok(list.lastElementChild.textContent.includes(records[1].city));
+  assert.ok(list.lastElementChild.textContent.includes(records[1].phone));
+  failLoad = true;
+  key('ArrowUp');
+  key('Enter');
+  await until(() => message.classList.contains('is-error'));
+  assert.equal(input.value, 'Ana');
+  assert.equal(mode.draftValue(), '001234');
+  assert.equal(fields.phone.value, records[0].phone, 'Una carga fallida conserva los datos previos');
+  failLoad = false;
+  type(records[1].phone);
+  await until(() => list.children.length === 1);
+  list.firstElementChild.click();
+  await until(() => fields.name.value === records[1].name);
+  assert.equal(input.value, '001299');
+  assert.equal(input.inputMode, 'numeric');
+  assert.equal(mode.draftValue(), '001299');
+  const previousRequests = searches.length;
+  input.readOnly = true;
+  input.blur();
+  input.focus();
+  key('Enter');
+  toggle.click();
+  await pause();
+  assert.equal(searches.length, previousRequests, 'No consultar al enfocar una cédula de conversión');
+  assert.equal(input.dataset.searchMode, 'document');
+  console.log('OK · Cédula, búsqueda por contacto, duplicados, teclado, conversión y respuestas atrasadas');
 } finally { window.close(); }
