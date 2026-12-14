@@ -72,7 +72,7 @@
             </section>
 
             <section class="quote-editor-section quote-items-section">
-              <div class="quote-section-title quote-items-title"><div><span>Mobiliario</span><h2>Items de la cotización</h2></div><button class="quote-add-item" id="quote-add-item" type="button">+ Añadir mueble</button></div>
+              <div class="quote-section-title quote-items-title"><div><span>Mobiliario</span><h2>Muebles a cotizar</h2></div><button class="quote-add-item" id="quote-add-item" type="button">+ Añadir mueble</button></div>
               <div id="quote-removed-item" class="quote-removed-item" role="status" hidden></div><div id="quote-items" class="quote-items"></div>
             </section>
 
@@ -92,7 +92,7 @@
               <p class="quote-helper">El abono se acuerda con el cliente y se indica al preparar el pedido.</p>
               <button class="quote-secondary-action" id="quote-summary-preview" type="button">Vista previa del documento</button>
               <button class="quote-primary-action" id="quote-submit" type="submit" disabled>Emitir cotización</button>
-              <p class="quote-write-note">La emisión real se habilita únicamente cuando el Cerebro confirma numeración, archivo y recuperación.</p>
+              <p class="quote-write-note" role="status">Comprobando si puedes emitir la cotización…</p>
             </section>
           </aside>
         </form>
@@ -103,8 +103,7 @@
       <section class="quote-preview-sheet" role="dialog" aria-modal="true" aria-labelledby="quote-preview-title"><div class="quote-preview-handle" aria-hidden="true"></div><header class="quote-preview-header"><div><p>Documento</p><h2 id="quote-preview-title">Vista previa de cotización</h2></div><button class="quote-preview-close" id="quote-preview-close" type="button" aria-label="Cerrar">×</button></header><div id="quote-preview-content" class="quote-preview-content"></div></section>
     </div>
   </main>
-  <script type="module" src="/js/pages/cotizacion.js?v=returns-1"></script>
-  <script type="module" src="/js/pages/cotizacion-save.js?v=runtime-1"></script>
+  <script type="module" src="/js/pages/cotizacion.js?v=emision-2"></script>
 </body>
 </html>
 

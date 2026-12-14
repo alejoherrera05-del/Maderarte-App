@@ -149,10 +149,16 @@ export function createQuoteSave({ uid, request, durable, temporary, locks, crypt
     } finally { busy = false; }
   }
 
-  async function refresh() {
+  async function refresh({ newQuote = false } = {}) {
     return exclusive(async () => {
       const journal = getJournal();
-      if (journal) return check(journal);
+      // An explicit "Nueva cotización" can dismiss a previous receipt only.
+      // Pending saves and unfinished documents must always be reconciled first.
+      if (journal) {
+        if (!newQuote || scope || journal.stage !== 'confirmed') return check(journal);
+        temporary.removeItem(key);
+        durable.removeItem(key);
+      }
       const enabled = await capabilities();
       return notify(enabled ? 'ready' : 'disabled', { canSave: enabled, mediaEnabled: supportsMedia, locked: false,
         message: enabled ? '' : disabledMessage });
@@ -176,7 +182,8 @@ export function createQuoteSave({ uid, request, durable, temporary, locks, crypt
       const rejected = ['QUOTE_INPUT_INVALID','ORDER_INPUT_INVALID','QUOTE_CONTRACT_MISMATCH','QUOTE_PHOTOS_NOT_READY','COMMERCIAL_WRITES_DISABLED','REQUEST_ID_REQUIRED'];
       if (firstAttempt && error?.requestId === journal.requestId && rejected.includes(error.code)) {
         temporary.removeItem(key); durable.removeItem(key);
-        return notify('rejected', { locked: false, message: error.message || 'Revisa los datos antes de emitir.' });
+        return notify('rejected', { locked: false, canSave: error.code === 'QUOTE_INPUT_INVALID' || error.code === 'ORDER_INPUT_INVALID',
+          message: error.message || 'Revisa los datos antes de emitir.' });
       }
       return uncertain(journal);
     }

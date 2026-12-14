@@ -258,3 +258,19 @@ html:has(body.quote-page) { min-width: 0; }
 @media (max-width: 720px) {
   .quote-removed-item:not([hidden]) { flex-direction: column; align-items: flex-start; }
 }
+
+.quote-branch-gate[hidden], .quote-workspace[hidden], .quote-recovery[hidden] { display: none; }
+.quote-recovery {
+  width: min(100% - 32px, 480px);
+  margin: clamp(40px, 12vh, 120px) auto;
+  background: #fff;
+  border-radius: 22px;
+  padding: clamp(20px, 5vw, 36px);
+  box-shadow: var(--quote-shadow-raised);
+}
+.quote-recovery h1 { margin: 0; font-size: 22px; font-weight: 600; overflow-wrap: anywhere; }
+.quote-recovery .quote-write-note { text-align: left; font-size: 16px; margin: 12px 0 20px; }
+.quote-save-actions:not([hidden]) { display: grid; grid-column: 1 / -1; gap: 10px; }
+.quote-save-actions .quote-secondary-action { grid-column: 1; min-height: 48px; margin: 0; }
+.quote-recovery .quote-save-actions button:first-child { color: #fff; background: var(--quote-copper-deep); }
+.quote-form [aria-invalid="true"] { scroll-margin-top: 120px; }

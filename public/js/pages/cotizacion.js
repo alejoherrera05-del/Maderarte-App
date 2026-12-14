@@ -16,6 +16,7 @@ import { bindOrderAgreements } from '../core/order-agreements.js?v=lifecycle-1';
 import { financialPosition } from '../core/order-lifecycle.js?v=lifecycle-1';
 import { bindFormDraft } from '../core/form-draft.js?v=device-1';
 import { bindOrderSave } from './pedido-save.js?v=returns-1';
+import { bindQuoteSave } from './cotizacion-save.js?v=emision-2';
 import { readFurniture, readCommercialValues } from '../core/commercial-form-values.js?v=lifecycle-1';
 import { conversionNumber, loadQuoteOrder, lockQuoteSource } from '../core/quote-to-order.js';
 import { sandboxLink } from '../core/order-sandbox-context.js';
@@ -465,13 +466,14 @@ function validateForm() {
     ['#quote-client-address', 'Escribe la dirección del cliente.'],
     ['#quote-client-city', 'Escribe la ciudad del cliente.']
   ]) if (missing(selector, message)) return false;
+  if (!COMMERCIAL_DOCUMENT.isOrder && missing('#quote-client-document', 'Usa solo letras, números, puntos o guiones en la identificación.', input => !/^[A-Za-z0-9.-]+$/.test(input.value.trim()))) return false;
   if (missing('#quote-client-email', 'Escribe un correo válido o N/A si el cliente no tiene correo.', input => {
     const value = input.value.trim();
     if (value.toUpperCase() === 'N/A') return false;
     const email = document.createElement('input');
     email.type = 'email';
     email.value = value;
-    return !email.validity.valid;
+    return !email.validity.valid || (!COMMERCIAL_DOCUMENT.isOrder && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value));
   })) return false;
   for (const card of document.querySelectorAll('.quote-item')) {
     const prefix = `.quote-item[data-item-id="${card.dataset.itemId}"]`;
@@ -679,8 +681,14 @@ guardStandalonePage({
     }
     if(COMMERCIAL_DOCUMENT.isOrder&&exchangeNumber()){try{await prepareExchange(exchangeNumber());state.draft?.changed();}catch(error){document.getElementById('quote-form-error').textContent=error.message;}}
     bindSandboxBanner(app, { prefill: true });
-    if (COMMERCIAL_DOCUMENT.isOrder) state.save = bindOrderSave({
-      session, validate: () => { state.validating = true; calculate(); return validateForm(); },
+    const bindSave = COMMERCIAL_DOCUMENT.isOrder ? bindOrderSave : bindQuoteSave;
+    state.save = bindSave({
+      session, validate: () => {
+        if (!state.quoteMeta) { openBranchGate(); return false; }
+        state.validating = true;
+        calculate();
+        return validateForm();
+      },
       branch: () => state.quoteMeta?.branch || '', photos: () => state.photos,
       draft: () => state.draft, mediaBusy: () => state.mediaReads > 0, quoteOrigin: () => state.conversion
     });

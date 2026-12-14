@@ -57,6 +57,20 @@ function harness() {
 }
 for (const caps of [null, {}, { ...ready, enabled: 'true' }, { ...ready, contractVersion: 2 }, { ...ready, photosReady: false }, { ...ready, documentsReady: false }]) equal(quoteCapabilitiesReady(caps), false);
 equal(quoteCapabilitiesReady(ready), true);
+{
+  const h = harness(), m = h.make();
+  await m.save(body());
+  const second = h.make(store());
+  equal((await second.refresh({ newQuote: true })).phase, 'ready', 'Nueva desde el detalle libera solo una emisión confirmada');
+  equal(h.durable.getItem(m.key), null);
+  equal(h.calls.filter(x => x.action === 'COTIZACION_CREAR').length, 1);
+  h.setMode('before-timeout');
+  await second.save(body());
+  const pending = h.durable.getItem(m.key);
+  equal((await second.refresh({ newQuote: true })).phase, 'retry', 'No omite una solicitud anterior');
+  equal(h.durable.getItem(m.key), pending);
+  equal(h.calls.filter(x => x.action === 'COTIZACION_CREAR').length, 2);
+}
 for (const code of ['QUOTE_BATCH_UNCONFIRMED', 'ORDER_BATCH_UNCONFIRMED']) {
   for (const offline of [false, true]) {
     const h = harness(), manager = h.make();
