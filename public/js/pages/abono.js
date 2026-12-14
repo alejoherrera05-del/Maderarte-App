@@ -126,8 +126,10 @@ async function showReceipt(number){
       actions.append(link);
     }
     if(r.balance>0 && manager?.getState().phase==='confirmed' && manager.getState().number===number){
-      action(actions,'Otro abono en esta orden',async()=>{
-        if((await manager.startNew()).phase==='new')window.location.assign(newOperationPath('/abono.html',r.orderNumber));
+      action(actions,'Abonar a esta OP',async()=>{
+        if((await manager.startNew()).phase==='new'){
+          window.location.assign(sandboxLink('/abono.html?op='+encodeURIComponent(r.orderNumber)+'&from=abonos'));
+        }
       });
     }
   }catch(e){$('receipt-result').textContent=e.message;action($('receipt-result'),'Volver a intentar',()=>showReceipt(number));}
@@ -191,6 +193,10 @@ async function selectOrder(number){
     $('receipt-internal').closest('details').open=false;
     $('receipt-back').href=orderReturnPath(number);$('receipt-back').setAttribute('aria-label','Volver a la orden');
     for(const key of ['total','paid','balance'])$('receipt-'+key).textContent=money(data.position[key]);
+    const progress=$('receipt-progress');
+    progress.parentElement.hidden=!data.position.total;
+    progress.max=data.position.total || 1;
+    progress.value=data.position.paid;
     const history=$('receipt-history');history.replaceChildren();
     history.parentElement.hidden=!data.payments.length;
     for(const p of data.payments){const row=document.createElement('div');row.className='receipt-history-row';row.innerHTML=`<div>${esc(p.number)}<small>${esc(date(p.date))} · ${esc(humanizeCode(p.method))}${p.comment?' · '+esc(p.comment):''}</small></div><div><strong>${esc(money(p.value))}</strong></div>`;action(row.lastElementChild,'Ver recibo',()=>window.location.assign(receiptPath(p.number)));history.append(row);}

@@ -35,7 +35,9 @@
           <h2 id="receipt-client-name"></h2>
           <p id="receipt-client-id" class="account-detail"></p>
           <dl class="receipt-totals">
-            <div><dt>Saldo actual</dt><dd id="receipt-balance"></dd></div>
+            <div class="receipt-outstanding"><dt>Saldo actual</dt><dd id="receipt-balance"></dd>
+              <dd class="receipt-meter"><progress id="receipt-progress" aria-label="Proporción abonada de la orden" max="1" value="0"></progress></dd>
+            </div>
             <div><dt>Total de la orden</dt><dd id="receipt-total"></dd></div>
             <div><dt>Abonado</dt><dd id="receipt-paid"></dd></div>
           </dl>

@@ -80,7 +80,8 @@ for(const [page,prefix,kind,section] of [['abono','RECIBO','receipt','abonos'],[
   const payload={...account,order:{...account.order,number:op},people:{transporters:[],assistants:[]},canDeliver:true,
     position:{...account.position,history:[],items:[
       {id:'one',description:'Mesa de muestra',quantity:3,delivered:0,pending:3,available:1},
-      {id:'two',description:'Silla de muestra',quantity:1,delivered:0,pending:1,available:0}
+      {id:'two',description:'Silla de muestra',quantity:1,delivered:0,pending:1,available:0},
+      {id:'three',description:'Cojines',quantity:6,delivered:1,pending:5,available:3}
     ]}};
   const env={...ctx,window:{location,localStorage,sessionStorage,navigator,crypto:webcrypto,addEventListener(){}},
     document:d,location,localStorage,sessionStorage,navigator,createRemissionSave,dateTime,newOperationPath,
@@ -103,10 +104,24 @@ for(const [page,prefix,kind,section] of [['abono','RECIBO','receipt','abonos'],[
   assert.deepEqual(calls,[prefix+'_CAPACIDADES',prefix+'_CUENTA'],'Only one capability request at startup');
   assert.equal(field('back').getAttribute('href'),'/orden.html?op='+op+'&seccion='+section);
   assert(!field('fields').disabled);
-  assert(field('submit').disabled || kind==='remission','An empty payment cannot be confirmed');
+  assert(field('submit').disabled,'An empty payment or dispatch cannot be confirmed');
   if(kind==='remission'){
     assert(!d.getElementById('rm-select-0').checked,'The OP does not select a physical dispatch');
     assert(d.getElementById('rm-select-1').disabled,'Pending is not the same as available');
+    field('all').click();
+    assert.equal(d.getElementById('rm-qty-0').value,'1');
+    assert.equal(d.getElementById('rm-qty-2').value,'3');
+    assert(!d.getElementById('rm-select-1').checked,'Select available skips blocked items');
+    assert.match(field('selection').textContent,/4 unidades seleccionadas en 2 muebles/);
+    assert(!field('physical').checked && field('submit').disabled);
+    field('transporter').value='Prueba';
+    field('physical').click();
+    assert(!field('submit').disabled);
+    d.querySelector('[aria-label="Restar una unidad de Cojines"]').click();
+    assert.equal(d.getElementById('rm-qty-2').value,'2');
+    assert(!field('physical').checked && field('submit').disabled,'A different quantity requires a fresh physical check');
+    field('all').click();
+    assert(field('physical').disabled,'Nothing to verify after clearing');
     d.getElementById('rm-select-0').click();
     const qty=d.getElementById('rm-qty-0');
     assert.equal(qty.max,'1');
@@ -114,7 +129,8 @@ for(const [page,prefix,kind,section] of [['abono','RECIBO','receipt','abonos'],[
     field('form').dispatchEvent(new w.Event('submit',{cancelable:true}));
     assert.match(field('selection').textContent,/disponible/);
     assert.equal(calls.length,2,'Excess quantities are stopped before any save request');
-    qty.value='1';field('physical').checked=true;field('transporter').value='Prueba';
+    qty.value='1';qty.dispatchEvent(new w.Event('input'));field('physical').click();
+    assert(!field('submit').disabled);
   }else{
     const change=(id,value)=>{
       field(id).value=value;
@@ -145,7 +161,7 @@ for(const [page,prefix,kind,section] of [['abono','RECIBO','receipt','abonos'],[
   assert(!refresh.disabled,'A failed reread keeps its retry button and OP');
   refresh.click();await tick();
   assert.equal(field('fields').disabled,false,'A rejected attempt can be corrected after rereading the OP');
-  if(kind==='receipt')assert(field('submit').disabled,'After rereading, start with a fresh amount');
+  assert(field('submit').disabled,'After rereading, require a fresh payment or physical check');
   assert.equal(calls.filter(a=>a===prefix+'_CREAR').length,1,'Refreshing never repeats a payment or dispatch');
   const key=vm.runInNewContext('manager.key',env);
   localStorage.setItem(key,JSON.stringify({version:1,uid,requestId:'fake-request-id-0009',digest:'0'.repeat(64),stage:'confirmed',number:'MP-QA-0001'}));
@@ -154,7 +170,15 @@ for(const [page,prefix,kind,section] of [['abono','RECIBO','receipt','abonos'],[
   assert.match(field('recovery').textContent,/Último/);
   assert.ok(next,'A previous confirmation keeps the requested OP visible');
   assert(localStorage.getItem(key),'Never automatically clear a confirmed journal');
-  next.click();await tick();
+  const previous=location.search;
+  location.search='?'+(kind==='receipt'?'recibo':'remision')+'=MP-QA-0001';
+  await vm.runInNewContext('manager.refresh()',env);
+  assert(field('recovery').hidden,'Do not show the same confirmation a second time on the result page');
+  assert(!field('new-search').disabled,'A confirmed document allows starting another search explicitly');
+  assert(localStorage.getItem(key),'Displaying a result must not erase the confirmation');
+  location.search=previous;
+  await vm.runInNewContext('manager.refresh()',env);
+  field('recovery').querySelector('button:last-of-type').click();await tick();
   assert.deepEqual(navigations,['/'+page+'.html?op='+op+'&from='+section]);
   assert.equal(localStorage.getItem(key),null);
   local.window.close();
