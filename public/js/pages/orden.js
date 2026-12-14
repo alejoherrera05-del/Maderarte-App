@@ -121,8 +121,8 @@ guardStandalonePage({
         panels.forEach((el,i)=>{el.hidden=i!==index-1;const details=el.querySelector('details');if(details)details.open=i===index-1;});
         support.querySelector('aside.od-stack').hidden=index!==4;
         const url = new URL(window.location.href);
-        if (index === 0) url.searchParams.delete('seccion');
-        else url.searchParams.set('seccion', sections[index]);
+        if (index === 2 || index === 3) url.searchParams.set('seccion', sections[index]);
+        else url.searchParams.delete('seccion');
         window.history.replaceState(window.history.state, '', url);
       }
       tabs.forEach(button => button.addEventListener('click', () => selectSection(button)));
