@@ -1,5 +1,6 @@
 import { createEntrance } from '../core/maddy-entrance.js?v=1';
 import { sandboxLink } from '../core/order-sandbox-context.js';
+import { quoteOrderPath } from '../core/quote-to-order.js';
 import { apiRequest } from '../core/api.js?v=runtime-1';
 import { previewApiData } from '../core/auth.js';
 import { withPreview } from '../core/config.js';
@@ -180,14 +181,16 @@ function orderMarkup(order, allPayments, index) {
 
 function quoteMarkup(quote) {
   const pdf = safeExternalUrl(quote.pdfUrl);
-  const orderUrl = quote.convertedOrder ? withPreview(`/orden.html?op=${encodeURIComponent(quote.convertedOrder)}`) : '';
+  const target = quote.convertedOrder && hasPermission('ordenes.read')
+    ? `/orden.html?op=${encodeURIComponent(quote.convertedOrder)}` : quoteOrderPath(quote, state.session);
+  const orderUrl = target ? sandboxLink(withPreview(target)) : '';
   const description = quote.description || quote.notes || 'Cotización Maderarte';
   return `<article class="clients-card client-quote">
     <div class="client-doc-head"><strong class="client-doc-code">${escapeHtml(quote.number || 'Cotización')}</strong><div class="client-doc-head-right"><span class="client-status ${statusClass(quote.status)}">${escapeHtml(humanizeCode(quote.status || 'BORRADOR'))}</span></div></div>
     <div class="client-quote-body">${escapeHtml(description)}<div class="client-doc-date">${escapeHtml(date(quote.date))}${quote.branch ? ` · ${escapeHtml(quote.branch)}` : ''}</div></div>
     <div class="client-quote-total"><span>Valor cotizado</span><strong>${escapeHtml(money(quote.total))}</strong></div>
     ${quote.number ? `<a class="client-quote-action" href="${escapeHtml(sandboxLink(withPreview(`/cotizacion-ver.html?cot=${encodeURIComponent(quote.number)}`)))}">Abrir cotización</a>` : ''}
-    ${(pdf || orderUrl) ? `<div class="client-quote-actions">${pdf ? `<a class="client-quote-action" href="${escapeHtml(pdf)}" target="_blank" rel="noopener noreferrer">Ver PDF</a>` : ''}${orderUrl ? `<a class="client-quote-action primary" href="${escapeHtml(orderUrl)}">Ver OP convertida</a>` : ''}</div>` : ''}
+    ${(pdf || orderUrl) ? `<div class="client-quote-actions">${pdf ? `<a class="client-quote-action" href="${escapeHtml(pdf)}" target="_blank" rel="noopener noreferrer">Ver PDF</a>` : ''}${orderUrl ? `<a class="client-quote-action primary" href="${escapeHtml(orderUrl)}">${quote.convertedOrder ? 'Ver OP convertida' : 'Pasar a pedido'}</a>` : ''}</div>` : ''}
   </article>`;
 }
 

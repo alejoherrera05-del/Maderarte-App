@@ -87,7 +87,10 @@ for(const [page,prefix,kind,section] of [['abono','RECIBO','receipt','abonos'],[
     apiRequest:async(action,payloadIn,options)=>{
       calls.push(action);
       if(action===prefix+'_CAPACIDADES')return {data:ready};
-      if(action===prefix+'_CUENTA')return {data:payload};
+      if(action===prefix+'_CUENTA'){
+        if(calls.filter(a=>a===action).length===2)throw Error('Sin conexión de prueba');
+        return {data:payload};
+      }
       if(action===prefix+'_CREAR')throw Object.assign(Error('Cambio de prueba'),{
         requestId:options.requestId,code:kind==='receipt'?'RECEIPT_BALANCE_CHANGED':'DELIVERY_CHANGED'
       });
@@ -118,12 +121,16 @@ for(const [page,prefix,kind,section] of [['abono','RECIBO','receipt','abonos'],[
   const refresh=field('recovery').querySelector('button');
   assert.match(refresh?.textContent || '',/Actualizar/);
   refresh.click();await tick();
+  assert.match(field('feedback').textContent,/Sin conexión/);
+  assert(!refresh.disabled,'A failed reread keeps its retry button and OP');
+  refresh.click();await tick();
   assert.equal(field('submit').disabled,false,'A rejected attempt can be corrected after rereading the OP');
   assert.equal(calls.filter(a=>a===prefix+'_CREAR').length,1,'Refreshing never repeats a payment or dispatch');
   const key=vm.runInNewContext('manager.key',env);
   localStorage.setItem(key,JSON.stringify({version:1,uid,requestId:'fake-request-id-0009',digest:'0'.repeat(64),stage:'confirmed',number:'MP-QA-0001'}));
   await vm.runInNewContext('account=null; manager.refresh()',env);
   const next=[...field('recovery').querySelectorAll('button')].find(b=>b.textContent.includes(op));
+  assert.match(field('recovery').textContent,/Último/);
   assert.ok(next,'A previous confirmation keeps the requested OP visible');
   assert(localStorage.getItem(key),'Never automatically clear a confirmed journal');
   next.click();await tick();

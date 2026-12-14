@@ -69,13 +69,25 @@ function renderSave(state){
   const root=$('recovery');root.hidden=['disabled','ready','new'].includes(state.phase);
   if(root.hidden)return;
   if(state.phase==='confirmed'){
-    button(root,'Abrir remisión',()=>window.location.assign(path(state.number)));
-    const target=account?.order.number || new URLSearchParams(window.location.search).get('op');
+    const params=new URLSearchParams(window.location.search);
+    if(!account){
+      root.querySelector('.commercial-save-message').textContent='Último despacho confirmado en este dispositivo';
+      root.querySelector('.commercial-save-steps')?.remove();
+    }
+    if(params.has('remision'))$('result').after(root);
+    if(params.get('remision')!==state.number)button(root,'Abrir remisión',()=>window.location.assign(path(state.number)));
+    const target=account?.order.number || params.get('op');
     button(root,target?'Nuevo despacho en '+target:'Nuevo despacho',async()=>{
       if((await manager.startNew()).phase==='new')window.location.assign(newOperationPath('/remision.html',target));
     });
   }else if(!['saving','checking'].includes(state.phase)&&!state.working){
-    if(state.phase==='rejected'&&account)button(root,'Actualizar cantidades',()=>selectOrder(account.order.number));
+    if(state.phase==='rejected'&&account){
+      const target=account.order.number;
+      const retry=button(root,'Actualizar cantidades',async()=>{
+        retry.disabled=true;$('feedback').textContent='Actualizando las cantidades…';
+        try{await selectOrder(target);}finally{retry.disabled=false;}
+      });
+    }
     if(state.phase!=='rejected')button(root,'Consultar resultado',()=>manager.refresh());
     if(state.phase==='retry')button(root,'Reenviar el mismo intento',()=>manager.retry());
     if(state.phase==='documents')button(root,'Abrir despacho registrado',()=>window.location.assign(path(state.number)));
@@ -110,10 +122,15 @@ async function selectOrder(number){
     searchStatus('');$('clear').hidden=false;
     if(manager?.getState().phase==='rejected')await manager.refresh();
     if(ticket!==sequence)return;
+    $('feedback').textContent='';
     $('account').hidden=false;$('error').textContent='';renderSave(manager?.getState()||{phase:'disabled',canSave:false,locked:false});flow.ready();entrance?.open();
     $('back').href=fromAgenda?'/agenda.html':orderPath(number);
     $('back').setAttribute('aria-label',fromAgenda?'Volver a la agenda':'Volver a la orden');
-  }catch(e){if(ticket===sequence){searchStatus(e.message+' Puedes revisar el número y volver a buscar.','error');flow.fail(e.message);}}
+  }catch(e){if(ticket===sequence){
+    searchStatus(e.message+' Puedes revisar el número y volver a buscar.','error');
+    if(manager?.getState().phase==='rejected')$('feedback').textContent=e.message;
+    else flow.fail(e.message);
+  }}
 }
 function searchStatus(message,state='idle'){
   $('search-status').textContent=message;$('search-form').dataset.state=state;
@@ -160,20 +177,21 @@ async function openPdf(number){
   }catch(e){popup?.close();$('feedback').textContent=e.message;}
 }
 async function showRemission(number){
-  flow.ready();entrance?.open();
+  flow.ready();entrance?.open();$('mode').textContent='';
   $('entry').hidden=true;$('result').hidden=false;$('result').textContent='Consultando la remisión…';
   try{const {data:r}=await apiRequest('REMISION_OBTENER',{number}),d=r.document;
     $('back').href=orderPath(r.orderNumber);$('back').setAttribute('aria-label','Volver a la orden');
     $('result').innerHTML=`<span>Salida del almacén registrada</span><h2>${esc(r.number)}</h2><p>${esc(d.client.name)} · ${esc(dateTime(d.date))}</p><p>${esc(d.client.address)} · ${esc(d.client.city)}</p><ul>${d.items.map(i=>`<li>${i.quantity} × ${esc(i.description)} · ${i.pendingAfter} pendientes</li>`).join('')}</ul><p>Transporta <strong>${esc(d.transporter.name)}</strong> · ${d.transporter.mode==='PROPIETARIO'?'Propietario':d.transporter.mode==='PIALLERO'?'Piallero':'Transportador'}</p><p>${d.assistant?'Acompaña '+esc(d.assistant):'Va solo el transportador'}</p><p>Despacha <strong>${esc(d.dispatcher)}</strong></p><p>${esc(d.notes||'')}</p><a href="${esc(orderPath(r.orderNumber))}">Volver a la orden y sus pendientes</a><p>${r.complete?'PDF horizontal archivado en el expediente.':'El despacho está registrado; su PDF está pendiente.'}</p>`;
     if(r.complete)button($('result'),'Abrir PDF',()=>openPdf(number));
-    else if(manager && (manager.getState().canSave || manager.hasJournal())){
+    else if(manager && (manager.getState().canSave || (manager.hasJournal()
+      && (await apiRequest('REMISION_CAPACIDADES',{}).catch(()=>null))?.data?.enabled===true))){
       const complete=button($('result'),'Completar PDF',async()=>{
         complete.disabled=true;
         try{$('feedback').textContent='Generando y archivando la remisión…';await apiRequest('REMISION_DOCUMENTOS_FINALIZAR',{number},{timeoutMs:150000});$('feedback').textContent='';await showRemission(number);}
         catch(e){$('feedback').textContent=e.message;complete.disabled=false;}
       });
     }
-    if(manager?.getState().phase==='confirmed')button($('result'),'Preparar otro despacho',async()=>{if((await manager.startNew()).phase==='new')window.location.assign(sandboxLink('/remision.html?op='+encodeURIComponent(r.orderNumber)));});
+    if(manager?.getState().phase==='confirmed' && manager.getState().number===number)button($('result'),'Preparar otro despacho',async()=>{if((await manager.startNew()).phase==='new')window.location.assign(sandboxLink('/remision.html?op='+encodeURIComponent(r.orderNumber)));});
   }catch(e){$('result').textContent=e.message;button($('result'),'Volver a intentar',()=>showRemission(number));}
 }
 guardStandalonePage({permission:'remisiones.read',async render({session}){

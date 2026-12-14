@@ -54,14 +54,15 @@ async function showReceipt(number){
     $('receipt-back').href=back;$('receipt-back').setAttribute('aria-label','Volver a la orden');
     $('receipt-result').innerHTML=`<span>Recibo registrado</span><h2>${esc(r.number)}</h2><p>${esc(r.client)}</p><p class="receipt-result-amount">${esc(money(r.amount))}</p><p>${esc(humanizeCode(r.method))} · ${esc(date(r.date))}</p><p>${esc(r.concept)}</p><p>Saldo después de este pago: <strong>${esc(money(r.balance))}</strong></p><a href="${esc(back)}">Abrir ${esc(r.orderNumber)}</a><p>${r.complete?'PDF archivado.':'Pago registrado. Su PDF está pendiente.'}</p>`;
     if(r.complete)action($('receipt-result'),'Abrir PDF',()=>openPdf(number));
-    else if(manager && (manager.getState().canSave || manager.hasJournal())){
+    else if(manager && (manager.getState().canSave || (manager.hasJournal()
+      && (await apiRequest('RECIBO_CAPACIDADES',{}).catch(()=>null))?.data?.enabled===true))){
       const complete=action($('receipt-result'),'Completar PDF',async()=>{
         complete.disabled=true;
         try {$('receipt-feedback').textContent='Completando el PDF…';await apiRequest('RECIBO_DOCUMENTOS_FINALIZAR',{number},{timeoutMs:150000});$('receipt-feedback').textContent='';await showReceipt(number);}
         catch(e){$('receipt-feedback').textContent=e.message;complete.disabled=false;}
       });
     }
-    if(r.balance>0 && manager?.getState().phase==='confirmed'){
+    if(r.balance>0 && manager?.getState().phase==='confirmed' && manager.getState().number===number){
       action($('receipt-result'),'Abonar a esta orden',async()=>{
         if((await manager.startNew()).phase==='new')window.location.assign(newOperationPath('/abono.html',r.orderNumber));
       });
@@ -83,14 +84,26 @@ function renderSave(state){
   const root=$('receipt-recovery');root.hidden=['disabled','ready','new'].includes(state.phase);
   if(root.hidden)return;
   if(state.phase==='confirmed'){
-    action(root,'Abrir recibo',()=>window.location.assign(receiptPath(state.number)));
-    const target=account?.order.number || new URLSearchParams(window.location.search).get('op');
+    const params=new URLSearchParams(window.location.search);
+    if(!account){
+      root.querySelector('.commercial-save-message').textContent='Último abono confirmado en este dispositivo';
+      root.querySelector('.commercial-save-steps')?.remove();
+    }
+    if(params.has('recibo'))$('receipt-result').after(root);
+    if(params.get('recibo')!==state.number)action(root,'Abrir recibo',()=>window.location.assign(receiptPath(state.number)));
+    const target=account?.order.number || params.get('op');
     action(root,target?'Nuevo abono en '+target:'Nuevo abono',async()=>{
       const result=await manager.startNew();
       if(result.phase==='new')window.location.assign(newOperationPath('/abono.html',target));
     });
   }else if(!['saving','checking'].includes(state.phase) && !state.working){
-    if(state.phase==='rejected' && account)action(root,'Actualizar saldo de la orden',()=>selectOrder(account.order.number));
+    if(state.phase==='rejected' && account){
+      const target=account.order.number;
+      const retry=action(root,'Actualizar saldo de la orden',async()=>{
+        retry.disabled=true;$('receipt-feedback').textContent='Actualizando el saldo…';
+        try{await selectOrder(target);}finally{retry.disabled=false;}
+      });
+    }
     if(state.phase!=='rejected')action(root,'Consultar resultado',()=>manager.refresh());
     if(state.phase==='retry')action(root,'Reenviar el mismo intento',()=>manager.retry());
     if(state.phase==='documents')action(root,'Abrir recibo registrado',()=>window.location.assign(receiptPath(state.number)));
@@ -111,8 +124,13 @@ async function selectOrder(number){
     $('receipt-form').reset();$('receipt-concept').value='Abono a la orden '+number;error('');
     if(manager?.getState().phase==='rejected')await manager.refresh();
     if(ticket!==sequence)return;
+    $('receipt-feedback').textContent='';
     $('receipt-account').hidden=false;renderSave(manager?.getState()||{phase:'disabled',locked:false,canSave:false});calculate();flow.ready();entrance?.open();
-  }catch(e){if(ticket===sequence){$('receipt-search-status').textContent=e.message;flow.fail(e.message);}}
+  }catch(e){if(ticket===sequence){
+    $('receipt-search-status').textContent=e.message;
+    if(manager?.getState().phase==='rejected')$('receipt-feedback').textContent=e.message;
+    else flow.fail(e.message);
+  }}
 }
 async function search(){
   clearTimeout(searchTimer);

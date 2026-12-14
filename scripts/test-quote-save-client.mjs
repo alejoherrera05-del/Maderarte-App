@@ -197,3 +197,4 @@ import { waitForCommercialSession } from '../public/js/core/commercial-session.j
   await pending;
   if (!resolved) throw new Error('Delayed authentication must enable binding');
 }
+await import('./test-quote-actions-dom.mjs');

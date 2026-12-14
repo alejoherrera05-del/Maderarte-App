@@ -4,6 +4,7 @@ import { guardStandalonePage } from '../core/page-guard.js';
 import { escapeHtml } from '../core/format.js';
 import { finishQuoteDocuments } from '../core/quote-media.js?v=quote-real-1';
 import { hasPermission } from '../core/permissions.js';
+import { quoteOrderPath } from '../core/quote-to-order.js';
 
 const money = value => new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(Number(value)||0);
 const params = new URLSearchParams(location.search);
@@ -55,8 +56,7 @@ function render(data,session){
   const missingPhoto = docs.files?.some(file => file.type === 'FOTO' && !file.ready);
   const canResume = !docs.complete && !missingPhoto && docs.files?.some(file => file.type === 'COTIZACION')
     && canIssue && (hasPermission(session, 'cotizaciones.update.all') || session.profile.uid === data.createdBy);
-  const canConvert = !data.convertedOrder && ['ACTIVA','EMITIDA'].includes(data.status)
-    && docs.complete && hasPermission(session, 'ordenes.create');
+  const orderPath = quoteOrderPath(data, session);
   const date = new Date(data.date);
   const issued = Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat('es-CO',{dateStyle:'medium',timeZone:'America/Bogota'}).format(date) : '';
   app.innerHTML=`<div class="qv-shell">
@@ -77,7 +77,7 @@ function render(data,session){
         <span class="qv-state">${escapeHtml(data.convertedOrder ? 'Convertida en pedido' : data.status || 'ACTIVA')}</span>
         <div class="qv-actions">
           ${data.convertedOrder ? `<a class="qv-action qv-action-primary" href="/orden.html?op=${encodeURIComponent(data.convertedOrder)}">Ver OP ${escapeHtml(data.convertedOrder)}</a>` : ''}
-          ${canConvert ? `<a class="qv-action qv-action-primary" href="/pedido.html?cotizacion=${encodeURIComponent(data.number)}">Preparar orden de pedido</a>` : ''}
+          ${orderPath ? `<a class="qv-action qv-action-primary" href="${escapeHtml(orderPath)}">Preparar orden de pedido</a>` : ''}
           ${docs.complete ? '<button class="qv-action" id="qv-open-pdf" type="button">Abrir PDF</button>' : ''}
           ${canResume ? '<button class="qv-action qv-action-primary" id="qv-resume" type="button">Completar PDF</button>' : ''}
           ${!docs.complete ? '<button class="qv-action" id="qv-refresh" type="button">Actualizar estado</button>' : ''}

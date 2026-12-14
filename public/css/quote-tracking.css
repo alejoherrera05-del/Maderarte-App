@@ -414,6 +414,9 @@ a { color: inherit; }
 .tracking-action:hover { border-color: rgba(184, 90, 43, .36); }
 .tracking-action:disabled { opacity: .48; cursor: default; }
 .tracking-action img { width: 17px; height: 17px; }
+.tracking-action.tracking-order { grid-column: 1 / -1; color: var(--track-copper-deep); font-weight: 600; }
+.tracking-action.tracking-new { width: fit-content; background: #954a23; color: white; margin-top: 16px; font-size: 15px; font-weight: 550; padding: 0 20px; }
+.tracking-action:active { transform: scale(.98); }
 
 .tracking-state {
   min-height: 320px;
