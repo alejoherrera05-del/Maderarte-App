@@ -95,28 +95,71 @@ function clientSummary_(client, orders) {
   };
 }
 
+function clientSearchText_(value) {
+  return String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+// Compare formatted numbers without parsing them as numbers or changing the stored ID.
+function clientSearchNumber_(value) {
+  return String(value || '').replace(/[\s().+-]/g, '');
+}
+
+function clientSearchRank_(row, query, number) {
+  if (!query) return 0;
+  var document = String(row.Cedula_NIT || '').trim().toLowerCase();
+  if (document === query) return 0;
+  var id = number && clientSearchNumber_(document);
+  if (id && id === number) return 1;
+  var phone = number && clientSearchNumber_(row.Telefono);
+  var alternate = number && clientSearchNumber_(row.Telefono_Alterno);
+  if (number && (phone === number || alternate === number)) return 2;
+  var name = clientSearchText_(row.Nombre_Completo);
+  if (name === query) return 2;
+  if (document.indexOf(query) === 0 || (number && id.indexOf(number) === 0)) return 3;
+  if (name.indexOf(query) === 0) return 4;
+  if (document.indexOf(query) >= 0 || name.indexOf(query) >= 0) return 5;
+  if (number && (id.indexOf(number) >= 0 || phone.indexOf(number) >= 0 || alternate.indexOf(number) >= 0)) return 5;
+  var other = [row.Tipo_Documento, row.Telefono, row.Telefono_Alterno, row.Email, row.Direccion, row.Ciudad];
+  return clientSearchText_(other.join(' ')).indexOf(query) >= 0 ? 6 : -1;
+}
+
 function listClients_(payload, session) {
   requirePermission_(session, 'clientes.read');
-  var query = String(payload && payload.query || '').trim().toLowerCase();
+  var query = clientSearchText_(payload && payload.query);
+  var number = /^[\d\s().+-]+$/.test(query) ? clientSearchNumber_(query) : '';
   var branch = normalizeCode_(payload && payload.branch);
   var status = normalizeCode_(payload && payload.status);
   var limit = Math.min(MADERARTE_APP.MAX_PAGE_SIZE, Math.max(1, Number(payload && payload.limit || 30)));
-  var orderRows = listRows_('Ordenes_Pedido');
-
-  var items = listRows_('Clientes').map(normalizeClient_).filter(function(client) {
-    if (branch && client.branch !== branch) return false;
-    if (status && client.status !== status) return false;
-    if (!query) return true;
-    return [client.document, client.documentType, client.name, client.phone, client.alternatePhone, client.email, client.address, client.city]
-      .join(' ').toLowerCase().indexOf(query) !== -1;
-  }).map(function(client) {
-    var orders = orderRows.filter(function(row) { return String(row.Cedula_NIT || '').trim() === client.document; }).map(normalizeOrder_);
-    return clientSummary_(client, orders);
-  }).sort(function(a, b) {
-    return String(a.name || '').localeCompare(String(b.name || ''), 'es');
+  var matches = [];
+  listRows_('Clientes').forEach(function(row) {
+    if (branch && normalizeCode_(row.Sede_Origen) !== branch) return;
+    if (status && normalizeCode_(row.Estado || 'ACTIVO') !== status) return;
+    var rank = clientSearchRank_(row, query, number);
+    if (rank >= 0) matches.push({ row: row, rank: rank });
   });
-
-  return { items: items.slice(0, limit), total: items.length, limit: limit };
+  matches.sort(function(a, b) {
+    return a.rank - b.rank ||
+      String(a.row.Nombre_Completo || '').localeCompare(String(b.row.Nombre_Completo || ''), 'es') ||
+      String(a.row.Cedula_NIT || '').localeCompare(String(b.row.Cedula_NIT || ''));
+  });
+  var page = matches.slice(0, limit).map(function(match) { return normalizeClient_(match.row); });
+  var lookupOnly = payload && payload.lookupOnly === true;
+  var ordersByDocument = Object.create(null);
+  if (!lookupOnly && page.length) {
+    page.forEach(function(client) { ordersByDocument[client.document] = []; });
+    listRows_('Ordenes_Pedido').forEach(function(row) {
+      var bucket = ordersByDocument[String(row.Cedula_NIT || '').trim()];
+      if (bucket) bucket.push(normalizeOrder_(row));
+    });
+  }
+  var items = page.map(function(client) {
+    if (!lookupOnly) return clientSummary_(client, ordersByDocument[client.document]);
+    return {
+      document: client.document, documentType: client.documentType, name: client.name,
+      phone: client.phone, city: client.city, branch: client.branch, status: client.status
+    };
+  });
+  return { items: items, total: matches.length, limit: limit };
 }
 
 function getClient_(payload, session) {
@@ -124,10 +167,19 @@ function getClient_(payload, session) {
   var document = String(payload && payload.document || '').trim();
   if (!document) throw appError_('CLIENT_DOCUMENT_REQUIRED', 'Falta la identificación del cliente.', 400);
 
-  var row = findRow_('Clientes', 'Cedula_NIT', document);
-  if (!row) return null;
+  var key = document.toLowerCase();
+  var matches = listRows_('Clientes').filter(function(row) {
+    return String(row.Cedula_NIT || '').trim().toLowerCase() === key;
+  });
+  if (!matches.length) return null;
+  if (matches.length > 1) throw appError_('CLIENT_DOCUMENT_AMBIGUOUS', 'Hay varias fichas con esta identificación. Revisa el duplicado antes de continuar.', 409);
 
-  var client = normalizeClient_(row);
+  var client = normalizeClient_(matches[0]);
+  if (payload.lookupOnly === true) return { client: {
+    document: client.document, name: client.name, phone: client.phone, alternatePhone: client.alternatePhone,
+    email: client.email, address: client.address, city: client.city
+  } };
+  document = client.document.trim();
   var orders = clientRelatedOrders_(document);
   var quotes = clientRelatedQuotes_(document);
   var payments = clientRelatedPayments_(document);

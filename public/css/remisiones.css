@@ -1,6 +1,88 @@
-#remission-form{padding:26px 30px}#remission-fields{border:0;padding:0;margin:0;min-width:0}#remission-fields legend,.rm-staff h2,.rm-history h2{font-size:18px;font-weight:600;margin:0 0 10px}#remission-fields>label:not(.rm-check),.rm-staff>label:not(.rm-check),#remission-assistant-section>label:not(.rm-check){display:block;font-size:14px;margin:16px 0 7px}#remission-fields input:not([type=checkbox]),#remission-fields select,#remission-fields textarea{width:100%;min-height:46px;border:1px solid #dedbd7;border-radius:12px;padding:12px;background:white;font:inherit;color:inherit}#remission-fields textarea{resize:vertical}#remission-items{margin-top:18px}.rm-item{display:grid;grid-template-columns:24px minmax(0,1fr) 95px;gap:14px;padding:18px 0;border-bottom:1px solid #eee9e5;align-items:center}.rm-item>input[type=checkbox],.rm-check input{width:19px;height:19px;accent-color:#a5623c;flex-shrink:0}.rm-item label{font-size:15px;font-weight:500;overflow-wrap:anywhere}.rm-item small{display:block;color:#756b65;font-size:13px;font-weight:400;margin-top:5px}.rm-item .rm-quantity-label{font-size:12px;font-weight:400;color:#756b65}.rm-item .rm-quantity-label input{margin-top:5px;text-align:center}.rm-item.is-complete .rm-item-status,.rm-done{color:#2673be!important;font-weight:500}.rm-item.is-blocked{opacity:.75}.rm-staff{margin:28px 0;padding-top:24px;border-top:1px solid #dedbd7}.rm-people{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.rm-person{display:flex;align-items:center;gap:9px;border:1px solid #dedbd7;border-radius:30px;background:#faf9f7;padding:8px 13px;color:#39322d;font:inherit;max-width:100%;text-align:left;cursor:pointer}.rm-person svg{width:23px;height:23px;flex-shrink:0;color:#8b7160}.rm-person span{overflow-wrap:anywhere}.rm-person small{display:block;font-size:11px;color:#80736a}.rm-person[aria-pressed=true]{border-color:#b67b52;background:#f6efe9}.rm-people-empty{font-size:13px;color:#80736a;margin:0}.rm-check{display:flex;align-items:flex-start;gap:10px;font-size:14px;margin:14px 0;cursor:pointer}.rm-accompanied{padding-top:18px;border-top:1px solid #eee9e5;margin-top:20px}.rm-dispatcher{font-size:14px;margin-top:22px;color:#756b65}.rm-dispatcher strong{color:#39322d;font-weight:500;margin-left:8px}.rm-selection{font-size:16px;font-weight:500;margin-top:24px}.rm-physical{line-height:1.5;margin-bottom:22px}.rm-history{padding:26px 30px;border-top:1px solid #dedbd7}.rm-history-row{padding:18px 0;border-bottom:1px solid #eee9e5}.rm-history-row p{font-size:14px;color:#756b65;margin:6px 0}.rm-history-row a,#remission-result a{color:#945c38}.rm-history-row strong{font-weight:500}#remission-client{overflow-wrap:anywhere}#remission-address,#remission-contact{font-size:14px;color:#756b65;margin:6px 0}#remission-error{color:#a63b30;font-size:14px}#remission-recovery{padding:22px;background:#f6f0e9;border-radius:14px;margin:18px 0}#remission-recovery button,#remission-result button{border:1px solid #cdb7a4;border-radius:12px;background:#fff;font:inherit;padding:12px 16px;margin:10px 10px 0 0;cursor:pointer}#remission-result{padding:28px}#remission-result h2{font-size:22px;overflow-wrap:anywhere;font-weight:600}#remission-result li{padding:5px 0}.rm-person:active,#remission-submit:active{transform:scale(.98)}#remission-fields :focus-visible{outline:3px solid #b88b66;outline-offset:3px}
-@media(min-width:900px){.rm-staff{max-width:660px}#remission-fields>textarea{max-width:100%}}@media(max-width:600px){#remission-form,.rm-history{padding:22px 18px}.rm-item{gap:10px;grid-template-columns:22px minmax(0,1fr) 72px}.rm-item label{font-size:14px}#remission-result{padding:22px 18px}.rm-person{font-size:14px}.rm-dispatcher strong{display:block;margin:5px 0}.receipt-client{gap:14px;flex-wrap:wrap}}
-.receipt-page .rm-check{display:flex;font-weight:400;margin:14px 0;align-items:flex-start;gap:10px}.receipt-page #remission-fields input[type=checkbox]{width:19px;height:19px;min-height:19px;padding:0;margin:2px 0 0;flex:0 0 19px;border-radius:4px}.receipt-page .rm-item label{margin:0}.receipt-page .rm-check.rm-accompanied{margin-top:20px}.receipt-page .rm-check.rm-physical{margin-bottom:22px}
+/* Entrega. La lista de carga y el responsable quedan a la vista al mismo tiempo. */
+#remission-account .receipt-client {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+  gap:0 22px; border-radius:17px 17px 0 0; border-bottom:1px solid var(--edge);
+}
+#remission-account .account-meta { justify-content:flex-start; }
+#remission-account .receipt-client>:not(.rm-totals) { grid-column:1; }
+.rm-totals { display:flex; flex-wrap:wrap; gap:clamp(16px,3vw,42px); grid-row:1/5; grid-column:2; margin:0; }
+.rm-totals dt { font-size:14px; color:var(--muted); }
+.rm-totals dd { margin:4px 0 0; font-weight:550; font-size:28px; }
+.rm-totals>div:last-child dd { color:var(--accent); }
+#remission-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+#remission-form.is-readonly #remission-fields { display:block; }
+#remission-form.is-readonly :is(.rm-staff,.rm-selection,#remission-all) { display:none; }
+.rm-load,.rm-staff { padding:var(--pad); min-width:0; }
+.rm-load { padding-top:calc(var(--pad) - 10px); }
+.rm-load .receipt-topline { min-height:44px; }
+.rm-staff { border-left:1px solid var(--edge); }
+.rm-staff h2 { font-size:18px; margin:0; font-weight:560; }
+.rm-item {
+  display:grid; grid-template-columns:22px minmax(0,1fr) auto; align-items:center; gap:0 10px;
+  border-top:1px solid var(--edge); padding:4px 0;
+}
+.rm-item:last-child { border-bottom:1px solid var(--edge); }
+#remission-fields input[type=checkbox] { margin:0; flex:0 0 20px; width:20px; height:20px; accent-color:var(--accent); }
+.rm-item label { display:flex; flex-direction:column; justify-content:center; min-height:54px; margin:0; padding:6px 0; font-size:16px; cursor:pointer; }
+.rm-item small { color:var(--muted); font-size:14px; margin-top:3px; font-weight:400; }
+.rm-item.is-complete .rm-item-status { color:#2261a1; }
+.rm-item:is(.is-complete,.is-blocked) label { cursor:default; color:var(--muted); }
+.rm-item.is-selected label { color:var(--accent); }
+.rm-stepper { display:flex; align-items:center; background:#f8f6f4; border-radius:12px; }
+.rm-stepper button { height:44px; width:44px; background:none; border:0; color:var(--accent); font-size:22px; }
+.rm-stepper button:disabled { color:#928b87; }
+#remission-fields .rm-stepper input { appearance:textfield; text-align:center; width:54px; min-height:42px; background:white; padding:4px; }
+.rm-stepper input::-webkit-inner-spin-button { appearance:none; }
+.rm-selection { padding:12px 0 0; font-size:15px; }
+.rm-selection.is-selected { color:var(--accent); font-weight:550; }
+.rm-selection.is-invalid { color:var(--danger); }
+.rm-driver { display:grid; grid-template-columns:36% minmax(0,1fr); gap:10px; align-items:end; }
+.rm-driver select { padding-inline:6px; }
+.rm-people:not(:empty) { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; max-height:120px; overflow:auto; padding:4px; }
+.rm-person {
+  display:flex; align-items:center; gap:8px; min-height:44px; max-width:100%; overflow-wrap:anywhere;
+  border:1px solid var(--edge); border-radius:14px; background:#faf9f7; padding:6px 10px; text-align:left;
+}
+.rm-person svg { width:22px; height:22px; flex-shrink:0; }
+.rm-person small { display:block; font-size:13px; color:var(--muted); }
+.rm-person[aria-pressed=true] { background:#faf3ed; border-color:var(--accent); }
+.rm-options { display:flex; flex-wrap:wrap; column-gap:20px; justify-content:space-between; margin-top:3px; }
+#remission-fields .rm-check { display:flex; align-items:center; gap:9px; min-height:44px; font-size:15px; font-weight:400; margin:0; cursor:pointer; line-height:1.45; }
+#remission-fields .rm-physical { margin:14px 0; }
+.rm-dispatcher { padding:14px 0; font-size:14px; border-bottom:1px solid var(--edge); }
+.rm-dispatcher strong { margin-left:6px; color:var(--ink); font-weight:500; }
+.rm-history-row { padding:12px 0; border-top:1px solid var(--edge); }
+.rm-history-row strong { color:var(--ink); font-weight:550; }
+.rm-history-row p { margin:4px 0; }
+.rm-doc-items { margin:6px 0 0; padding:0; list-style:none; }
+.rm-doc-items li { display:flex; align-items:baseline; justify-content:space-between; gap:4px 12px; flex-wrap:wrap; padding:6px 0; }
+.rm-doc-items small { color:var(--muted); font-size:14px; }
+@media(max-width:1000px) {
+  .rm-item { grid-template-columns:22px minmax(0,1fr); }
+  .rm-stepper { grid-column:2; justify-self:start; margin-bottom:6px; }
+}
+@media(max-width:830px) {
+  #remission-account .receipt-client,#remission-fields { display:block; }
+  .rm-totals { margin-top:12px; justify-content:space-between; gap:6px; }
+  .rm-totals dt { font-size:14px; }
+  .rm-totals dd { font-size:20px; margin-top:0; }
+  .rm-load { padding-block:4px; }
+  .rm-staff { padding-top:0; border:0; }
+  .rm-staff h2 { position:absolute; height:1px; width:1px; overflow:hidden; }
+  .rm-item { padding:0; }
+  .rm-selection { padding-top:8px; font-size:14px; }
+  .rm-driver select { padding-inline:6px; }
+  .rm-options { column-gap:8px; }
+  .rm-driver label { margin-top:6px; }
+  .rm-staff>label[for=remission-notes] { margin-top:4px; }
+  .rm-dispatcher { padding:6px 0; }
+  #remission-fields .rm-physical { margin:6px 0; }
+}
+@media(max-width:389px) {
+  #remission-fields .rm-options .rm-check { font-size:14px; gap:5px; }
+  .rm-totals dt { font-size:13px; }
+  .rm-driver { grid-template-columns:38% minmax(0,1fr); gap:7px; }
+}
 #remission-search-form>label{font-size:18px;font-weight:500;margin-bottom:16px}
 .rm-search{max-width:none;align-items:stretch}
 .rm-search-input{position:relative;display:flex;flex:1;align-items:center;min-width:0}

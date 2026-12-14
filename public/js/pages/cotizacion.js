@@ -1,3 +1,4 @@
+import { itemIcon } from '../core/furniture-category.js?v=venta-1';
 import {exchangeNumber,prepareExchange} from '../core/order-exchange.js';
 import { sandboxDraftType, bindSandboxBanner } from '../core/order-sandbox-context.js';
 import { apiRequest } from '../core/api.js?v=runtime-1';
@@ -8,7 +9,9 @@ import { openDocumentPreview, closeDocumentPreview } from './cotizacion-document
 import { previewApiData } from '../core/auth.js';
 import { guardStandalonePage } from '../core/page-guard.js';
 import { escapeHtml } from '../core/format.js';
-import { bindClientLookup } from '../core/client-lookup.js?v=agreements-1';
+import { bindClientLookup } from '../core/client-lookup.js?v=directorio-1';
+import { bindClientSearchMode } from '../core/client-search-mode.js';
+import { bindSaleEditor } from './venta.js';
 import { paymentAmount } from '../core/commercial-rules.js?v=agreements-1';
 import { bindOrderEntry, readOrderEntry, syncOrderAllocation } from '../core/order-entry.js?v=lifecycle-1';
 
@@ -166,6 +169,7 @@ function updateDocumentMeta() {
   if (advisorEl) advisorEl.textContent = meta.advisor || state.session?.profile?.name || '—';
   if (branchEl) branchEl.textContent = meta.branch || '—';
   if (branchNameEl) branchNameEl.textContent = meta.branchName || 'Sede sin definir';
+  document.querySelector('.sale-location').open = false;
 }
 
 async function selectBranch(branch, { focusClient = true } = {}) {
@@ -205,17 +209,17 @@ function openBranchGate() {
 function itemMarkup(id) {
   return `<article class="quote-item" data-item-id="${id}">
     <div class="quote-item-head">
-      <div class="quote-item-index"><span data-item-position>01</span><div><strong>Mueble</strong><small data-item-caption>Descripción y precio</small></div></div>
+      <div class="quote-item-index"><img data-sale-art alt="" height="52" width="52"><span data-item-position>01</span><div><strong data-item-caption>Mueble</strong><small data-item-units></small></div></div>
       <button class="quote-remove-item" type="button" data-remove-item>Eliminar</button>
     </div>
     <div class="quote-item-grid quote-item-essential">
-      <div class="quote-field quote-item-description"><label for="quote-item-${id}-description">¿Qué mueble lleva?</label><input id="quote-item-${id}-description" data-field="description" placeholder="Ej. Sala Oslo de 2.10 m" required></div>
+      <div class="quote-field quote-item-description"><label for="quote-item-${id}-description">Descripción del mueble</label><input id="quote-item-${id}-description" data-field="description" placeholder="Ej. Sala Oslo de 2.10 m" required></div>
       <div class="quote-field quote-item-quantity"><label for="quote-item-${id}-quantity">Cantidad</label><input id="quote-item-${id}-quantity" data-field="quantity" type="number" min="1" step="1" value="1" inputmode="numeric" required></div>
       <div class="quote-field quote-item-value"><label for="quote-item-${id}-unitValue">Precio por unidad</label><input id="quote-item-${id}-unitValue" data-field="unitValue" inputmode="numeric" placeholder="$ 0" required></div>
       <div class="quote-item-line-total"><span>Total de este mueble</span><strong data-line-total>$ 0</strong></div>
     </div>
     <p class="quote-helper" data-quantity-help hidden>Si las unidades tienen acuerdos distintos, añádelas en líneas separadas.</p>
-    <details class="quote-item-details"><summary>Personalización y referencias <span>Opcional</span></summary>
+    <details class="quote-item-details"><summary>Acabados, medidas y fotos</summary>
       <div class="quote-item-grid quote-item-customization">
         <div class="quote-field quote-item-category"><label for="quote-item-${id}-category">Categoría</label><select id="quote-item-${id}-category" data-field="category"><option value="">Seleccionar</option><option value="SALA">Sala</option><option value="SOFA">Sofá</option><option value="COMEDOR">Comedor</option><option value="SILLA">Silla</option><option value="MESA">Mesa</option><option value="ALCOBA">Alcoba</option><option value="INFANTIL">Infantil</option><option value="OFICINA">Oficina</option><option value="COMPLEMENTO">Complemento</option><option value="OTRO">Otro</option></select></div>
         <div class="quote-field quote-item-fabric"><label for="quote-item-${id}-fabric">Tela / acabado</label><input id="quote-item-${id}-fabric" data-field="fabric" placeholder="Tela, tono o textura"></div>
@@ -366,6 +370,7 @@ function bindItem(card) {
   });
 
   card.querySelector('[data-field="description"]').addEventListener('input', calculate);
+  card.querySelector('[data-field="category"]').addEventListener('change', calculate);
 
   const photoInput = card.querySelector('[data-photo-input]');
   card.querySelector('[data-add-photos]')?.addEventListener('click', () => photoInput?.click());
@@ -395,12 +400,18 @@ function calculate() {
   [...document.querySelectorAll('.quote-item')].forEach((card, index) => {
     const item = values.items[index];
     card.querySelector('[data-line-total]').textContent = money(item.subtotal);
-    card.querySelector('[data-item-caption]').textContent = item.description || 'Descripción y precio';
+    const icon = card.querySelector('[data-sale-art]');
+    const src = itemIcon(item);
+    if (icon.getAttribute('src') !== src) icon.src = src;
+    icon.hidden = src.endsWith('/stack.svg');
+    card.querySelector('[data-item-caption]').textContent = state.conversion ? item.description : item.category ? card.querySelector('[data-field="category"] option:checked')?.textContent : 'Mueble';
+    card.querySelector('[data-item-units]').textContent = state.conversion ? `${item.quantity} × ${money(item.unitValue)}` : '';
     const splitHelp = card.querySelector('[data-quantity-help]');
     if (splitHelp) splitHelp.hidden = !(item.quantity > 1);
   });
   document.getElementById('quote-subtotal').textContent = money(values.subtotal);
   document.getElementById('quote-total').textContent = money(values.total);
+  document.getElementById('sale-total').textContent = money(values.total);
   if (COMMERCIAL_DOCUMENT.isOrder) {
     document.getElementById('order-discount-summary').textContent = money(values.discount);
     syncOrderAllocation(values, calculate);
@@ -428,12 +439,16 @@ function calculate() {
     for (const [id, value] of [['order-live-total', values.total], ['order-live-paid', entry.paid], ['order-live-balance', balance]]) {
       document.getElementById(id).textContent = money(value);
     }
+    const due = document.getElementById('sale-due');
+    if (due) due.textContent = money(balance);
+    document.getElementById('sale-due-mobile').textContent = money(balance);
   }
 }
 
 function showFieldError(input, message) {
   if (!input) return;
   state.agreements?.reveal(input);
+  state.editor?.reveal(input);
   input.setAttribute('aria-invalid', 'true');
   const details = input.closest('details');
   if (details) details.open = true;
@@ -458,6 +473,11 @@ function validateForm() {
     if (input && (invalid ? invalid(input) : !input.value.trim())) { showFieldError(input, message); return true; }
     return false;
   };
+  const identification = document.getElementById('quote-client-document');
+  if (identification.dataset.searchMode === 'contact' || identification.validity.customError) {
+    showFieldError(identification, identification.dataset.searchMode === 'contact' ? 'Selecciona un cliente o vuelve a cédula / NIT.' : identification.validationMessage);
+    return false;
+  }
   for (const [selector, message] of [
     ['#quote-client-document', 'Escribe la cédula o NIT del cliente.'],
     ['#quote-client-name', 'Escribe el nombre del cliente.'],
@@ -466,7 +486,7 @@ function validateForm() {
     ['#quote-client-address', 'Escribe la dirección del cliente.'],
     ['#quote-client-city', 'Escribe la ciudad del cliente.']
   ]) if (missing(selector, message)) return false;
-  if (!COMMERCIAL_DOCUMENT.isOrder && missing('#quote-client-document', 'Usa solo letras, números, puntos o guiones en la identificación.', input => !/^[A-Za-z0-9.-]+$/.test(input.value.trim()))) return false;
+  if (!identification.readOnly && missing('#quote-client-document', 'Usa solo letras, números, puntos o guiones en la identificación.', input => !/^[A-Za-z0-9.-]+$/.test(input.value.trim()))) return false;
   if (missing('#quote-client-email', 'Escribe un correo válido o N/A si el cliente no tiene correo.', input => {
     const value = input.value.trim();
     if (value.toUpperCase() === 'N/A') return false;
@@ -524,7 +544,12 @@ function bindGlobalInteractions() {
     button.addEventListener('click', () => selectBranch(button.dataset.quoteBranch));
   });
   document.getElementById('quote-change-branch')?.addEventListener('click', openBranchGate);
-  document.getElementById('quote-add-item')?.addEventListener('click', addItem);
+  document.getElementById('quote-add-item')?.addEventListener('click', () => {
+    addItem();
+    const description = document.querySelector('.quote-item:last-child [data-field="description"]');
+    description?.focus({ preventScroll: true });
+    description?.closest('article')?.scrollIntoView?.({ block: 'start' });
+  });
   document.getElementById('quote-preview-button')?.addEventListener('click', openPreview);
   document.getElementById('quote-summary-preview')?.addEventListener('click', openPreview);
   document.getElementById('quote-preview-close')?.addEventListener('click', closeDocumentPreview);
@@ -547,21 +572,26 @@ function bindGlobalInteractions() {
     if (Number.isFinite(value)) discount.value = value ? String(value) : '';
   });
 
-  bindClientLookup({
+  const lookup = bindClientLookup({
     input: document.getElementById('quote-client-document'),
     list: document.getElementById('quote-client-suggestions'),
     message: document.getElementById('quote-client-message'),
     fields: Object.fromEntries(['name', 'phone', 'alternatePhone', 'email', 'address', 'city'].map(key => [key, document.getElementById(`quote-client-${key}`)])),
-    onSelect: () => state.draft?.changed(),
+    onSelect: () => {
+      state.clientMode.selected();
+      state.editor?.refreshClient();
+      state.draft?.changed();
+    },
     async search(query) {
-      const response = await requestClients({ query, limit: 8 });
-      return response.data?.items || [];
+      const response = await requestClients({ query, limit: 8, lookupOnly: true });
+      return response.data || { items: [] };
     },
     async load(document) {
-      const response = previewApiData('CLIENTE_OBTENER') || await apiRequest('CLIENTE_OBTENER', { document });
+      const response = previewApiData('CLIENTE_OBTENER') || await apiRequest('CLIENTE_OBTENER', { document, lookupOnly: true });
       return response.data?.client || null;
     }
   });
+  state.clientMode = bindClientSearchMode(document.getElementById('quote-client-document'), lookup);
   const form = document.getElementById('quote-form');
   form.addEventListener('submit', event => event.preventDefault());
   form.addEventListener('input', event => {
@@ -586,7 +616,7 @@ function captureDraft() {
     itemIds: [...document.querySelectorAll('.quote-item')].map(card => Number(card.dataset.itemId)),
     paymentIds: [...document.querySelectorAll('[data-payment-row]')].map(row => Number(row.dataset.paymentRow)),
     fields: [...document.querySelectorAll('#quote-form input[id]:not([type=file]), #quote-form select[id], #quote-form textarea[id]')]
-      .map(input => ({ id: input.id, value: input.value, checked: input.checked })),
+      .map(input => ({ id: input.id, value: input.id === 'quote-client-document' ? state.clientMode.draftValue() : input.value, checked: input.checked })),
     photos: [...state.photos].filter(([, photos]) => photos.length)
   };
 }
@@ -613,7 +643,11 @@ async function restoreDraft(data) {
   document.getElementById('quote-items').replaceChildren();
   state.photos.clear();
   data.itemIds.forEach(addItem);
-  if (state.payments) { state.payments.clear(); data.paymentIds.forEach(state.payments.addPayment); }
+  if (state.payments) {
+    state.payments.clear();
+    // A converted quote has no payment IDs yet. Keep a first, blank payment row.
+    (data.paymentIds.length ? data.paymentIds : [1]).forEach(state.payments.addPayment);
+  }
   for (const saved of data.fields) {
     const input = document.getElementById(saved.id);
     if (!input?.closest('#quote-form') || input.type === 'file') continue;
@@ -664,10 +698,15 @@ guardStandalonePage({
         if (prepared.convertedOrder) { window.location.replace(sandboxLink(`/orden.html?op=${encodeURIComponent(prepared.convertedOrder)}`)); return; }
         state.conversion = prepared.origin;
         await restoreDraft(prepared.draft);
-        const notice = document.createElement('p'); notice.className = 'quote-draft-status'; notice.id = 'quote-origin-notice';
-        notice.textContent = `Desde ${number}. Revisa acuerdos, disponibilidad, pagos y observaciones antes de guardar.`;
-        document.getElementById('quote-form').prepend(notice);
-        if (back) back.href = sandboxLink(`/cotizacion-ver.html?cot=${encodeURIComponent(number)}`);
+        const notice = document.createElement('a');
+        notice.id = 'quote-origin-notice';
+        notice.textContent = `Cotización ${number}`;
+        notice.href = sandboxLink(`/cotizacion-ver.html?cot=${encodeURIComponent(number)}`);
+        document.querySelector('#sale-client .quote-section-title').append(notice);
+        if (back) {
+          back.href = notice.href;
+          back.setAttribute('aria-label', 'Volver a la cotización');
+        }
       } catch (error) {
         app.innerHTML = `<section class="quote-panel"><h1>No se pudo preparar el pedido</h1><p>${escapeHtml(error.message)}</p><a href="/cotizaciones.html">Volver a cotizaciones</a><button type="button" id="conversion-retry">Volver a intentar</button></section>`;
         document.getElementById('conversion-retry').addEventListener('click', () => window.location.reload());
@@ -681,6 +720,7 @@ guardStandalonePage({
     }
     if(COMMERCIAL_DOCUMENT.isOrder&&exchangeNumber()){try{await prepareExchange(exchangeNumber());state.draft?.changed();}catch(error){document.getElementById('quote-form-error').textContent=error.message;}}
     bindSandboxBanner(app, { prefill: true });
+    state.editor = bindSaleEditor({ fromQuote: Boolean(state.conversion) });
     const bindSave = COMMERCIAL_DOCUMENT.isOrder ? bindOrderSave : bindQuoteSave;
     state.save = bindSave({
       session, validate: () => {

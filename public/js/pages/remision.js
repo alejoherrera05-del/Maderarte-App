@@ -23,10 +23,18 @@ function renderPeople(role){
   const list=role==='transporter'?account?.people.transporters:account?.people.assistants;
   const query=key($(role).value),root=$(role+'-people');root.replaceChildren();
   for(const person of (list||[]).filter(p=>!query||key(p.name).includes(query)).slice(0,12)){
-    const b=button(root,'',()=>{$(role).value=person.name;$(role+'-favorite').checked=person.favorite;if(role==='transporter'&&['PIALLERO','PROPIETARIO','OTRO'].includes(person.mode)){$('mode-person').value=person.mode;labelTransporter();}renderPeople(role);});
+    const b=button(root,'',()=>{
+      $(role).value=person.name;
+      $(role+'-favorite').checked=person.favorite;
+      if(role==='transporter'&&['PIALLERO','PROPIETARIO','OTRO'].includes(person.mode)){
+        $('mode-person').value=person.mode;
+        labelTransporter();
+      }
+      root.replaceChildren();
+      calculate();
+    });
     b.className='rm-person';b.setAttribute('aria-pressed',String(key(person.name)===query));b.innerHTML=silhouette+`<span>${esc(person.name)}<small>${person.favorite?'★ Favorito':'Reciente'}</small></span>`;
   }
-  if(!root.children.length){const p=document.createElement('p');p.className='rm-people-empty';p.textContent=query?'Este nombre se recordará al confirmar el despacho.':'Los nombres que uses aparecerán aquí.';root.append(p);}
 }
 function labelTransporter(){document.querySelector('label[for="remission-transporter"]').textContent=$('mode-person').value==='PIALLERO'?'Nombre del piallero':$('mode-person').value==='PROPIETARIO'?'Nombre del propietario':'Nombre del transportador';}
 function selection(){return [...$('items').querySelectorAll('.rm-item')].filter(row=>row.querySelector('[type=checkbox]').checked).map(row=>({itemId:row.dataset.itemId,quantity:Number(row.querySelector('[type=number]').value)}));}
@@ -34,22 +42,89 @@ function validQuantity(line) {
   const item = account.position.items.find(candidate => candidate.id === line.itemId);
   return Number.isSafeInteger(line.quantity) && line.quantity > 0 && line.quantity <= availableUnits(item);
 }
-function calculate() {
-  const selected=selection(),sum=selected.reduce((n,i)=>n+i.quantity,0);
-  $('selection').textContent=!selected.length?'Ningún mueble seleccionado.'
-    : !selected.every(validQuantity)?'Revisa la cantidad disponible de cada mueble.'
+function calculate(){
+  if(!account)return;
+  const selected=selection(), sum=selected.reduce((n,i)=>n+i.quantity,0);
+  const valid=selected.length>0 && selected.length<=100 && selected.every(validQuantity);
+  $('selection').textContent=!selected.length?'Selecciona los muebles que vas a cargar.'
+    : selected.length>100?'Máximo 100 muebles por remisión.'
+    : !valid?'Revisa la cantidad disponible de cada mueble.'
     : `${sum===1?'1 unidad seleccionada':sum+' unidades seleccionadas'} en ${selected.length} ${selected.length===1?'mueble':'muebles'}.`;
+  $('selection').classList.toggle('is-selected',valid);
+  $('selection').classList.toggle('is-invalid',!valid && Boolean(selected.length));
+  $('all').textContent=selected.length?'Quitar selección':'Marcar disponibles';
+  $('physical').disabled=!valid;
+  if(!locked){
+    $('submit').textContent=valid?'Confirmar despacho · '+sum+(sum===1?' unidad':' unidades'):'Confirmar despacho y crear remisión';
+    $('submit').disabled=!manager?.getState().canSave || !account.canDeliver || !valid || !$('physical').checked ||
+      !$('transporter').value.trim() || ($('accompanied').checked && !$('assistant').value.trim());
+  }
+}
+function updateItem(row, quantity){
+  const check=row.querySelector('[type=checkbox]'), qty=row.querySelector('[type=number]');
+  check.checked=quantity>0;
+  qty.disabled=!check.checked;
+  qty.required=check.checked;
+  qty.value=check.checked?String(quantity):'';
+  updateQuantity(row);
+}
+function updateQuantity(row){
+  // La revisión física vale para la selección exacta que el asesor verificó.
+  $('physical').checked=false;
+  const qty=row.querySelector('[type=number]');
+  row.classList.toggle('is-selected',!qty.disabled);
+  const controls=row.querySelector('.rm-stepper');
+  controls.hidden=qty.disabled || Number(qty.max)<=1;
+  controls.firstElementChild.disabled=Number(qty.value)<=1;
+  controls.lastElementChild.disabled=Number(qty.value)>=Number(qty.max);
+}
+function toggleAvailable(){
+  if(locked || !manager?.getState().canSave || !account?.canDeliver)return;
+  const clear=selection().length>0;
+  for(const row of $('items').querySelectorAll('.rm-item')){
+    if(!row.querySelector('[type=checkbox]').disabled){
+      updateItem(row,clear?0:Number(row.querySelector('[type=number]').max));
+    }
+  }
+  calculate();
+}
+function itemStatus(item,available){
+  if(!item.pending && !item.cancelled)return '✓ Despacho completo';
+  const status=[];
+  if(available)status.push(available+(available===1?' disponible hoy':' disponibles hoy'));
+  if(item.pending>available)status.push(item.pending+(item.pending===1?' pendiente':' pendientes'));
+  if(item.delivered)status.push(item.delivered+(item.delivered===1?' despachada':' despachadas'));
+  if(item.cancelled)status.push(item.cancelled+(item.cancelled===1?' retirada':' retiradas'));
+  return status.join(' · ');
 }
 function renderItems(){
   const root=$('items');root.replaceChildren();
   for(const [index,item] of account.position.items.entries()){
     const row=document.createElement('div'),available=availableUnits(item);
-    row.className='rm-item'+(item.pending===0?' is-complete':!available?' is-blocked':'');row.dataset.itemId=item.id;
-    const lineStatus = item.pending===0 ? '✓ Despacho completo' : `${item.delivered} despachadas · ${item.pending} pendientes · ${available} disponibles hoy`;
-    row.innerHTML=`<input type="checkbox" id="rm-select-${index}" ${available?'':'disabled'}><label for="rm-select-${index}">${esc(item.description)}<small class="rm-item-status">${esc(lineStatus)}</small>${item.blocked&&item.pending?`<small>${esc(item.blocked)}</small>`:''}</label><label class="rm-quantity-label" for="rm-qty-${index}">Salen hoy<input id="rm-qty-${index}" type="number" min="1" max="${available}" step="1" inputmode="numeric" disabled aria-label="Cantidad a despachar: ${esc(item.description)}"></label>`;
+    row.className='rm-item'+(!item.pending&&!item.cancelled?' is-complete':!available?' is-blocked':'');
+    row.dataset.itemId=item.id;
+    row.innerHTML=`
+      <input type="checkbox" id="rm-select-${index}" ${available?'':'disabled'}>
+      <label for="rm-select-${index}">${esc(item.description)}
+        <small class="rm-item-status">${esc(itemStatus(item,available))}</small>
+        ${item.blocked&&item.pending?`<small>${esc(item.blocked)}</small>`:''}
+      </label>
+      <div class="rm-stepper" hidden>
+        <button type="button" aria-label="Restar una unidad de ${esc(item.description)}">−</button>
+        <input id="rm-qty-${index}" type="number" min="1" max="${available}" step="1" inputmode="numeric" disabled aria-label="Cantidad a despachar de ${esc(item.description)}">
+        <button type="button" aria-label="Sumar una unidad de ${esc(item.description)}">+</button>
+      </div>`;
     const check=row.querySelector('[type=checkbox]'),qty=row.querySelector('[type=number]');
-    check.addEventListener('change',()=>{qty.disabled=!check.checked;qty.required=check.checked;qty.value=check.checked?'1':'';calculate();});qty.addEventListener('input',calculate);root.append(row);
+    check.addEventListener('change',()=>{updateItem(row,check.checked?1:0);calculate();});
+    qty.addEventListener('input',()=>{updateQuantity(row);calculate();});
+    row.querySelectorAll('button').forEach((control,index)=>control.addEventListener('click',()=>{
+      if(index===0)qty.stepDown();else qty.stepUp();
+      updateQuantity(row);calculate();
+    }));
+    root.append(row);
   }
+  const choices=account.position.items.filter(item=>availableUnits(item)>0);
+  $('all').hidden=choices.length>100 || choices.reduce((n,item)=>n+availableUnits(item),0)<=1;
   calculate();
 }
 function renderSave(state){
@@ -57,7 +132,11 @@ function renderSave(state){
   const hasAvailable=account?.position.items.some(item=>availableUnits(item)>0);
   const canDispatch=account?.canDeliver && hasAvailable;
   locked=state.locked;$('fields').disabled=locked||!canDispatch||!state.canSave;
-  $('new-search').disabled=locked;
+  const current=state.phase==='confirmed' && new URLSearchParams(window.location.search).get('remision')===state.number;
+  const search=$('new-search');
+  search.disabled=locked && !current;
+  search.setAttribute('aria-label',current?'Nuevo despacho':'Nueva búsqueda');
+  search.querySelector('span').textContent=current?'Nuevo despacho':'Buscar otra orden';
   $('query').disabled=locked;for(const control of $('search-form').querySelectorAll('button'))control.disabled=locked;
   $('submit').disabled=!state.canSave||!canDispatch;
   $('form').hidden=Boolean(account && (!account.canDeliver || !account.position.items.some(item=>item.pending>0)));
@@ -65,8 +144,10 @@ function renderSave(state){
     : $('form').hidden?'Todos los muebles de esta orden están despachados o retirados.'
     : account&&!hasAvailable?'Hay muebles pendientes, pero ninguno está disponible para despacho.'
     : state.phase==='disabled'?'Solo consulta. El registro de despachos no está disponible.'
-    : state.phase==='ready'?'La remisión se numera al confirmar la salida del almacén.':'';
-  const root=$('recovery');root.hidden=['disabled','ready','new'].includes(state.phase);
+    : '';
+  $('form').classList.toggle('is-readonly',!canDispatch || state.phase==='disabled');
+  if(state.phase==='ready')calculate();
+  const root=$('recovery');root.hidden=current || ['disabled','ready','new'].includes(state.phase);
   if(root.hidden)return;
   if(state.phase==='confirmed'){
     const params=new URLSearchParams(window.location.search);
@@ -98,8 +179,11 @@ async function selectOrder(number){
   if(locked)return;clearTimeout(searchTimer);
   const ticket=++sequence;account=null;$('account').hidden=true;$('results').replaceChildren();searchStatus('Consultando cantidades y despachos…','loading');
   try{const {data}=await apiRequest('REMISION_CUENTA',{number});if(ticket!==sequence)return;
-    account=data;$('form').reset();$('query').value=number;$('client').textContent=data.order.client;$('address').textContent=[data.order.address,data.order.city].filter(Boolean).join(' · ');$('contact').textContent=[data.order.document,data.order.phone,data.order.alternatePhone].filter(Boolean).join(' · ');$('order-link').href=orderPath(number);$('order-link').textContent=number;$('dispatcher').textContent=data.dispatcher;
+    account=data;$('form').reset();$('query').value=number;$('client').textContent=data.order.client;$('address').textContent=[data.order.address,data.order.city].filter(Boolean).join(' · ');$('contact').textContent=[data.order.document,data.order.phone,data.order.alternatePhone].filter(Boolean).join(' · ');$('order-link').textContent=number;$('dispatcher').textContent=data.dispatcher;
     for(const [label,prop] of [['total','quantity'],['dispatched','delivered'],['pending','pending']])$(label).textContent=data.position.items.reduce((n,i)=>n+i[prop],0);
+    const cancelled=data.position.items.reduce((n,i)=>n+(i.cancelled||0),0);
+    $('cancelled').textContent=cancelled;
+    $('cancelled').parentElement.hidden=!cancelled;
     $('notes').value=data.order.notes||'';$('assistant-section').hidden=true;$('assistant').required=false;
     renderItems();labelTransporter();renderPeople('transporter');renderPeople('assistant');
     const agendaId=new URLSearchParams(location.search).get('agenda');
@@ -110,7 +194,7 @@ async function selectOrder(number){
       if(planned){
         for(const row of $('items').querySelectorAll('.rm-item')){
           const item=planned.items.find(i=>i.id===row.dataset.itemId),check=row.querySelector('[type=checkbox]'),qty=row.querySelector('[type=number]');
-          if(item?.remaining>0&&!check.disabled){check.checked=true;qty.disabled=false;qty.required=true;qty.value=String(Math.min(item.remaining,Number(qty.max)));}
+          if(item?.remaining>0&&!check.disabled)updateItem(row,Math.min(item.remaining,Number(qty.max)));
         }
         if(planned.notes)$('notes').value=planned.notes;calculate();
         fromAgenda=true;
@@ -118,7 +202,10 @@ async function selectOrder(number){
     }
     const history=$('history');history.replaceChildren();
     for(const r of [...data.position.history].reverse()){const row=document.createElement('article');row.className='rm-history-row';row.innerHTML=`<strong>${esc(r.number)}</strong><p>${esc(dateTime(r.date))} · Transporta ${esc(r.transporter.name)}</p><p>${esc(r.items.map(i=>i.quantity+' × '+i.description).join(' · '))}</p><a href="${esc(path(r.number))}">Ver remisión y PDF</a>`;history.append(row);}
-    if(!history.children.length)history.textContent='Todavía no hay despachos de esta orden.';
+    $('count').textContent='('+history.children.length+')';
+    history.parentElement.hidden=!history.children.length;
+    history.parentElement.open=Boolean(history.children.length && (!manager?.getState().canSave ||
+      !data.canDeliver || !data.position.items.some(item=>availableUnits(item)>0)));
     searchStatus('');$('clear').hidden=false;
     if(manager?.getState().phase==='rejected')await manager.refresh();
     if(ticket!==sequence)return;
@@ -126,6 +213,7 @@ async function selectOrder(number){
     $('account').hidden=false;$('error').textContent='';renderSave(manager?.getState()||{phase:'disabled',canSave:false,locked:false});flow.ready();entrance?.open();
     $('back').href=fromAgenda?'/agenda.html':orderPath(number);
     $('back').setAttribute('aria-label',fromAgenda?'Volver a la agenda':'Volver a la orden');
+    if(fromAgenda)$('order-link').href=orderPath(number);else $('order-link').removeAttribute('href');
   }catch(e){if(ticket===sequence){
     searchStatus(e.message+' Puedes revisar el número y volver a buscar.','error');
     if(manager?.getState().phase==='rejected')$('feedback').textContent=e.message;
@@ -181,27 +269,66 @@ async function showRemission(number){
   $('entry').hidden=true;$('result').hidden=false;$('result').textContent='Consultando la remisión…';
   try{const {data:r}=await apiRequest('REMISION_OBTENER',{number}),d=r.document;
     $('back').href=orderPath(r.orderNumber);$('back').setAttribute('aria-label','Volver a la orden');
-    $('result').innerHTML=`<span>Salida del almacén registrada</span><h2>${esc(r.number)}</h2><p>${esc(d.client.name)} · ${esc(dateTime(d.date))}</p><p>${esc(d.client.address)} · ${esc(d.client.city)}</p><ul>${d.items.map(i=>`<li>${i.quantity} × ${esc(i.description)} · ${i.pendingAfter} pendientes</li>`).join('')}</ul><p>Transporta <strong>${esc(d.transporter.name)}</strong> · ${d.transporter.mode==='PROPIETARIO'?'Propietario':d.transporter.mode==='PIALLERO'?'Piallero':'Transportador'}</p><p>${d.assistant?'Acompaña '+esc(d.assistant):'Va solo el transportador'}</p><p>Despacha <strong>${esc(d.dispatcher)}</strong></p><p>${esc(d.notes||'')}</p><a href="${esc(orderPath(r.orderNumber))}">Volver a la orden y sus pendientes</a><p>${r.complete?'PDF horizontal archivado en el expediente.':'El despacho está registrado; su PDF está pendiente.'}</p>`;
-    if(r.complete)button($('result'),'Abrir PDF',()=>openPdf(number));
+    const units=d.items.reduce((n,item)=>n+Number(item.quantity),0);
+    const role=d.transporter.mode==='PROPIETARIO'?'Propietario':d.transporter.mode==='PIALLERO'?'Piallero':'Transportador';
+    $('result').innerHTML=`
+      <div class="document-top">
+        <img src="/assets/icons/check.svg" alt="">
+        <div><p>Despacho registrado</p><h2>${esc(r.number)}</h2></div>
+        <time>${esc(dateTime(d.date))}</time>
+      </div>
+      <div class="document-client">
+        <a href="${esc(orderPath(r.orderNumber))}">${esc(r.orderNumber)}</a>
+        <h3>${esc(d.client.name)}</h3><p>${esc([d.client.address,d.client.city].filter(Boolean).join(' · '))}</p>
+      </div>
+      <div class="document-total">${units===1?'1 unidad':units+' unidades'}</div>
+      <ul class="rm-doc-items">${d.items.map(i=>`<li><span>${esc(i.quantity)} × ${esc(i.description)}</span>
+        <small>${i.pendingAfter===0?'Mueble completo':esc(i.pendingAfter)+(i.pendingAfter===1?' pendiente':' pendientes')}</small></li>`).join('')}</ul>
+      <dl class="document-lines">
+        <div><dt>${role}</dt><dd>${esc(d.transporter.name)}</dd></div>
+        ${d.assistant?`<div><dt>Acompaña</dt><dd>${esc(d.assistant)}</dd></div>`:''}
+        <div><dt>Despacha</dt><dd>${esc(d.dispatcher)}</dd></div>
+        ${d.notes?`<div class="document-note"><dt>Indicaciones</dt><dd>${esc(d.notes)}</dd></div>`:''}
+      </dl>
+      ${r.complete?'':'<p>El despacho ya se registró. Falta completar el PDF.</p>'}
+      <div class="document-actions"></div>`;
+    const actions=$('result').querySelector('.document-actions');
+    if(r.complete)button(actions,'Abrir PDF',()=>openPdf(number)).className='document-pdf';
     else if(manager && (manager.getState().canSave || (manager.hasJournal()
       && (await apiRequest('REMISION_CAPACIDADES',{}).catch(()=>null))?.data?.enabled===true))){
-      const complete=button($('result'),'Completar PDF',async()=>{
+      const complete=button(actions,'Completar PDF',async()=>{
         complete.disabled=true;
         try{$('feedback').textContent='Generando y archivando la remisión…';await apiRequest('REMISION_DOCUMENTOS_FINALIZAR',{number},{timeoutMs:150000});$('feedback').textContent='';await showRemission(number);}
         catch(e){$('feedback').textContent=e.message;complete.disabled=false;}
       });
     }
-    if(manager?.getState().phase==='confirmed' && manager.getState().number===number)button($('result'),'Preparar otro despacho',async()=>{if((await manager.startNew()).phase==='new')window.location.assign(sandboxLink('/remision.html?op='+encodeURIComponent(r.orderNumber)));});
+    if(manager?.getState().phase==='confirmed' && manager.getState().number===number)button(actions,'Otro despacho de esta orden',async()=>{if((await manager.startNew()).phase==='new')window.location.assign(sandboxLink('/remision.html?op='+encodeURIComponent(r.orderNumber)+'&from=remisiones'));});
   }catch(e){$('result').textContent=e.message;button($('result'),'Volver a intentar',()=>showRemission(number));}
 }
 guardStandalonePage({permission:'remisiones.read',async render({session}){
   $('app').hidden=false;
-  entrance=createEntrance({cover:$('cover'),workflow:$('workflow'),input:$('query'),newSearch:$('new-search'),onReturn:()=>{if(locked)return false;flow.clear();window.history.replaceState(null,'',sandboxLink('/remision.html'));$('entry').hidden=false;$('result').hidden=true;$('query').value='';clearSearch();}});
+  entrance=createEntrance({cover:$('cover'),workflow:$('workflow'),input:$('query'),newSearch:$('new-search'),onReturn:()=>{
+    if(locked){
+      const state=manager?.getState();
+      if(state?.phase==='confirmed' && state.number===new URLSearchParams(window.location.search).get('remision')){
+        void manager.startNew().then(next=>{if(next.phase==='new')window.location.assign(sandboxLink('/remision.html'));});
+      }
+      return false;
+    }
+    flow.clear();window.history.replaceState(null,'',sandboxLink('/remision.html'));$('entry').hidden=false;$('result').hidden=true;$('query').value='';clearSearch();}});
 bindSandboxBanner($('app'));$('version').textContent=`Maderarte · Sistema Maddy · v${APP_CONFIG.version} · ${new Date().getFullYear()}`;
   const params=new URLSearchParams(location.search),op=params.get('op'),number=params.get('remision');if(op){$('back').href=orderPath(op);$('back').setAttribute('aria-label','Volver a la orden');}
   $('search-form').addEventListener('submit',e=>{e.preventDefault();void search();});
   $('query').addEventListener('input',()=>{clearSearch();if($('query').value.trim().length>=3)searchTimer=setTimeout(()=>void search(),450);});
   $('clear').addEventListener('click',()=>{$('query').value='';clearSearch();$('query').focus();});
+  $('all').addEventListener('click',toggleAvailable);
+  $('form').addEventListener('input',event=>{
+    if(event.target.closest('.rm-item'))return;
+    $('error').textContent='';calculate();
+  });
+  $('form').addEventListener('keydown',event=>{
+    if(event.key==='Enter' && event.target.tagName==='INPUT')event.preventDefault();
+  });
   $('mode-person').addEventListener('change',labelTransporter);
   for(const role of ['transporter','assistant'])$(role).addEventListener('input',()=>{const person=(role==='transporter'?account?.people.transporters:account?.people.assistants)?.find(p=>key(p.name)===key($(role).value));$(role+'-favorite').checked=person?.favorite===true;renderPeople(role);});
   $('accompanied').addEventListener('change',()=>{$('assistant-section').hidden=!$('accompanied').checked;$('assistant').required=$('accompanied').checked;if($('accompanied').checked)$('assistant').focus();});
@@ -210,9 +337,9 @@ bindSandboxBanner($('app'));$('version').textContent=`Maderarte · Sistema Maddy
   }catch{$('mode').textContent='No se pudo asegurar la recuperación del despacho. Puedes consultar las remisiones.';}
   if(number)await showRemission(number);else if(op&&!locked)await selectOrder(op);
   $('form').addEventListener('submit',async e=>{
-    e.preventDefault();if(locked||!account||!manager?.getState().canSave)return;
+    e.preventDefault();if(locked||!account?.canDeliver||!manager?.getState().canSave)return;
     const items=selection();
-    if(!items.length||!items.every(validQuantity)){$('error').textContent='Selecciona al menos un mueble y revisa las cantidades disponibles para despacho.';return;}
+    if(!items.length||items.length>100||!items.every(validQuantity)){$('error').textContent='Selecciona al menos un mueble y revisa las cantidades disponibles para despacho.';return;}
     if(!$('transporter').value.trim()||($('accompanied').checked&&!$('assistant').value.trim())||!$('physical').checked){$('error').textContent='Completa los responsables y la verificación física.';return;}
     $('error').textContent='';const result=await manager.save({number:account.order.number,fingerprint:account.position.fingerprint,items,transporter:{name:$('transporter').value.trim(),mode:$('mode-person').value,favorite:$('transporter-favorite').checked},assistant:{name:$('accompanied').checked?$('assistant').value.trim():'',favorite:$('accompanied').checked&&$('assistant-favorite').checked},notes:$('notes').value.trim(),physicalCheck:true});
     if(result.phase==='confirmed')window.location.assign(path(result.number));

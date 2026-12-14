@@ -12,6 +12,8 @@ let searchSequence = 0;
 const state = {
   session: null,
   suggestions: [],
+  selectedIndex: -1,
+  currentSearch: null,
   activeClient: null,
   searchTimer: 0
 };
@@ -77,51 +79,99 @@ function hideSuggestions() {
   element.hidden = true;
   element.innerHTML = '';
   state.suggestions = [];
+  state.selectedIndex = -1;
+  searchInput().setAttribute('aria-expanded', 'false');
+  searchInput().removeAttribute('aria-activedescendant');
 }
 
-function suggestionMarkup(item) {
-  const secondary = [item.document, item.phone, item.city].filter(Boolean).join(' · ') || 'Sin datos adicionales';
-  return `<button class="clients-suggestion" type="button" data-client-document="${escapeHtml(item.document)}">
-    <span class="clients-suggestion-avatar">${escapeHtml(initials(item.name))}</span>
-    <span class="clients-suggestion-copy"><strong>${escapeHtml(item.name || 'Sin nombre')}</strong><span>${escapeHtml(secondary)}</span></span>
+function cancelSearch() {
+  ++searchSequence;
+  window.clearTimeout(state.searchTimer);
+  state.currentSearch = null;
+  searchInput().setAttribute('aria-busy', 'false');
+  hideSuggestions();
+  setMessage('');
+}
+
+function suggestionMarkup(item, index) {
+  const id = [item.documentType, item.document].filter(Boolean).join(' ');
+  const contact = [item.phone, item.city, item.status === 'INACTIVO' ? 'Inactivo' : ''].filter(Boolean).join(' · ');
+  return `<button class="clients-suggestion" id="clients-option-${index}" type="button" role="option" tabindex="-1" aria-selected="false" data-client-document="${escapeHtml(item.document)}">
+    <span class="clients-suggestion-avatar" aria-hidden="true">${escapeHtml(initials(item.name))}</span>
+    <span class="clients-suggestion-copy"><strong>${escapeHtml(item.name || 'Sin nombre')}</strong>
+      <span class="clients-suggestion-details"><b>${escapeHtml(id)}</b>${contact ? `<span>${escapeHtml(contact)}</span>` : ''}</span>
+    </span>
     <span class="clients-suggestion-chevron" aria-hidden="true">›</span>
   </button>`;
 }
 
 function renderSuggestions(items) {
   const element = suggestionsEl();
-  if (!element) return;
+  hideSuggestions();
   state.suggestions = items;
-  if (!items.length) {
-    hideSuggestions();
-    return;
-  }
-  element.innerHTML = items.slice(0, 8).map(suggestionMarkup).join('');
+  element.innerHTML = items.map(suggestionMarkup).join('');
   element.hidden = false;
+  searchInput().setAttribute('aria-expanded', 'true');
   element.querySelectorAll('[data-client-document]').forEach(button => {
+    button.addEventListener('mousedown', event => event.preventDefault());
     button.addEventListener('click', () => loadClient(button.dataset.clientDocument));
   });
 }
 
-async function updateSuggestions() {
-  const ticket=++searchSequence;
+function moveSelection(step) {
+  const count = state.suggestions.length;
+  const active = state.selectedIndex;
+  state.selectedIndex = active < 0 ? (step > 0 ? 0 : count - 1) : (active + step + count) % count;
+  const options = suggestionsEl().children;
+  for (let i = 0; i < options.length; i++) options[i].setAttribute('aria-selected', String(i === state.selectedIndex));
+  const option = options[state.selectedIndex];
+  searchInput().setAttribute('aria-activedescendant', option.id);
+  option.scrollIntoView?.({ block: 'nearest' });
+}
+
+const documentKey = value => String(value || '').trim().toUpperCase();
+
+async function updateSuggestions(submit = false) {
+  window.clearTimeout(state.searchTimer);
+  const ticket = ++searchSequence;
   const query = searchInput()?.value.trim() || '';
   if (query.length < 2) {
     hideSuggestions();
-    setMessage('');
+    setMessage(submit ? 'Escribe al menos dos caracteres.' : '', submit);
     return;
   }
+  searchInput().setAttribute('aria-busy', 'true');
+  setMessage('Buscando…');
   try {
-    const response = await requestClients({ query, limit: 8 });
-    if(ticket!==searchSequence)return;
-    const items = Array.isArray(response.data?.items) ? response.data.items : [];
+    // Enter and the debounce share one request, only while this search is on screen.
+    if (state.currentSearch?.query !== query) {
+      state.currentSearch = { query, response: requestClients({ query, limit: 8, lookupOnly: true }) };
+    }
+    const response = await state.currentSearch.response;
+    if (ticket !== searchSequence) return;
+    const rows = response.data?.items;
+    const items = Array.isArray(rows) ? rows.filter(item => documentKey(item?.document)) : [];
+    if (!items.length) {
+      hideSuggestions();
+      setMessage('Sin coincidencias. Prueba con el nombre, la cédula o el teléfono.');
+      return;
+    }
+    const exact = items.filter(item => documentKey(item.document) === documentKey(query));
+    if (submit && exact.length === 1) {
+      await loadClient(exact[0].document);
+      return;
+    }
     renderSuggestions(items);
-    if (!items.length) setMessage('No encontramos clientes con esa búsqueda.');
-    else setMessage(`${items.length} ${items.length === 1 ? 'coincidencia' : 'coincidencias'}. Selecciona un cliente.`);
+    const total = Number(response.data?.total) || items.length;
+    if (total > items.length) setMessage(`Mostrando ${items.length} de ${total.toLocaleString('es-CO')}. Escribe más o busca por documento.`);
+    else setMessage(`${items.length} ${items.length === 1 ? 'coincidencia' : 'coincidencias'}. Verifica el documento y elige un cliente.`);
   } catch (error) {
-    if(ticket!==searchSequence)return;
+    if (ticket !== searchSequence) return;
+    state.currentSearch = null;
     hideSuggestions();
     setMessage(error.message || 'No fue posible consultar clientes.', true);
+  } finally {
+    if (ticket === searchSequence) searchInput().setAttribute('aria-busy', 'false');
   }
 }
 
@@ -298,101 +348,100 @@ function bindDossierInteractions() {
 }
 
 function openResults(document) {
+  cancelSearch();
   app()?.classList.add('is-results');
-  searchSequence++; entrance?.open();
+  entrance?.open();
   const url = new URL(window.location.href);
   url.searchParams.set('search', document);
   window.history.replaceState({}, '', `${url.pathname}${url.search}`);
 }
 
 function returnToSearch({ clear = true } = {}) {
+  cancelSearch();
   app()?.classList.remove('is-results');
-  searchSequence++; entrance?.close();
   state.activeClient = null;
   if (clear && searchInput()) searchInput().value = '';
-  hideSuggestions();
-  setMessage('');
+  entrance?.close();
   const url = new URL(window.location.href);
   url.searchParams.delete('search');
   window.history.replaceState({}, '', `${url.pathname}${url.search}`);
-  window.setTimeout(() => {
-    if (resultEl()) resultEl().innerHTML = '';
-    searchInput()?.focus({ preventScroll: true });
-  }, 380);
+  if (resultEl()) resultEl().innerHTML = '';
+  searchInput()?.focus({ preventScroll: true });
 }
 
 async function loadClient(document) {
   const normalized = String(document || '').trim();
   if (!normalized) return;
-  hideSuggestions();
+  if (state.suggestions.filter(item => documentKey(item.document) === documentKey(normalized)).length > 1) {
+    setMessage('Hay varias fichas con esta identificación. Revisa el duplicado antes de continuar.', true);
+    return;
+  }
   openResults(normalized);
+  const ticket = searchSequence;
   renderLoading();
   try {
     const response = await requestClient(normalized);
+    if (ticket !== searchSequence) return;
     if (!response.data?.client) {
       renderNotFound();
       return;
     }
+    if (documentKey(response.data.client.document) !== documentKey(normalized)) {
+      throw new Error('La identificación recibida no coincide con la solicitada. Vuelve a buscar el cliente.');
+    }
     state.activeClient = response.data;
     resultEl().innerHTML = renderClientDossier(response.data);
     bindDossierInteractions();
+    const heading = resultEl().querySelector('h1');
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
   } catch (error) {
-    renderError(error);
+    if (ticket === searchSequence) renderError(error);
   }
 }
 
-async function submitSearch() {
-  window.clearTimeout(state.searchTimer);
-  const ticket=++searchSequence;
-  const query = searchInput()?.value.trim() || '';
-  if (!query) {
-    setMessage('Escribe la identificación o el nombre del cliente.', true);
-    return;
-  }
-  setMessage('Buscando…');
-  try {
-    const response = await requestClients({ query, limit: 12 });
-    if(ticket!==searchSequence)return;
-    const items = Array.isArray(response.data?.items) ? response.data.items : [];
-    if (!items.length) {
-      hideSuggestions();
-      setMessage('No encontramos un cliente con esa búsqueda.', true);
-      return;
-    }
-    const exact = items.find(item => String(item.document || '').toLowerCase() === query.toLowerCase() || String(item.name || '').toLowerCase() === query.toLowerCase());
-    if (exact || items.length === 1) {
-      await loadClient((exact || items[0]).document);
-      return;
-    }
-    renderSuggestions(items);
-    setMessage('Encontramos varias coincidencias. Selecciona el cliente correcto.');
-  } catch (error) {
-    if(ticket!==searchSequence)return;
-    hideSuggestions();
-    setMessage(error.message || 'No fue posible consultar clientes.', true);
-  }
+function submitSearch() {
+  const selected = state.suggestions[state.selectedIndex];
+  if (selected) return loadClient(selected.document);
+  return updateSuggestions(true);
 }
 
 function bindSearchInteractions() {
   const form = document.getElementById('clients-search-form');
   const input = searchInput();
+  input.placeholder = 'Nombre, cédula o teléfono';
+  input.setAttribute('role', 'combobox');
+  input.setAttribute('aria-label', 'Buscar cliente por nombre, cédula o teléfono');
+  input.setAttribute('aria-controls', suggestionsEl().id);
+  input.setAttribute('aria-autocomplete', 'list');
+  input.setAttribute('aria-expanded', 'false');
+  input.setAttribute('enterkeyhint', 'search');
+  suggestionsEl().setAttribute('role', 'listbox');
   form?.addEventListener('submit', event => {
     event.preventDefault();
     submitSearch();
   });
   input?.addEventListener('input', () => {
-    searchSequence++;hideSuggestions();setMessage('');
-    window.clearTimeout(state.searchTimer);
-    state.searchTimer = window.setTimeout(updateSuggestions, 230);
+    cancelSearch();
+    if (input.value.trim().length >= 2) state.searchTimer = window.setTimeout(updateSuggestions, 230);
   });
   input?.addEventListener('keydown', event => {
-    if (event.key === 'Escape') hideSuggestions();
+    if (event.isComposing) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      cancelSearch();
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      submitSearch();
+    } else if (state.suggestions.length && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
+      event.preventDefault();
+      moveSelection(event.key === 'ArrowDown' ? 1 : -1);
+    }
   });
   document.addEventListener('click', event => {
     const extra = document.querySelector('.client-extra');
     if (extra?.open && !extra.contains(event.target)) extra.open = false;
-    const suggestions = suggestionsEl();
-    if (!suggestions?.hidden && !suggestions.contains(event.target) && event.target !== input) hideSuggestions();
+    if (!app().classList.contains('is-results') && !form.contains(event.target)) cancelSearch();
   });
   document.getElementById('clients-new-search')?.addEventListener('click', () => returnToSearch());
   document.getElementById('clients-result-back')?.addEventListener('click', () => window.location.assign(withPreview('/index.html')));
@@ -412,15 +461,9 @@ guardStandalonePage({
     const autoSearch = params.get('search');
     if (autoSearch) {
       if (searchInput()) searchInput().value = autoSearch;
-      try {
-        const response = await requestClients({ query: autoSearch, limit: 12 });
-        const items = Array.isArray(response.data?.items) ? response.data.items : [];
-        const exact = items.find(item => String(item.document || '').toLowerCase() === autoSearch.toLowerCase()) || items[0];
-        if (exact) await loadClient(exact.document);
-        else setMessage('No encontramos un cliente con esa búsqueda.', true);
-      } catch (error) {
-        setMessage(error.message || 'No fue posible consultar clientes.', true);
-      }
+      entrance.update();
+      if (/^[A-Za-z0-9.-]*\d[A-Za-z0-9.-]*$/.test(autoSearch.trim())) await loadClient(autoSearch);
+      else await updateSuggestions();
     }
   }
 });
