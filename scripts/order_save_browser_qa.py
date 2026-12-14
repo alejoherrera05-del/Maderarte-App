@@ -80,15 +80,19 @@ try:
             assert first.locator('.quote-photo-thumb img').count() == 1
             first.locator('[data-remove-photo]').click()
             first.locator('summary').click()
+            page.locator('#quote-draft-status summary').click()
+            discard = page.get_by_role('button', name='Descartar borrador', exact=True)
+            assert discard.is_visible() and discard.is_enabled()
+            page.locator('#quote-draft-status summary').click()
             page.locator('#quote-submit').click()
             page.get_by_role('button', name='Consultar resultado', exact=True).wait_for()
             assert len(posts) == 1
             assert page.locator('[data-field=description]').first.is_disabled()
             assert page.locator('#quote-preview-button').is_disabled()
-            page.locator('#quote-draft-status summary').click()
-            discard = page.get_by_role('button', name='Descartar borrador', exact=True)
-            assert discard.is_visible() and discard.is_disabled()
-            page.locator('#quote-draft-status summary').click()
+            # The pending-save modal blocks interaction with the closed draft menu.
+            assert page.locator('dialog.order-progress-dialog[open]').is_visible()
+            locked_discard = page.locator('#quote-draft-status button')
+            assert locked_discard.text_content() == 'Descartar borrador' and locked_discard.is_disabled()
             cmd = posts[0]['payload']
             assert cmd['payments'][0]['internalNote'] == 'PRIVADO-NO-PDF-QA'
             assert cmd['client']['document'] == '000000001'
