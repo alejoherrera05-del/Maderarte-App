@@ -190,8 +190,15 @@ try:
                 for p in long_pdf.pages:assert abs(float(p.mediabox.width)-612)<1 and abs(float(p.mediabox.height)-396)<1
                 subprocess.run(['pdftoppm','-scale-to','1600','-png',str(long_pdf_path),str(OUT/'historial-largo')],check=True)
             before_sample=evidence['counts'].copy()
+            # Samples belong to the new receipt form, never to a confirmed receipt.
+            expect(page.locator('#receipt-sample')).to_be_hidden()
+            page.get_by_role('button',name='Nuevo abono',exact=True).click()
+            page.wait_for_url('**/abono.html?prueba=**',timeout=30000)
+            page.goto(order_url)
+            page.get_by_role('link',name='Abonar',exact=True).click()
+            expect(page.locator('#receipt-account')).to_be_visible(timeout=30000)
             with page.expect_response(lambda r:r.url.endswith('/api/maderarte') and r.request.post_data_json.get('action')=='RECIBO_MUESTRA_PDF',timeout=90000) as sample_response:
-                page.get_by_role('button',name='PDF de muestra',exact=True).click()
+                page.get_by_role('button',name='Ver recibo de muestra',exact=True).click()
             sample_data=sample_response.value.json()['data']
             expect(page.get_by_role('link',name='Abrir PDF de muestra',exact=True)).to_be_visible(timeout=30000)
             sample_path=OUT/'recibo-muestra-media-carta.pdf'
