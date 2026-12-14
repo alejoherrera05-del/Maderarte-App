@@ -349,11 +349,11 @@ function enhanceReview(root, dialog) {
   setText(totalLabel, 'Total a pagar');
 
   const hint = [...dialog.querySelectorAll('.np-hint')].find((node) => node.textContent.trim().startsWith('Al emitir se reservarán'));
-  setText(hint, 'Al confirmar, este pago quedará listo para registrarlo cuando entregues el dinero.');
+  setText(hint, 'Al emitir se guardará el comprobante y se reservarán las comisiones incluidas. El pago se registra por separado.');
 
   setButton(dialog.querySelector('#np-back'), 'Corregir algo');
   setButton(dialog.querySelector('#np-save-review'), 'Guardar para después');
-  setButton(dialog.querySelector('#np-issue'), 'Está correcto', true);
+  setButton(dialog.querySelector('#np-issue'), 'Emitir comprobante', true);
 
   if (!dialog.querySelector('.np-friendly-review-help')) {
     const note = document.createElement('p');
@@ -375,11 +375,6 @@ function focusNextPending(root, dialog) {
 function enhanceReceipt(root, dialog) {
   const badge = dialog.querySelector('.np-badge');
   if (!badge) return;
-  const status = badge.textContent.trim();
-  if (status === 'Pendiente de pago') setText(badge, 'Listo para pagar');
-
-  setButton(dialog.querySelector('#np-pdf'), 'Ver / guardar comprobante');
-  setButton(dialog.querySelector('#np-void'), 'Anular comprobante');
   setButton(dialog.querySelector('#np-pay'), 'Registrar pago', true);
 
   if (badge.textContent.trim() === 'Pagado') {

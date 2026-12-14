@@ -37,6 +37,18 @@ assert.match(form.querySelector('[data-benefit-value="prima-0"]').textContent,/0
 assert.doesNotMatch(form.querySelector('[data-benefit-value="prima-1"]').textContent,/^\s*\$\s*0/);
 const payload=readPayrollBenefitEditor(form,{from:'2026-01-01',to:'2026-09-30'});
 assert.equal(payload.primaPeriods.length,2);assert.equal(payload.primaPeriods[0].paid,1000000);assert.equal(payload.primaPeriods[1].paid,0);
+form.querySelector('#np-prime-paid-0').click();
+assert.equal(readPayrollBenefitEditor(form,{}).primaPeriods[0].paid,0,'unchecking must undo the full payment');
+for(const [toggle,name] of [['np-prime-paid-1','primePaid1'],['np-sev-paid-0','sevPaid0'],['np-int-paid-0','intPaid0'],['np-vac-paid','vacationPaid']]){
+  const input=form.elements[name],checkbox=form.querySelector('#'+toggle);
+  input.value='25000';
+  checkbox.click();
+  assert.equal(input.readOnly,true);
+  assert.ok(Number(input.value)>25000);
+  checkbox.click();
+  assert.equal(input.readOnly,false);
+  assert.equal(input.value,'25000','preserve partial amount for '+name);
+}
 
 const longEmployee={...employee,start:'2025-01-01'};
 slot.innerHTML=payrollBenefitEditorHtml({type:'LIQUIDACION',employee:longEmployee,from:'2025-01-01',to:'2026-09-30',initial:{},rates:PAYROLL_RATES,receipts:[]});

@@ -96,7 +96,7 @@ enhancePayrollFriendlyUx(root);
 assert.equal(root.querySelector('#np-title').textContent,'Este es el pago de Carlos Pérez');
 assert.equal(root.querySelector('.np-total span').textContent,'Total a pagar');
 assert.equal(root.querySelector('#np-back').textContent,'Corregir algo');
-assert.match(root.querySelector('#np-issue').textContent,/Está correcto/);
+assert.match(root.querySelector('#np-issue').textContent,/Emitir comprobante/);
 assert.ok(root.querySelector('.np-friendly-review-help'));
 
 // Exercise the actual page, session permissions and list API with synthetic receipts.
@@ -117,8 +117,9 @@ const actions=[];
 const handlers={
   NOMINA_LISTAR:()=>({employees:[employee],rates:{},commissions:[],receipts}),
   NOMINA_QUINCENA:({month,half})=>({items:[],month,half,from:month+'-01',to:month+'-15',label:'Quincena de prueba'}),
-  NOMINA_OBTENER:({id})=>({...receipts.find(r=>r.id===id),employee,lines:[]})
+  NOMINA_OBTENER:({id})=>({...receipts.find(r=>r.id===id),revision:1,employee,lines:[]})
 };
+const fetchBlob=globalThis.fetch;
 globalThis.fetch=async(_url,options)=>{
   const {action,payload}=JSON.parse(options.body);
   actions.push(action);
@@ -157,10 +158,67 @@ await tick();
 assert.equal(root.querySelector('#np-title').textContent,'NOM-00001');
 assert.equal(root.querySelector('#np-pay'),null);
 assert.equal(root.querySelector('#np-void'),null);
+handlers.NOMINA_PDF=()=>({saved:false});
+root.querySelector('#np-pdf').click();
+await tick();
+assert.equal(root.querySelector('#np-pdf').textContent,'Reintentar PDF');
+assert.equal(root.querySelector('#np-pdf-slot a'),null);
+handlers.NOMINA_PDF=()=>({saved:true,name:'NOM-00001-v1.pdf',base64:btoa('%PDF-test')});
+root.querySelector('#np-pdf').click();
+await tick();
+const open=root.querySelector('#np-pdf-slot a[target="_blank"]');
+assert.equal(open.href,root.querySelector('#np-pdf-slot a[download="NOM-00001-v1.pdf"]').href);
+assert.equal((await fetchBlob(open.href)).headers.get('content-type'),'application/pdf');
 root.querySelector('#np-close').click();
+await assert.rejects(()=>fetchBlob(open.href),'closing releases the private PDF');
 root.querySelector('[data-tab="comisiones"]').click();
 root.querySelector('[data-tab="comprobantes"]').click();
 assert.equal(receiptRows().length,1,'keep filters when returning to history');
+root.querySelector('#np-history-reset').click();
+const immediate=handlers.NOMINA_OBTENER;
+let release;
+handlers.NOMINA_OBTENER=p=>p.id==='A'?new Promise(resolve=>{release=()=>resolve(immediate(p));}):immediate(p);
+receiptRows()[0].click();
+root.querySelector('#np-close').click();
+receiptRows()[1].click();
+await tick();
+release();
+await tick();
+assert.equal(root.querySelector('#np-title').textContent,'NOM-00002','stale requests cannot replace another receipt');
+assert.equal(root.querySelector('.np-total span').textContent,'Neto pagado');
+root.querySelector('#np-close').click();
+
+const {PAYROLL_RATES}=await import('../public/js/core/payroll-rules.js');
+const archived={...employee,id:'OLD',name:'Archivado',status:'ARCHIVADO'};
+handlers.NOMINA_LISTAR=()=>({employees:[employee,archived],rates:PAYROLL_RATES,commissions:[],receipts});
+handlers.NOMINA_QUINCENA=()=>({items:[{employee:archived,input:{employeeId:'OLD'},receipts:[],net:null,status:'REVISAR_DATOS'}],month:'2026-01',half:'1',from:'2026-01-01',to:'2026-01-15',label:'Prueba'});
+handlers.NOMINA_PREVISUALIZAR=p=>({document:{...p,employee,net:20000,lines:[]},fingerprint:'DEMO'});
+await mountPayroll(root,{permissions:['nomina.read','nomina.prepare','nomina.issue']});
+await tick();
+root.querySelector('[data-run-person]').click();
+assert.equal(root.querySelector('#np-title').textContent,'Ficha no disponible');
+assert.equal(root.querySelector('#np-form'),null,'never substitute the first active employee');
+root.querySelector('#np-close').click();
+const month=root.querySelector('#np-run-month');
+month.value='2026-04';
+month.dispatchEvent(new Event('change'));
+root.querySelector('#np-new').click();
+const createForm=root.querySelector('#np-form');
+assert.equal(createForm.elements.month.value,'2026-04');
+const select=(name,value)=>{
+  createForm.elements[name].value=value;
+  createForm.elements[name].dispatchEvent(new Event('change'));
+};
+select('type','PRIMA');
+select('from','2026-02-01');
+select('to','2026-03-31');
+createForm.requestSubmit();
+await tick();
+assert.match(root.querySelector('#np-issue').textContent,/Emitir comprobante/);
+root.querySelector('#np-back').click();
+assert.equal(root.querySelector('#np-form').elements.from.value,'2026-02-01');
+assert.equal(root.querySelector('#np-form').elements.to.value,'2026-03-31');
+assert.ok(!actions.includes('NOMINA_ESTADO')&&!actions.includes('NOMINA_EMITIR'));
 disconnect();
 window.close();
 console.log('Payroll UX: guided attendance, history filters by period and status, receipt access and permissions passed.');
