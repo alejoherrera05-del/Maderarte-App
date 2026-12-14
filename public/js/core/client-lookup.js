@@ -1,4 +1,4 @@
-// The identification field is both the search entry and the client's document.
+// Keep a contact search separate from the ID until a complete record is selected.
 // All data stays in the current form; persistence belongs to the commercial API.
 export function bindClientLookup({ input, list, message, fields, search, load, onSelect = () => {}, delay = 220 }) {
   const doc = input.ownerDocument;
@@ -10,7 +10,11 @@ export function bindClientLookup({ input, list, message, fields, search, load, o
   let active = -1;
   let selectedDocument = '';
   const filled = new Map();
-  const documentKey = value => String(value || '').trim().toUpperCase().replace(/[.\s-]/g, '');
+  const documentKey = value => String(value || '').trim().toUpperCase();
+  const comparableNumber = value => documentKey(value).replace(/[.\s-]/g, '');
+  const contactMode = () => input.dataset.searchMode === 'contact';
+  const locked = () => input.readOnly || input.disabled;
+  const duplicateMessage = 'Hay varias fichas con esta identificación. Revisa el duplicado antes de continuar.';
 
   function say(text = '', error = false) {
     message.textContent = text;
@@ -43,34 +47,45 @@ export function bindClientLookup({ input, list, message, fields, search, load, o
     selectedDocument = '';
   }
 
+  function ambiguous() {
+    hide();
+    if (!contactMode()) input.setCustomValidity(duplicateMessage);
+    say(duplicateMessage, true);
+  }
+
   async function select(client, explicit = false) {
-    if (explicit) {
-      input.value = String(client.document || '');
-      clearPreviousClient();
-      input.focus({ preventScroll: true });
+    if (locked() || (contactMode() && !explicit)) return;
+    if (options.filter(item => documentKey(item.document) === documentKey(client.document)).length > 1) {
+      ambiguous();
+      return;
     }
+    if (explicit) input.focus({ preventScroll: true });
     cancel();
     const token = revision;
     const query = input.value.trim();
+    const byContact = contactMode();
     input.setAttribute('aria-busy', 'true');
     say('Completando los datos del cliente…');
     try {
       const full = await load(String(client.document));
-      if (token !== revision || query !== input.value.trim()) return;
+      if (token !== revision || query !== input.value.trim() || locked() || byContact !== contactMode()) return;
       if (!full || documentKey(full.document) !== documentKey(client.document)) {
         throw new Error('No se pudieron cargar los datos del cliente. Vuelve a consultar la cédula.');
       }
-      input.value = String(full.document);
+      input.value = String(full.document).trim();
+      input.setCustomValidity('');
       selectedDocument = documentKey(full.document);
       filled.clear();
       for (const [key, field] of Object.entries(fields)) {
         field.value = String(full[key] || '');
         filled.set(key, field.value);
       }
-      say('Cliente encontrado. Sus datos están completos en el formulario.');
+      say('Cliente seleccionado. Verifica sus datos antes de continuar.');
       onSelect();
     } catch (error) {
-      if (token === revision) say(error.message || 'No fue posible cargar el cliente.', true);
+      if (token !== revision) return;
+      if (error.code === 'CLIENT_DOCUMENT_AMBIGUOUS') ambiguous();
+      else say(error.message || 'No fue posible cargar el cliente.', true);
     } finally {
       if (token === revision) input.setAttribute('aria-busy', 'false');
     }
@@ -99,11 +114,14 @@ export function bindClientLookup({ input, list, message, fields, search, load, o
       option.setAttribute('aria-selected', 'false');
       const copy = doc.createElement('span');
       copy.className = 'quote-client-option-copy';
-      const number = doc.createElement('strong');
-      number.textContent = String(client.document || '');
-      const name = doc.createElement('span');
-      name.textContent = String(client.name || 'Sin nombre');
-      copy.append(number, name);
+      const identity = doc.createElement('strong');
+      const detail = doc.createElement('span');
+      const title = client.name || 'Sin nombre';
+      const id = [client.documentType, client.document].filter(Boolean).join(' ');
+      identity.textContent = contactMode() ? title : id;
+      detail.textContent = [contactMode() ? id : title, client.phone, client.city,
+        client.status === 'INACTIVO' ? 'Inactivo' : ''].filter(Boolean).join(' · ');
+      copy.append(identity, detail);
       const arrow = doc.createElement('span');
       arrow.textContent = '›';
       arrow.setAttribute('aria-hidden', 'true');
@@ -117,23 +135,34 @@ export function bindClientLookup({ input, list, message, fields, search, load, o
   }
 
   async function lookup(query, token) {
+    const byContact = contactMode();
     input.setAttribute('aria-busy', 'true');
     say('Buscando coincidencias…');
     try {
       const response = await search(query);
-      if (token !== revision || query !== input.value.trim()) return;
-      const items = Array.isArray(response) ? response : [];
-      const exact = items.find(item => documentKey(item.document) === documentKey(query));
-      if (exact) {
-        await select(exact);
+      if (token !== revision || query !== input.value.trim() || locked() || byContact !== contactMode()) return;
+      const rows = Array.isArray(response) ? response : response?.items;
+      const items = Array.isArray(rows) ? rows.filter(item => documentKey(item?.document)) : [];
+      const exact = items.filter(item => comparableNumber(item.document) === comparableNumber(query));
+      if (!byContact && exact.length > 1 && new Set(exact.map(item => documentKey(item.document))).size === 1) {
+        ambiguous();
+        return;
+      }
+      if (!byContact && exact.length === 1) {
+        await select(exact[0]);
         return;
       }
       if (items.length) {
         render(items);
-        say('Selecciona un cliente o continúa escribiendo la cédula.');
+        const total = Number(response?.total);
+        if (total > items.length) {
+          say(`Mostrando ${items.length} de ${total.toLocaleString('es-CO')}. Escribe más para precisar la búsqueda.`);
+        } else {
+          say(byContact ? 'Comprueba el documento y elige un cliente.' : 'Selecciona un cliente o continúa escribiendo la cédula.');
+        }
       } else {
         hide();
-        say('Sin coincidencias. Continúa con los datos del cliente.');
+        say(byContact ? 'Sin coincidencias. Prueba con otro nombre o teléfono.' : 'Sin coincidencias. Continúa con los datos del cliente.');
       }
     } catch (error) {
       if (token === revision) {
@@ -145,28 +174,40 @@ export function bindClientLookup({ input, list, message, fields, search, load, o
     }
   }
 
-  function schedule() {
+  function schedule(event) {
+    if (locked()) return;
     cancel();
-    clearPreviousClient();
+    // Returning to an existing draft must not overwrite manually edited contact data.
+    if (event?.type === 'focus' && !contactMode() && Object.values(fields).some(field => field.value)) return;
+    if (!contactMode()) {
+      input.setCustomValidity('');
+      clearPreviousClient();
+    }
     say();
     const query = input.value.trim();
-    if (query.length < 2 || selectedDocument === documentKey(query)) return;
+    if (query.length < 2 || (!contactMode() && selectedDocument === documentKey(query))) return;
     const token = revision;
-    timer = view.setTimeout(() => { void lookup(query, token); }, delay);
+    const wait = event?.type === 'keydown' ? 0 : delay;
+    timer = view.setTimeout(() => { void lookup(query, token); }, wait);
   }
 
   input.addEventListener('input', schedule);
   input.addEventListener('focus', schedule);
   input.addEventListener('keydown', event => {
+    if (locked() || event.isComposing) return;
     if (event.key === 'Escape') { cancel(); return; }
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      if (active >= 0) void select(options[active], true);
+      else if (options.length) highlight(0);
+      else if (input.getAttribute('aria-busy') !== 'true') schedule(event);
+      return;
+    }
     if (list.hidden || !options.length) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       const direction = event.key === 'ArrowDown' ? 1 : -1;
       highlight(active < 0 ? (direction > 0 ? 0 : options.length - 1) : (active + direction + options.length) % options.length);
-    } else if (event.key === 'Enter' && active >= 0) {
-      event.preventDefault();
-      void select(options[active], true);
     }
   });
   wrap.addEventListener('focusout', event => {
@@ -179,4 +220,5 @@ export function bindClientLookup({ input, list, message, fields, search, load, o
       cancel();
     });
   }
+  return { cancel };
 }

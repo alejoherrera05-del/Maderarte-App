@@ -8,7 +8,8 @@ import { openDocumentPreview, closeDocumentPreview } from './cotizacion-document
 import { previewApiData } from '../core/auth.js';
 import { guardStandalonePage } from '../core/page-guard.js';
 import { escapeHtml } from '../core/format.js';
-import { bindClientLookup } from '../core/client-lookup.js?v=agreements-1';
+import { bindClientLookup } from '../core/client-lookup.js?v=directorio-1';
+import { bindClientSearchMode } from '../core/client-search-mode.js';
 import { paymentAmount } from '../core/commercial-rules.js?v=agreements-1';
 import { bindOrderEntry, readOrderEntry, syncOrderAllocation } from '../core/order-entry.js?v=lifecycle-1';
 
@@ -458,6 +459,11 @@ function validateForm() {
     if (input && (invalid ? invalid(input) : !input.value.trim())) { showFieldError(input, message); return true; }
     return false;
   };
+  const identification = document.getElementById('quote-client-document');
+  if (identification.dataset.searchMode === 'contact' || identification.validity.customError) {
+    showFieldError(identification, identification.dataset.searchMode === 'contact' ? 'Selecciona un cliente o vuelve a cédula / NIT.' : identification.validationMessage);
+    return false;
+  }
   for (const [selector, message] of [
     ['#quote-client-document', 'Escribe la cédula o NIT del cliente.'],
     ['#quote-client-name', 'Escribe el nombre del cliente.'],
@@ -466,7 +472,7 @@ function validateForm() {
     ['#quote-client-address', 'Escribe la dirección del cliente.'],
     ['#quote-client-city', 'Escribe la ciudad del cliente.']
   ]) if (missing(selector, message)) return false;
-  if (!COMMERCIAL_DOCUMENT.isOrder && missing('#quote-client-document', 'Usa solo letras, números, puntos o guiones en la identificación.', input => !/^[A-Za-z0-9.-]+$/.test(input.value.trim()))) return false;
+  if (!identification.readOnly && missing('#quote-client-document', 'Usa solo letras, números, puntos o guiones en la identificación.', input => !/^[A-Za-z0-9.-]+$/.test(input.value.trim()))) return false;
   if (missing('#quote-client-email', 'Escribe un correo válido o N/A si el cliente no tiene correo.', input => {
     const value = input.value.trim();
     if (value.toUpperCase() === 'N/A') return false;
@@ -547,21 +553,25 @@ function bindGlobalInteractions() {
     if (Number.isFinite(value)) discount.value = value ? String(value) : '';
   });
 
-  bindClientLookup({
+  const lookup = bindClientLookup({
     input: document.getElementById('quote-client-document'),
     list: document.getElementById('quote-client-suggestions'),
     message: document.getElementById('quote-client-message'),
     fields: Object.fromEntries(['name', 'phone', 'alternatePhone', 'email', 'address', 'city'].map(key => [key, document.getElementById(`quote-client-${key}`)])),
-    onSelect: () => state.draft?.changed(),
+    onSelect: () => {
+      state.clientMode.selected();
+      state.draft?.changed();
+    },
     async search(query) {
-      const response = await requestClients({ query, limit: 8 });
-      return response.data?.items || [];
+      const response = await requestClients({ query, limit: 8, lookupOnly: true });
+      return response.data || { items: [] };
     },
     async load(document) {
-      const response = previewApiData('CLIENTE_OBTENER') || await apiRequest('CLIENTE_OBTENER', { document });
+      const response = previewApiData('CLIENTE_OBTENER') || await apiRequest('CLIENTE_OBTENER', { document, lookupOnly: true });
       return response.data?.client || null;
     }
   });
+  state.clientMode = bindClientSearchMode(document.getElementById('quote-client-document'), lookup);
   const form = document.getElementById('quote-form');
   form.addEventListener('submit', event => event.preventDefault());
   form.addEventListener('input', event => {
@@ -586,7 +596,7 @@ function captureDraft() {
     itemIds: [...document.querySelectorAll('.quote-item')].map(card => Number(card.dataset.itemId)),
     paymentIds: [...document.querySelectorAll('[data-payment-row]')].map(row => Number(row.dataset.paymentRow)),
     fields: [...document.querySelectorAll('#quote-form input[id]:not([type=file]), #quote-form select[id], #quote-form textarea[id]')]
-      .map(input => ({ id: input.id, value: input.value, checked: input.checked })),
+      .map(input => ({ id: input.id, value: input.id === 'quote-client-document' ? state.clientMode.draftValue() : input.value, checked: input.checked })),
     photos: [...state.photos].filter(([, photos]) => photos.length)
   };
 }
