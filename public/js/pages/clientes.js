@@ -289,7 +289,7 @@ function renderClientDossier(data) {
   </section>
 
   <section class="client-account" aria-label="Estado de cuenta">
-    <div class="client-account-heading"><h2>Estado de cuenta</h2><span>${activeOrders.length} OP vigentes</span></div>
+    <div class="client-account-heading"><h2>Estado de cuenta</h2><span>${activeOrders.length} ${activeOrders.length === 1 ? "OP vigente" : "OP vigentes"}</span></div>
     <div class="client-account-values"><div><span>Por pagar</span><strong data-total-due>${escapeHtml(money(totalDue))}</strong></div><div class="client-credit-card"><span>Saldo a favor</span><strong data-total-credit>${escapeHtml(money(totalCredit))}</strong></div></div>
     ${totalCredit > 0 ? '<p>El saldo permanece en su OP de origen hasta que registres su uso o devolución.</p>' : ''}
   </section>

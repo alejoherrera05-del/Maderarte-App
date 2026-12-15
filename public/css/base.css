@@ -13,7 +13,7 @@
 .app-update p { margin: 8px 0 18px; font-size: 16px; line-height: 1.5; color: var(--text-soft); }
 .app-update-actions { display: flex; justify-content: flex-end; gap: 10px; }
 .app-update-actions button { min-height: 44px; padding: 10px 16px; border: 0; border-radius: 12px; font: inherit; font-weight: 500; background: var(--surface-soft); color: var(--text); cursor: pointer; transition: transform 120ms ease-out, background-color 120ms ease-out; }
-.app-update-actions [data-update-now] { background: var(--brand-action); color: var(--brand-ink); }
+.app-update-actions [data-update-now] { background: var(--brand-action); color: var(--brand-ink); border: var(--brand-action-border); box-shadow: var(--brand-action-shadow); min-height: 48px; }
 .app-update-actions span { margin-left: 6px; }
 .app-update-actions button:focus-visible { outline: 2px solid var(--copper); outline-offset: 3px; }
 .app-update-actions button:active { transform: scale(.97); }

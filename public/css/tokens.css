@@ -13,14 +13,17 @@
   --line: #ddddE2;
   --line-strong: #c9c9d0;
   --graphite: #282624;
-  /* Acento de maderartepopayan.com. En superficies amplias se mezcla con blanco. */
+  /* El naranja de Maderarte enmarca la acción principal sobre blanco. */
   --brand-orange: #ff7a18;
   --brand-ink: #242321;
   --brand-paper: #f6f6f5;
   --brand-line: #e9e8e6;
   --brand-tint: color-mix(in srgb, var(--brand-orange) 8%, white);
-  --brand-action: color-mix(in srgb, var(--brand-orange) 76%, white);
-  --brand-pressed: color-mix(in srgb, var(--brand-orange) 83%, white);
+  --brand-action: #fff;
+  --brand-action-border: 1.5px solid var(--brand-orange);
+  --brand-action-shadow: inset 0 0 0 1px #ff7a1810;
+  --brand-action-height: 60px;
+  --brand-pressed: var(--brand-tint);
   --copper: var(--brand-orange);
   --copper-strong: var(--brand-orange);
   --copper-soft: var(--brand-tint);

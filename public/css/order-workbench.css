@@ -107,7 +107,7 @@
   --op-line: var(--brand-line, #e9e8e6);
   --op-highlight: var(--brand-orange, #ff7a18);
   --op-soft: var(--brand-tint, #fff5ed);
-  --op-action: var(--brand-action, #ff9a4f);
+  --op-action: var(--brand-action);
   --op-inset: clamp(20px, 3vw, 36px);
 }
 .order-detail-page .ow-summary {
@@ -130,7 +130,7 @@
   line-height: 1.18;
   letter-spacing: -.028em;
 }
-.ow-order-meta, .ow-paid { font-size: 14px; line-height: 1.45; color: var(--work-muted); }
+.ow-order-meta, .ow-paid { font-size: 15px; line-height: 1.45; color: var(--work-muted); }
 .ow-due, .ow-paid {
   display: flex;
   align-items: baseline;
@@ -140,7 +140,7 @@
   font-variant-numeric: tabular-nums;
 }
 .ow-due span { font-size: 16px; color: var(--work-muted); }
-.ow-due strong { font-size: clamp(24px, 2vw, 30px); font-weight: 600; letter-spacing: -.025em; line-height: 1.2; }
+.ow-due strong { font-size: clamp(27px, 2.25vw, 32px); font-weight: 600; letter-spacing: -.025em; line-height: 1.2; }
 .ow-paid b { color: var(--work-ink); font-weight: 550; }
 .ow-amounts progress {
   display: block;
@@ -165,21 +165,27 @@
   flex: 1;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding: 10px 14px;
+  min-height:var(--brand-action-height);
+  padding: 12px 18px;
   margin: 0;
   gap: 7px;
   background: var(--op-page);
   color: var(--work-ink);
   font: 550 16px/1.35 var(--font-sans);
   border: none;
-  border-radius: 14px;
+  border-radius: 12px;
   text-decoration: none;
   box-shadow: none;
+  transition: background .16s, transform .16s;
 }
-.ow-actions:not(:has(a[hidden])) > a:first-of-type { background: var(--op-action); font-weight: 600; }
+.ow-actions:not(:has(a[hidden])) > a:first-of-type {
+  background: var(--op-action);
+  border: var(--brand-action-border);
+  box-shadow: var(--brand-action-shadow);
+  font-weight: 600;
+}
 .ow-actions > .aj-entry { flex: none; padding: 12px; min-width: 48px; color: var(--work-muted); background: none; }
-.ow-actions img { width: 20px; height: 20px; }
+.ow-actions img { width: 22px; height: 22px; }
 .ow-actions > a:active, .ow-order-tabs > button:active { transform: scale(.97); }
 .ow-order-tabs {
   display: flex;
@@ -200,11 +206,11 @@
   justify-content: center;
   gap: 8px;
   border-radius: 11px;
-  min-height: 40px;
+  min-height: 46px;
   padding: 8px 12px;
   border: 0;
   background: transparent;
-  font: 500 15px/1.35 var(--font-sans);
+  font: 500 16px/1.35 var(--font-sans);
   color: var(--work-muted);
   cursor: pointer;
 }
@@ -222,7 +228,11 @@
 .ow-choice .product-status span, .ow-detail p, .ow-support .od-link { overflow-wrap: anywhere; }
 .ow-title p:empty { display: none; }
 .ow-tabs button[aria-selected=true] { border-bottom-color: var(--work-ink); }
-.ow-primary, .od-card-head .ow-operation { background: var(--op-action); color: var(--work-ink); font-size: 16px; font-weight: 600; border-radius: 14px; min-height: 48px; }
+.ow-primary, .pt-dialog .ow-primary, .od-card-head .ow-operation {
+  background: var(--op-action); color: var(--work-ink);
+  border: var(--brand-action-border); box-shadow: var(--brand-action-shadow);
+  font-size: 16px; font-weight: 600; border-radius: 12px; min-height:var(--brand-action-height);
+}
 .ow-operation { background: var(--op-page); color: var(--work-ink); border-radius: 14px; }
 .ow-support .od-timeline { gap: 0; }
 .ow-support .od-timeline-row { padding: 18px 0; gap: 18px; }
@@ -240,6 +250,8 @@
 .ow-workbench > .od-empty { grid-column: 1 / -1; }
 @media (hover: hover) {
   .ow-actions > a:hover, .ow-actions > .aj-entry:hover { background: var(--op-soft); }
+  .ow-actions:not(:has(a[hidden])) > a:first-of-type:hover,
+  .ow-primary:hover, .od-card-head .ow-operation:hover { background: var(--brand-pressed); filter: none; }
 
   .ow-order-tabs > button:hover { color: var(--work-ink); }
 }
@@ -263,14 +275,13 @@
 }
 @media (max-width: 700px) {
   .order-detail-page .ow-summary { display: flex; flex-direction: column; align-items: stretch; gap: 15px; padding: 18px var(--op-inset); }
-    .ow-order-meta { font-size: 14px; }
   .ow-due span { font-size: 15px; }
   .ow-amounts progress { margin: 9px 0 7px; }
   .ow-actions { gap: 7px; }
   .ow-actions > a { flex: 1; padding: 10px 6px; }
   .ow-actions > .aj-entry span { display: none; }
   .ow-order-tabs { gap: 0; margin: 0 10px; padding: 3px; }
-  .ow-order-tabs button { min-height: 42px; padding: 8px 4px; }
+  .ow-order-tabs button { min-height: 44px; padding: 8px 4px; }
   .ow-order-tabs button[data-count]::after { display: none; }
   .order-detail-page .ow-support { padding: 16px; }
   .ow-history .od-timeline-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
@@ -286,7 +297,7 @@
 @media (max-width: 380px) {
   .ow-actions { gap: 4px; }
   .ow-actions > a, .ow-actions > .aj-entry { padding: 10px 4px; gap: 4px; }
-  .ow-actions img { width: 17px; height: 17px; }
+  .ow-actions img { width: 20px; height: 20px; }
   .ow-order-tabs { margin: 0 5px; padding: 3px; }
   .ow-order-tabs button { padding-left: 2px; padding-right: 2px; }
   .ow-identity h1 { font-size: 22px; }
@@ -315,7 +326,11 @@
 .order-detail-page .product-sheet .is-current .journey-marker { border-color: var(--op-highlight); }
 .order-detail-page .workspace-primary,
 .order-detail-page .aj-dialog .aj-primary,
-.order-detail-page .aj-exchange { background: var(--op-action); color: var(--work-ink); border-radius:14px; }
+.order-detail-page .aj-exchange {
+  background: var(--op-action); color: var(--work-ink); border-radius: 12px;
+  border: var(--brand-action-border); box-shadow: var(--brand-action-shadow);
+  min-height:var(--brand-action-height); font-size: 16px;
+}
 .order-detail-page .workspace-primary img { filter: none; }
 .order-detail-page .aj-dialog .aj-available { background: var(--op-paper); color: var(--work-ink); box-shadow: inset 4px 0 var(--op-highlight); }
 .order-detail-page .aj-dialog .aj-credit,
@@ -337,7 +352,7 @@
 }
 .ow-selector { padding: 0 var(--op-inset) 0 0; border-radius: 0; }
 .ow-list-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
-.ow-list-head h2 { margin: 0; font-size: 19px; line-height: 1.3; font-weight: 600; }
+.ow-list-head h2 { margin: 0; font-size: 20px; line-height: 1.3; font-weight: 600; }
 .ow-filter {
   display: grid;
   place-items: center;
@@ -354,14 +369,17 @@
 .ow-selector .ow-choice { border: 0; padding: 14px 10px; grid-template-columns: 64px minmax(0,1fr) 12px; min-height: 88px; }
 .ow-choice strong { font-size: 17px; font-weight: 550; }
 .ow-thumbnail { width: 64px; height: 64px; }
-.ow-choice .product-status { font-weight: 400; }
-.ow-abonar { background: var(--op-page); margin: 14px 0 0; border: none; border-radius: 14px; font-size: 16px; font-weight: 500; min-height: 48px; }
+.ow-choice .product-status { font-weight: 400; font-size: 15px; }
+.ow-abonar { background: var(--op-page); margin: 14px 0 0; border: none; border-radius: 12px; font-size: 16px; font-weight: 500; min-height: 56px; }
 .ow-detail { border-radius: 0; padding: 0 0 0 var(--op-inset); border-left: 1px solid var(--op-line); }
 .ow-title h1 { font-size: clamp(23px,2vw,28px); margin: 6px 0 8px; }
 .ow-photo { margin: 16px 0; height: 205px; }
-.ow-title p { font-size: 15px; }
+.ow-title p, .ow-specs dd, .ow-detail [role=tabpanel]>p { font-size: 16px; }
+.ow-specs dt, .ow-title > span, .ow-current, .ow-detail button.product-status, .ow-journey summary { font-size: 15px; }
+.ow-route .product-journey p { font-size: 14px; }
+.ow-route .product-journey strong { font-size: 16px; }
 .ow-tabs { gap: 22px; }
-.ow-tabs button { font-size: 15px; border-bottom-width: 2px; }
+.ow-tabs button { font-size: 16px; border-bottom-width: 2px; }
 .ow-route { border-radius: 16px; }
 .ow-route h2 { font-size: 21px; }
 .ow-route .ow-primary { font-size: 16px; }
@@ -401,7 +419,7 @@
 @media(max-width: 380px) {
   .ow-order-tabs button { padding-inline: 2px; font-size: 14px; }
   .ow-tabs { gap: 14px; }
-  .ow-tabs button { font-size: 14px; }
+  .ow-tabs button { font-size: 15px; }
   .ow-selector .ow-choice { grid-template-columns: 55px minmax(0,1fr) 12px; }
   .ow-thumbnail { width: 55px; height: 55px; }
 }
