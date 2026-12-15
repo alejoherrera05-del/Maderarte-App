@@ -180,5 +180,5 @@ export function bindLogout(buttonId = 'logout-button') {
 
 export function redirectAfterLogin(rawNext) {
   const target = safeInternalUrl(rawNext, APP_CONFIG.homePath);
-  window.location.assign(withPreview(target));
+  window.location.replace(withPreview(target));
 }
