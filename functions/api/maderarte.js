@@ -7,6 +7,7 @@ const COOKIE_NAME = '__Host-maderarte_session';
 const MAX_BODY_BYTES = 1_048_576;
 const UPSTREAM_TIMEOUT_MS = 20_000;
 export function upstreamTimeoutMs(action, extended = false) {
+  if (!extended && (action === 'AUTH_LOGIN' || action === 'AUTH_SESSION_VALIDATE')) return 60_000;
   return extended || /^(ORDEN(?:ES)?|COTIZACION(?:ES)?|RECIBO|REMISION|PRODUCCION|CLIENTES?|SISTEMA|USUARIOS?|NOMINA|DASHBOARD|AGENDA|GARANTIA|FACTURACION)_/.test(action) ? 90_000 : UPSTREAM_TIMEOUT_MS;
 }
 const PUBLIC_ACTIONS = new Set(['PING', 'AUTH_LOGIN', 'INVITACION_VALIDAR', 'INVITACION_ACTIVAR']);
@@ -111,19 +112,21 @@ async function forwardToAppsScript(request, env, body, requestId, internal = fal
   const longAction = internal || body?.sandboxId || action.startsWith('PRUEBA_') || action === 'ORDEN_FOTO_GUARDAR' || action === 'COTIZACION_FOTO_GUARDAR';
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), upstreamTimeoutMs(action, Boolean(longAction)));
-  let response;
+  let upstream;
   try {
-    response = await fetch(upstreamUrl, {
+    const response = await fetch(upstreamUrl, {
       method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8', 'Accept': 'application/json' },
       body: JSON.stringify(payload), signal: controller.signal
     });
+    try { upstream = await response.json(); }
+    catch (error) {
+      if (controller.signal.aborted || error?.name === 'AbortError') throw error;
+      return jsonResponse(errorBody('INVALID_UPSTREAM_RESPONSE', 'Apps Script devolvió una respuesta no válida.', requestId), 502);
+    }
   } catch (error) {
-    const timeout = error?.name === 'AbortError';
+    const timeout = controller.signal.aborted || error?.name === 'AbortError';
     return jsonResponse(errorBody(timeout ? 'UPSTREAM_TIMEOUT' : 'UPSTREAM_UNAVAILABLE', timeout ? 'Apps Script tardó demasiado en responder.' : 'No fue posible conectar con Apps Script.', requestId), 503);
   } finally { clearTimeout(timer); }
-  let upstream;
-  try { upstream = await response.json(); }
-  catch { return jsonResponse(errorBody('INVALID_UPSTREAM_RESPONSE', 'Apps Script devolvió una respuesta no válida.', requestId), 502); }
   const requestedStatus = Number(upstream?.httpStatus || 0);
   const status = requestedStatus >= 100 && requestedStatus <= 599 ? requestedStatus : (upstream?.status === 'success' ? 200 : 500);
   const headers = {};

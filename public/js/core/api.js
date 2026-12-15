@@ -24,6 +24,8 @@ function isTransientStatus(status) {
 }
 
 export function requestTimeoutMs(action, sandbox = false, override) {
+  // Let the Worker finish the single session request, including its response body.
+  if (!sandbox && !override && (action === 'AUTH_LOGIN' || action === 'AUTH_SESSION_VALIDATE')) return 75_000;
   return Math.max(1_000, Number(override || (sandbox || /^(ORDEN(?:ES)?|COTIZACION(?:ES)?|RECIBO|REMISION|PRODUCCION|CLIENTES?|SISTEMA|USUARIOS?|NOMINA|DASHBOARD|AGENDA|GARANTIA|RECAUDOS?|FACTURACION)_/.test(action) ? 120_000 : APP_CONFIG.requestTimeoutMs)));
 }
 
@@ -50,7 +52,9 @@ export async function apiRequest(action, payload = {}, options = {}) {
     });
 
     let body = null;
-    try { body = await response.json(); } catch { body = null; }
+    try { body = await response.json(); } catch (error) {
+      if (controller.signal.aborted || error?.name === 'AbortError') throw error;
+    }
     if (!response.ok || !body || body.status !== 'success') {
       if(action!=='AUTH_SESSION_VALIDATE'&&[401,403].includes(response.status))window.dispatchEvent(new window.Event('maddy:access-recheck'));
       const message = body?.msg || body?.message || `No fue posible completar la solicitud (${response.status}).`;
@@ -65,7 +69,7 @@ export async function apiRequest(action, payload = {}, options = {}) {
     return { ...body, requestId: body.requestId || requestId };
   } catch (error) {
     if (error instanceof ApiError) throw error;
-    if (error?.name === 'AbortError') {
+    if (controller.signal.aborted || error?.name === 'AbortError') {
       throw new ApiError('La solicitud tardó demasiado. Revisa la conexión e inténtalo de nuevo.', {
         code: 'REQUEST_TIMEOUT',
         requestId,

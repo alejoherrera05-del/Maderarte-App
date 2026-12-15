@@ -30,7 +30,8 @@ function authorizedUserByFirebase_(firebaseUser) {
 }
 
 function createSession_(user, payload, proxyMeta) {
-  if(upPolicy_(upKey_(user.Email)))requirePermission_({permissions:getUserPermissions_(user)},'app.access');
+  var permissions = getUserPermissions_(user);
+  if(upPolicy_(upKey_(user.Email)))requirePermission_({permissions:permissions},'app.access');
   var persistent = payload && payload.persistent === true;
   var createdAt = now_();
   var expiresAt = new Date(createdAt.getTime() + (persistent ? MADERARTE_APP.PERSISTENT_SESSION_DAYS * 86400000 : MADERARTE_APP.SESSION_HOURS * 3600000));
@@ -66,15 +67,15 @@ function createSession_(user, payload, proxyMeta) {
   return {
     sessionToken: token,
     profile: publicProfile_(user),
-    permissions: getUserPermissions_(user),
+    permissions: permissions,
     expiresAt: expiresAt.toISOString(),
     persistent: persistent
   };
 }
 
 function login_(payload, proxyMeta) {
-  verifySchema_();
   var firebaseUser = lookupFirebaseUser_(payload && payload.firebaseIdToken);
+  verifySheetSchemas_(['Usuarios', 'Roles', 'Configuracion', 'Sesiones']);
   var user = authorizedUserByFirebase_(firebaseUser);
   return createSession_(user, payload || {}, proxyMeta || {});
 }
@@ -122,8 +123,8 @@ function validateSessionToken_(token, touch) {
   };
 }
 
-function validateSession_(sessionToken) {
-  var session = validateSessionToken_(sessionToken, true);
+function validateSession_(sessionToken, validatedSession) {
+  var session = validatedSession || validateSessionToken_(sessionToken, true);
   return {
     profile: session.profile,
     permissions: session.permissions,

@@ -28,7 +28,7 @@ function routeAction_(action, payload, context) {
     case 'ACTIVIDAD_OBTENER': return activityDetail_(payload, context.session);
     case 'PING': return { version: MADERARTE_APP.VERSION, name: MADERARTE_APP.NAME };
     case 'AUTH_LOGIN': return login_(payload, context.proxyMeta);
-    case 'AUTH_SESSION_VALIDATE': return validateSession_(context.sessionToken);
+    case 'AUTH_SESSION_VALIDATE': return validateSession_(context.sessionToken, context.session);
     case 'AUTH_LOGOUT': return logout_(context.sessionToken);
     case 'INVITACION_VALIDAR': return validateInvitation_(payload);
     case 'INVITACION_ACTIVAR': return activateInvitation_(payload, context.proxyMeta);

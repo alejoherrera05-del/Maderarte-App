@@ -29,12 +29,17 @@ var INITIAL_ROLES_ = Object.freeze(['PROPIETARIO', 'ADMINISTRADOR', 'VENDEDOR', 
 var INITIAL_BRANCHES_ = Object.freeze({ MP: 'Maderarte Principal', TP: 'Maderarte Terraplaza' });
 
 function verifySchema_() {
-  Object.keys(REQUIRED_HEADERS).forEach(function(sheetName) {
+  return verifySheetSchemas_(Object.keys(REQUIRED_HEADERS));
+}
+
+function verifySheetSchemas_(sheetNames) {
+  var extended = typeof optionalProperty_ === 'function' && optionalProperty_('ORDER_SCHEMA_VERSION', '1') === '2'
+    && typeof ORDER_CREATION_EXTRA_HEADERS_ !== 'undefined';
+  sheetNames.forEach(function(sheetName) {
     var sheet = getSheet_(sheetName);
     var actual = getHeaders_(sheet);
     var expected = REQUIRED_HEADERS[sheetName];
-    if (typeof optionalProperty_ === 'function' && optionalProperty_('ORDER_SCHEMA_VERSION', '1') === '2'
-      && typeof ORDER_CREATION_EXTRA_HEADERS_ !== 'undefined') {
+    if (extended) {
       expected = expected.concat(ORDER_CREATION_EXTRA_HEADERS_[sheetName] || []);
     }
     var exact = actual.length === expected.length && actual.every(function(header, index) { return header === expected[index]; });

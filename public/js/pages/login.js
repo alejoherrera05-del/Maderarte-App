@@ -27,15 +27,29 @@ function showMessage(value, success = false) {
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
+  if (submitButton.disabled || resetButton.disabled) return;
   showMessage('');
-  setBusy(submitButton, true, 'Validando…');
+  resetButton.disabled = true;
+  setBusy(submitButton, true, 'Verificando cuenta…');
+  let notice;
   try {
-    await signIn(emailInput.value, passwordInput.value, rememberInput.checked);
+    await signIn(emailInput.value, passwordInput.value, rememberInput.checked, () => {
+      submitButton.textContent = 'Abriendo sesión…';
+      notice = window.setTimeout(() => {
+        showMessage('Maddy sigue abriendo tu sesión. Puedes esperar aquí sin volver a ingresar tus datos.', true);
+      }, 8_000);
+    });
+    showMessage('');
     redirectAfterLogin(next);
   } catch (error) {
-    showMessage(error.message || 'No fue posible iniciar sesión.');
-  } finally {
+    const timedOut = ['REQUEST_TIMEOUT', 'UPSTREAM_TIMEOUT'].includes(error.code);
+    showMessage(timedOut
+      ? 'Maddy no pudo abrir tu sesión a tiempo. Intenta ingresar de nuevo. Si vuelve a ocurrir, informa al administrador.'
+      : error.message || 'No fue posible iniciar sesión.');
+    resetButton.disabled = false;
     setBusy(submitButton, false);
+  } finally {
+    window.clearTimeout(notice);
   }
 });
 

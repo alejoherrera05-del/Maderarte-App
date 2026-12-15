@@ -6,14 +6,18 @@ import { clearSessionSnapshot, getDeviceMetadata, readSessionSnapshot, writeSess
 const FIREBASE_BASE = 'https://identitytoolkit.googleapis.com/v1';
 export const SESSION_REVALIDATE_AFTER_MS = 5 * 60 * 1000;
 
-async function firebaseRequest(endpoint, payload) {
+async function firebaseRequest(endpoint, payload, signal) {
   const response = await fetch(`${FIREBASE_BASE}/${endpoint}?key=${encodeURIComponent(APP_CONFIG.firebase.apiKey)}`, {
     method: 'POST',
+    signal,
     cache: 'no-store',
     headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
     body: JSON.stringify(payload)
   });
-  const body = await response.json().catch(() => ({}));
+  const body = await response.json().catch(error => {
+    if (signal?.aborted || error?.name === 'AbortError') throw error;
+    return {};
+  });
   if (!response.ok) {
     const code = String(body?.error?.message || 'FIREBASE_ERROR');
     const messages = {
@@ -30,13 +34,25 @@ async function firebaseRequest(endpoint, payload) {
   return body;
 }
 
-export async function signIn(email, password, remember = false) {
+export async function signIn(email, password, remember = false, onOpeningSession) {
   if (APP_CONFIG.preview.enabled) return createPreviewSession(remember ? 'local' : 'session');
-  const firebase = await firebaseRequest('accounts:signInWithPassword', {
-    email: String(email || '').trim().toLowerCase(),
-    password: String(password || ''),
-    returnSecureToken: true
-  });
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 25_000);
+  let firebase;
+  try {
+    firebase = await firebaseRequest('accounts:signInWithPassword', {
+      email: String(email || '').trim().toLowerCase(),
+      password: String(password || ''),
+      returnSecureToken: true
+    }, controller.signal);
+  } catch (error) {
+    if (controller.signal.aborted || error?.name === 'AbortError') {
+      throw new ApiError('No se pudo verificar tu cuenta a tiempo. Intenta ingresar de nuevo.', { code: 'IDENTITY_TIMEOUT', transient: true });
+    }
+    throw error;
+  } finally { window.clearTimeout(timer); }
+  if (!firebase?.idToken) throw new ApiError('No se pudo verificar tu cuenta. Intenta ingresar de nuevo.');
+  onOpeningSession?.();
   const response = await apiRequest('AUTH_LOGIN', {
     firebaseIdToken: firebase.idToken,
     device: getDeviceMetadata(),
