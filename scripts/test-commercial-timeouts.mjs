@@ -7,10 +7,18 @@ for (const action of ['ORDEN_CAPACIDADES','ORDEN_CREAR','ORDENES_LISTAR','COTIZA
   assert.equal(requestTimeoutMs(action),120_000);
   assert.ok(requestTimeoutMs(action)>upstreamTimeoutMs(action),'the edge returns its bounded error before the browser abandons');
 }
-assert.equal(upstreamTimeoutMs('AUTH_LOGIN'),20_000);
-assert.equal(requestTimeoutMs('AUTH_LOGIN'),18_000);
+for (const action of ['AUTH_LOGIN','AUTH_SESSION_VALIDATE']) {
+  assert.equal(upstreamTimeoutMs(action),60_000);
+  assert.equal(requestTimeoutMs(action),75_000);
+  assert.ok(requestTimeoutMs(action) > upstreamTimeoutMs(action));
+  assert.equal(requestTimeoutMs(action,false,8_000),8_000);
+  assert.equal(requestTimeoutMs(action,true),120_000);
+  assert.equal(upstreamTimeoutMs(action,true),90_000);
+}
+assert.equal(upstreamTimeoutMs('PING'),20_000);
+assert.equal(requestTimeoutMs('PING'),18_000);
 assert.equal(upstreamTimeoutMs('PING',true),90_000);
 assert.equal(requestTimeoutMs('PING',true),120_000);
 assert.equal(requestTimeoutMs('RECIBO_CREAR',false,150_000),150_000);
-console.log('OK: bounded business timeouts cover Google latency without changing auth or retry identity.');
+console.log('OK · Límites de sesión y operaciones comerciales verificados en cliente y Worker.');
 
