@@ -39,16 +39,17 @@ form.addEventListener('submit', async event => {
         showMessage('Maddy sigue abriendo tu sesión. Puedes esperar aquí sin volver a ingresar tus datos.', true);
       }, 8_000);
     });
+    showMessage('');
     redirectAfterLogin(next);
   } catch (error) {
     const timedOut = ['REQUEST_TIMEOUT', 'UPSTREAM_TIMEOUT'].includes(error.code);
     showMessage(timedOut
       ? 'Maddy no pudo abrir tu sesión a tiempo. Intenta ingresar de nuevo. Si vuelve a ocurrir, informa al administrador.'
       : error.message || 'No fue posible iniciar sesión.');
-  } finally {
-    window.clearTimeout(notice);
     resetButton.disabled = false;
     setBusy(submitButton, false);
+  } finally {
+    window.clearTimeout(notice);
   }
 });
 
