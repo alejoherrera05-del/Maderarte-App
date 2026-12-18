@@ -1,6 +1,7 @@
 const base = '../../public/assets/';
-const byClient = new URLSearchParams(location.search).has('cliente');
-document.body.className = byClient ? 'clients' : 'direct';
+const cover = document.body.classList.contains('portada');
+const byClient = !cover && new URLSearchParams(location.search).has('cliente');
+if (!cover) document.body.className = byClient ? 'clients' : 'direct';
 const $ = s => document.querySelector(s);
 const modal = $('dialog');
 const people = [
@@ -35,6 +36,7 @@ const search = `<label class="search">${icon('magnifying-glass')}<input id="sear
 const signature = `<img alt="Maddy" class="signature" src="${base}brand/maddy-signature.svg">`;
 const mark = `<span class="mark"><img alt="" src="${base}brand/maderarte-logo-2026.webp"><img alt="Maderarte" src="${base}brand/maderarte-wordmark-algerian.png"></span>`;
 function frame() {
+  if (cover) return renderCover();
   $('header').innerHTML = `<div class="wrap bar">
     ${btn('Inicio',signature,'brand')}
     <nav>${['Inicio','Clientes','Cotizaciones','Pedidos'].map(x=>btn(x,x)).join('')}</nav>
@@ -142,9 +144,12 @@ function go(cmd) {
     case 'Inicio': modal.close(); window.scrollTo(0,0); break;
     case 'change': find('',cmd.split(':')[2]); break;
     case 'menu':
+      if (cover) return coverMenu();
       show('Menú',tools.map(([group,items])=>`<h3>${group}</h3><div class="tools">${items.map(([label,img])=>row(label,label,img)).join('')}</div>`).join(''),'menu');
       break;
-    case 'sede': show('Sede',['Principal','Terraplaza'].map(x=>row('set'+x,x,site===x?'check':'map-pin')).join('')); break;
+    case 'sede':
+      if (cover) return coverSite();
+      show('Sede',['Principal','Terraplaza'].map(x=>row('set'+x,x,site===x?'check':'map-pin')).join('')); break;
     case 'setPrincipal': case 'setTerraplaza': site=key.slice(3);modal.close();frame();break;
     case 'Clientes':find('');break;
     case 'person': chosen=n; modal.close();workspace();$('.selected').focus({preventScroll:true});break;

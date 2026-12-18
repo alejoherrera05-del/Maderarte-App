@@ -1,0 +1,112 @@
+/* Bienvenida y acciones agrupadas */
+.portada{
+  --shadow:0 9px 28px -12px rgb(34 40 65 / 14%),0 2px 6px rgb(34 40 65 / 3%);
+  --orange:linear-gradient(155deg,#ff9946 2%,#ff7617 51%,#df550b);
+  color:#202128;
+  background:#f3f4f8;
+  min-height:100dvh;
+}
+.portada::before{display:none}
+.portada header{background:none;border:0}
+.portada .wrap{width:min(1100px,91%);max-width:none}
+.portada main{padding:0 0 max(26px,env(safe-area-inset-bottom))}
+.controls{display:flex;gap:12px;align-items:center;height:88px}
+.controls button{background:white;border-radius:40px;box-shadow:var(--shadow);min-height:46px;padding:0 17px;font-size:16px}
+.controls .avatar{width:46px;padding:0;color:#7c310a;background:#ffdfc9;border:4px solid white;font-size:14px;font-weight:700}
+.controls .calendar{width:46px;padding:0;margin-left:auto}
+.location i{width:16px}
+.open-menu i{width:24px}
+.cover{position:relative;isolation:isolate;overflow:hidden;border-radius:32px;background:#ececf3;aspect-ratio:3/1;box-shadow:var(--shadow)}
+.showroom{height:100%;position:absolute;right:0;top:0;z-index:-3}
+.cover::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(104deg,#f7f9ffb5,#f6f7fe70 31%,transparent 56%)}
+.cover::after{content:"";position:absolute;left:-10%;bottom:-47%;width:60%;height:153%;border-radius:50%;transform:rotate(-20deg);z-index:-1;background:linear-gradient(150deg,#fff1 42%,#ffffff60);border:1px solid #ffffffc7;box-shadow:1px 0 28px #fff3;backdrop-filter:blur(9px)}
+.cover .mark{position:absolute;top:9%;left:4%;gap:8px}
+.cover .mark img:first-child{height:28px;width:28px}
+.cover .mark img:last-child{width:146px}
+.welcome{position:absolute;bottom:10%;left:4%;width:51%}
+.welcome time{color:#55565f;font-size:clamp(15px,1.35vw,18px);padding:0;font-weight:500;border:0}
+.welcome h1{margin:9px 0 0 -2px;font-size:clamp(45px,5.2vw,65px);letter-spacing:-.062em;line-height:1.01;font-weight:700}
+.welcome h1 span{display:block}
+.lookup,.pair{background:#fff;box-shadow:var(--shadow);border-radius:23px}
+.lookup{width:100%;margin:20px 0 32px;padding:10px 15px 10px 24px;gap:14px;font-size:18px;font-weight:500;letter-spacing:-.02em;justify-content:start;text-align:left;color:#464854;min-height:72px}
+.lookup>i{width:25px;height:25px;color:#30323a}
+.enter{display:grid;place-items:center;margin-left:auto;width:46px;height:46px;border-radius:50%;color:white;background:var(--orange);flex:none}
+.operations{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.operations h2{margin:0 0 11px 9px;font-size:17px;font-weight:600;letter-spacing:-.02em;color:#626470}
+.pair{overflow:hidden}
+.operation{width:100%;justify-content:start;gap:18px;border-radius:0;font-size:20px;letter-spacing:-.025em;padding:0 24px;min-height:88px;position:relative}
+.operation+.operation:after{content:"";position:absolute;top:0;left:90px;right:0;height:1px;background:#e9e9ed}
+.operation>i{margin-left:auto;color:#9496a0;width:18px}
+.glyph{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;color:white;background:var(--orange);box-shadow:inset 0 1px 1px #fff5,0 4px 10px #bd400817}
+.glyph i{width:27px;height:27px}
+.operations section+section .glyph{background:linear-gradient(145deg,#767e8b,#444955);box-shadow:inset 0 1px 1px #fff5,0 4px 10px #28364f14}
+.operation:focus-visible{outline-offset:-4px}
+.portada dialog{overscroll-behavior:contain}
+.portada .dialogbar{position:sticky;background:white;top:-1px;z-index:1}
+.portada .all-tools{width:min(790px,95%)}
+.groups{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.groups .row{gap:9px;min-height:56px;padding:8px 2px;font-weight:500}
+.portada dialog .row:has(.store){font-size:18px;font-weight:600}
+.store{width:84px;height:90px;background:url("../../public/assets/brand/sedes-maderarte.webp") left center/180px auto no-repeat}
+.branch1{background-position:right center}
+@media(hover:hover){
+  .controls button:hover,.lookup:hover{transform:translateY(-1px);box-shadow:0 6px 22px #2c31401c}
+  .operation:hover{background:#f9f9fb}
+  .operation:hover>i{color:#b94b00;transform:translateX(2px)}
+}
+@media(max-width:960px){
+  .cover{aspect-ratio:2.7}
+  .showroom{right:-6%}
+  .controls{height:80px}
+  .operation{padding:0 17px;font-size:18px;min-height:80px;gap:14px}
+  .operation+.operation:after{left:79px}
+  .lookup{margin:17px 0 26px;min-height:68px}
+  .operations{gap:20px}
+}
+@media(max-width:730px){
+  .portada .wrap{width:min(540px,calc(100% - 32px))}
+  .controls{height:80px;gap:9px}
+  .controls button{font-size:15px;padding:0 13px;min-height:44px}
+  .controls .avatar,.controls .calendar,.controls .open-menu{width:44px;padding:0}
+  .open-menu span{position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}
+  .cover{aspect-ratio:1.45;border-radius:25px;max-height:308px}
+  .showroom{right:-42%}
+  .scene1 .showroom,.scene2 .showroom{right:-36%}
+  .cover::before{background:linear-gradient(100deg,#f1f2f8 4%,#f4f5faad 31%,transparent 58%)}
+  .cover::after{left:-39%;bottom:-51%;width:90%;height:172%;transform:rotate(11deg);backdrop-filter:blur(8px)}
+  .cover .mark{left:5.5%;gap:5px}
+  .cover .mark img:first-child{width:20px;height:20px}
+  .cover .mark img:last-child{width:106px}
+  .welcome{left:5.5%;width:44%;bottom:9%}
+  .welcome time{font-size:13px;white-space:nowrap}
+  .welcome h1{font-size:clamp(32px,9.6vw,50px);margin:13px 0 0 -1px;line-height:1.01}
+  .lookup,.pair{border-radius:20px}
+  .lookup{margin:16px 0 24px;min-height:63px;padding:8px 11px 8px 17px;font-size:16px;gap:10px}
+  .lookup>i{width:22px;height:22px}
+  .enter{width:40px;height:40px}
+  .operations{grid-template-columns:1fr;gap:21px}
+  .operations h2{font-size:16px;margin:0 0 9px 6px}
+  .operation{min-height:76px;padding:0 16px;font-size:18px}
+  .operation+.operation:after{left:76px}
+  .glyph{height:46px;width:46px;border-radius:14px}
+  .glyph i{width:26px;height:26px}
+  .portada .all-tools{width:100%}
+  .groups{display:block}
+  .groups .row{min-height:52px;gap:16px}
+}
+@media(max-width:414px){.lookup .long{display:none}}
+@media(max-width:365px){
+  .portada .wrap{width:calc(100% - 24px)}
+  .controls{height:66px}
+  .controls button{font-size:14px}
+  .welcome time{font-size:12px}
+  .cover .mark img:last-child{width:94px}
+  .welcome h1{margin-top:8px}
+  .operation{min-height:66px;font-size:17px}
+  .glyph{height:42px;width:42px}
+  .operations{gap:14px}
+  .lookup{margin:12px 0 15px;min-height:56px}
+}
+@media(prefers-reduced-motion:reduce){
+  .portada button{transition:none;transform:none}
+}
