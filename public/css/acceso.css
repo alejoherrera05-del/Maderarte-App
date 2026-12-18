@@ -131,13 +131,26 @@
  .signin h1{font-size:26px}
 }
 @media(max-height:510px) and (orientation:landscape){
- .scene{display:none}
- .portada.access{padding-block:14px}
- .entry{grid-template-columns:100%;min-height:0;max-width:560px}
- .signin{padding-block:20px}
- .identity{flex-direction:row;justify-content:center}
+ .portada.access{padding-block:12px max(12px,env(safe-area-inset-bottom))}
+ .entry{grid-template-columns:minmax(0,1fr) minmax(345px,58%);min-height:0;max-width:836px;border-radius:24px}
+ .scene{height:auto}
+ .scene-photo{height:86%;width:98%;max-width:100%;left:0;bottom:-5%}
+ .signature{width:30%;top:5%;left:8%}
+ .scene::after{width:76%;height:143%;right:-69%;top:-20%;box-shadow:-3px 0 0 #ffbe88}
+ .signin{width:min(100% - 36px,380px);padding:14px 0}
+ .identity{flex-direction:row;justify-content:center;margin-bottom:10px}
  .seal{width:28px;height:28px}
  .wordmark{width:148px}
  .intro{display:none}
- .signin h1{font-size:25px;margin:12px 0 18px}
+ .signin h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+ .input-wrap{margin-top:4px}
+ .input-wrap input{min-height:46px}
+ .input-wrap+label{margin-top:8px}
+ .options{margin:0 0 6px}
+ .options label,#reset-password-button{font-size:14px}
+ #login-button{min-height:52px}
+}
+@media(max-height:510px) and (orientation:landscape) and (max-width:565px){
+ .scene{display:none}
+ .entry{grid-template-columns:100%}
 }
