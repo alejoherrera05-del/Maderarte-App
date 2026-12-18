@@ -1,9 +1,10 @@
 /* Patrones de interacción compartidos por las vistas operativas.
    Los documentos tienen sus propias hojas de impresión. */
 @media screen {
-  html { scroll-padding-block: 86px 24px; }
-  html:has(.quote-app) { scroll-padding-bottom: calc(118px + env(safe-area-inset-bottom)); }
-  :is(button, summary, a, input, select, textarea) { scroll-margin-block: 8px; }
+  :is(input, select, textarea) { scroll-margin-block: 86px 24px; }
+  .quote-app :is(input, select, textarea, summary) {
+    scroll-margin-bottom: calc(118px + env(safe-area-inset-bottom));
+  }
   body :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: 2px solid #9a4815;
     outline-offset: 2px;
@@ -58,6 +59,29 @@
     color: var(--brand-ink); letter-spacing: -.025em;
   }
   .ag-header { gap: 12px; }
+  body :is(.pf-brand,.cfg-brand,.sales-brand,.tracking-brand,.clients-header-title) {
+    display: flex; align-items: center; gap: 8px; justify-content: flex-start; text-align: left;
+  }
+  body :is(.pf-brand,.cfg-brand)::before {
+    content: ""; width: 24px; height: 24px; flex: none;
+    background: url("/assets/brand/maderarte-logo-2026.webp") center/contain no-repeat;
+  }
+  body :is(.cfg-brand,.pf-brand) span, .tracking-header .module-brand-wordmark { display: none; }
+  .tracking-header .module-brand-mark { width: 24px; height: 24px; }
+  .tracking-header .module-brand-section, body :is(.cfg-brand,.pf-brand) strong {
+    font: 600 17px/1.2 var(--font-sans); color: var(--brand-ink); letter-spacing: -.025em;
+  }
+  body .account-bar, body .qv-header {
+    display: grid; grid-template-columns: 44px minmax(0,1fr) auto;
+    gap: 10px; align-items: center; min-height: calc(70px + env(safe-area-inset-top));
+  }
+  .account-bar h1, .qv-header .qv-title { justify-content: flex-start; }
+  .account-bar h1 img, .qv-header .qv-title img { display: block; width: 24px; height: 24px; }
+  .account-bar .quote-round-button, .account-bar .account-search { background: var(--brand-paper); }
+  .clients-result-header .clients-header-title span { display: inline; }
+  .clients-result-header .clients-result-header-inner {
+    grid-template-columns: 44px minmax(0,1fr) auto; gap: 8px;
+  }
   .po-page .po-hero, .cl-total, .cl-selection, .pf-hero {
     background: white; color: var(--brand-ink);
     border: 1px solid var(--brand-line); box-shadow: 0 3px 14px #29221a06;
@@ -147,6 +171,9 @@
     grid-column: 1; grid-row: 1/3; border-radius: 10px; background: white; object-fit: contain;
   }
   #remission-fields .rm-item label :is(small,span) { grid-column: 2; margin: 0; max-width: none; text-align: left; }
+  #remission-fields .rm-item:not(.is-blocked,.is-complete) label span {
+    font-size: 17px; line-height: 1.35; color: var(--brand-ink); font-weight: 550;
+  }
   .rm-item:has(input[type=checkbox]:focus-visible) { outline: 2px solid #9a4815; }
   .rm-selection.is-selected { font-weight: 600; }
 
@@ -205,7 +232,10 @@
     .np-friendly .np-run-picker p { margin-top: 4px; }
     .np-friendly .np-run-controls { gap: 10px; }
     .order-detail-page .ow-order-tabs { flex-wrap: wrap; gap: 4px; padding: 4px; }
-    .order-detail-page .ow-order-tabs button { padding-inline: 8px; font-size: 15px; }
+    .order-detail-page .ow-order-tabs button { flex-basis: 28%; padding-inline: 5px; font-size: 15px; }
+    .order-detail-page .ow-order-tabs button:nth-child(4):last-child { flex-basis: 45%; }
+    .order-detail-page .ow-order-tabs:has(button:nth-child(4):last-child) button { flex-basis: 45%; }
+    .clients-result-header .clients-new-search { font-size: 15px; min-height: 44px; padding-inline: 8px; }
     body :is(.ag-header, .po-header, .sales-header-inner, .pf-header-inner, .cfg-header-inner,
       .tracking-header-inner, .od-header-inner, .maddy-entrance-header) {
       min-height: calc(70px + env(safe-area-inset-top));
@@ -222,6 +252,13 @@
     body :is(input:not([type=checkbox],[type=radio]), select, textarea) { font-size: max(16px, 1rem); }
   }
   @media (max-width: 360px) {
+    body .qv-header { gap: 5px; }
+    .qv-header .qv-action { font-size: 14px; }
+    .clients-result-header .clients-result-header-inner { gap: 4px; padding-inline: 10px; }
+    .clients-result-header .clients-header-title { padding-left: 0; gap: 4px; }
+    .clients-result-header .clients-new-search { font-size: 14px; }
+    .tracking-header .module-brand-section { font-size: 15px; }
+    .order-detail-page .ow-order-tabs button { font-size: 14px; }
     .tracking-shell .tracking-dates { grid-template-columns: minmax(0,1fr); }
     .tracking-shell .tracking-filter-grid { grid-template-columns: minmax(0,1fr); }
     .tracking-shell .tracking-apply { grid-area: 2/1; }

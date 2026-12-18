@@ -3,6 +3,7 @@ import { webcrypto } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { itemIcon } from '../public/js/core/furniture-category.js';
 import { paymentAmount } from '../public/js/core/commercial-rules.js';
 import { createReceiptSave } from '../public/js/core/receipt-save.js';
 import { createRemissionSave } from '../public/js/core/remission-save.js';
@@ -84,7 +85,7 @@ for(const [page,prefix,kind,section] of [['abono','RECIBO','receipt','abonos'],[
       {id:'three',description:'Cojines',quantity:6,delivered:1,pending:5,available:3}
     ]}};
   const env={...ctx,window:{location,localStorage,sessionStorage,navigator,crypto:webcrypto,addEventListener(){}},
-    document:d,location,localStorage,sessionStorage,navigator,createRemissionSave,dateTime,newOperationPath,
+    document:d,location,localStorage,sessionStorage,navigator,createRemissionSave,dateTime,newOperationPath,itemIcon,
     hasPermission:()=>true,readSessionSnapshot:()=>session,guardStandalonePage:({render})=>{rendering=render({session});},
     apiRequest:async(action,payloadIn,options)=>{
       calls.push(action);
@@ -108,6 +109,14 @@ for(const [page,prefix,kind,section] of [['abono','RECIBO','receipt','abonos'],[
   if(kind==='remission'){
     assert(!d.getElementById('rm-select-0').checked,'The OP does not select a physical dispatch');
     assert(d.getElementById('rm-select-1').disabled,'Pending is not the same as available');
+    const rows = d.querySelectorAll('.rm-item');
+    assert.equal(rows[0].querySelector('.rm-furniture').getAttribute('src'), itemIcon({description:'Mesa de muestra'}));
+    rows[1].click();
+    assert(!d.getElementById('rm-select-1').checked,'A blocked row cannot be selected');
+    rows[0].querySelector('.rm-furniture').click();
+    assert(rows[0].classList.contains('is-selected') && d.getElementById('rm-select-0').checked);
+    rows[0].click();
+    assert(!d.getElementById('rm-select-0').checked && !field('physical').checked);
     field('all').click();
     assert.equal(d.getElementById('rm-qty-0').value,'1');
     assert.equal(d.getElementById('rm-qty-2').value,'3');
