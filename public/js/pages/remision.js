@@ -1,3 +1,4 @@
+import { itemIcon } from '../core/furniture-category.js?v=venta-1';
 import { createOrderFlow, orderReturnPath, newOperationPath } from '../core/order-flow-context.js';
 import { renderSaveFeedback } from '../core/commercial-save-feedback.js';
 import { createEntrance } from '../core/maddy-entrance.js?v=1';
@@ -106,7 +107,9 @@ function renderItems(){
     row.dataset.itemId=item.id;
     row.innerHTML=`
       <input type="checkbox" id="rm-select-${index}" ${available?'':'disabled'}>
-      <label for="rm-select-${index}">${esc(item.description)}
+      <label for="rm-select-${index}">
+        <img class="rm-furniture" src="${esc(itemIcon(item))}" width="48" height="48" alt="">
+        <span>${esc(item.description)}</span>
         <small class="rm-item-status">${esc(itemStatus(item,available))}</small>
         ${item.blocked&&item.pending?`<small>${esc(item.blocked)}</small>`:''}
       </label>
@@ -116,6 +119,9 @@ function renderItems(){
         <button type="button" aria-label="Sumar una unidad de ${esc(item.description)}">+</button>
       </div>`;
     const check=row.querySelector('[type=checkbox]'),qty=row.querySelector('[type=number]');
+    row.addEventListener('click',event=>{
+      if(event.target===row && !check.disabled)check.click();
+    });
     check.addEventListener('change',()=>{updateItem(row,check.checked?1:0);calculate();});
     qty.addEventListener('input',()=>{updateQuantity(row);calculate();});
     row.querySelectorAll('button').forEach((control,index)=>control.addEventListener('click',()=>{

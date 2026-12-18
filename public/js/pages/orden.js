@@ -71,15 +71,14 @@ function renderSections(items, payments, remissions, canReadPayments, canReadRem
     ['Muebles', 'stack', items.length],
     ['Cliente', 'user-circle'],
     canReadPayments && ['Abonos', 'wallet', payments.length],
-    canReadRemissions && ['Remisiones', 'truck', remissions.length, 'Salidas'],
-    ['Documentos', 'folder-open', null, 'Archivo']
+    canReadRemissions && ['Remisiones', 'truck', remissions.length],
+    ['Documentos', 'folder-open']
   ];
   return `<nav class="ow-order-tabs" aria-label="Secciones de la orden">${tabs.map((tab, i) => {
     if (!tab) return '';
-    const [label, icon, count, shortLabel] = tab;
+    const [label, icon, count] = tab;
     const counter = count ? ` data-count="${count}"` : '';
-    const compact = shortLabel ? ` data-compact="${shortLabel}"` : '';
-    return `<button type="button" data-order-section="${i}" aria-pressed="${i === 0}"${counter}${compact} aria-label="${label}${count ? ' (' + count + ')' : ''}"><img src="/assets/icons/${icon}.svg" alt=""><span>${label}</span></button>`;
+    return `<button type="button" data-order-section="${i}" aria-pressed="${i === 0}"${counter} aria-label="${label}${count ? ' (' + count + ')' : ''}"><img src="/assets/icons/${icon}.svg" alt=""><span>${label}</span></button>`;
   }).join('')}</nav>`;
 }
 
