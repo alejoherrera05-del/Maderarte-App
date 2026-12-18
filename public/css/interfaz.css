@@ -12,7 +12,7 @@
   body :is(button, input, select, textarea):disabled { cursor: not-allowed; }
   body :is(button[aria-busy="true"], button[aria-busy="true"]:disabled) { cursor: progress; }
   body :is(.ag-button:not(.ag-secondary, .ag-danger), .po-primary, .po-empty button,
-    #production-prepare, .order-flow-context > button, .access-change-dialog button,
+    #production-prepare, .order-flow-context > button, .access-change-dialog button, .os-actions .os-primary,
     .pf-action.primary, .state-button, .sales-filter-button, .tracking-action.tracking-new) {
     display: inline-flex;
     align-items: center;
@@ -77,6 +77,99 @@
   .pf-role { font-size: 12px; }
   .pf-email { font-size: 15px; }
   .pf-action:not(.primary,.danger) { color: var(--brand-ink); }
+  .pf-actions a.pf-action, body .auth-back {
+    display: flex; align-items: center; justify-content: center; width: 100%;
+  }
+  .pf-actions a.pf-action { text-decoration: none; grid-column: 1/-1; }
+  body .auth-options { align-items: center; }
+  .auth-options .auth-remember { min-height: 44px; align-items: center; }
+
+  /* Primero la búsqueda. Los indicadores no desplazan la lista de clientes. */
+  .tracking-shell .tracking-command { display: block; padding: 22px; margin-bottom: 14px; }
+  .tracking-shell .tracking-command-copy {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 16px;
+  }
+  .tracking-shell .tracking-command-copy > :not(a) { grid-column: 1; margin: 0; }
+  .tracking-shell .tracking-command .tracking-new { grid-column: 2; grid-row: 1/4; margin: 0; }
+  .tracking-shell .tracking-command #tracking-title { font-size: clamp(30px, 3vw, 40px); }
+  .tracking-shell .tracking-filter-grid {
+    display: grid; grid-template-columns: minmax(0,1fr) auto;
+    align-items: end; gap: 12px;
+  }
+  .tracking-filter-grid .tracking-field.search { grid-area: 1/1; }
+  .tracking-filter-grid .tracking-apply {
+    grid-area: 1/2; background: white; border: var(--brand-action-border);
+    height: 50px; color: var(--brand-ink); font-size: 16px; box-shadow: none;
+  }
+  .tracking-shell .tracking-control { height: 50px; font-size: 16px; }
+  .tracking-options { grid-column: 1/-1; min-width: 0; }
+  .tracking-options summary, .tracking-metrics summary {
+    padding-block: 12px; min-height: 46px; cursor: pointer;
+    font: 600 16px/1.4 var(--font-sans); color: var(--brand-ink);
+  }
+  #tracking-range { font-size: 14px; font-weight: 450; margin-left: 10px; color: var(--text-soft); }
+  .tracking-dates { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); align-items: end; gap: 12px; }
+  .tracking-metrics { background: white; border-radius: 16px; padding: 4px 20px; margin-block: 12px 22px; }
+  .tracking-metrics > div { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-bottom: 16px; }
+  .tracking-metrics .tracking-summary { margin: 0; grid-template-columns: 1fr; }
+
+  /* La orden, el recibo y el despacho se leen con las mismas referencias. */
+  .od-header .ow-header-brand { justify-content: flex-start; }
+  .od-header .ow-header-brand img:nth-child(2) { display: none; }
+  .od-header .ow-header-brand img:first-child { width: 24px; height: 24px; }
+  .od-header .ow-header-brand > span {
+    display: block; margin: 0; padding: 0; border: 0; font: 600 17px/1.2 var(--font-sans);
+    letter-spacing: -.025em; color: var(--brand-ink);
+  }
+  .ow-order-tabs button[aria-pressed=true] { box-shadow: 0 1px 4px #26211c12, inset 0 -2px var(--brand-orange); }
+  :is(.ow-summary,.receipt-totals,.receipt-new-balance,.np-total,.np-run-value,.np-summary,
+    .rm-selection,#receipt-amount,.quote-item,#sale-total,#sale-due,.cl-selection) {
+    font-variant-numeric: tabular-nums;
+  }
+  .receipt-workspace .receipt-new-balance {
+    background: var(--brand-paper); margin-block: 18px; padding: 16px;
+    border-radius: 16px; overflow-wrap: anywhere;
+  }
+  .receipt-workspace .receipt-new-balance.is-paid { background: var(--success-soft); }
+  #remission-fields .rm-item {
+    border: 1px solid var(--brand-line); border-radius: 16px; margin-block: 9px;
+    padding: 8px 12px; gap: 4px 10px;
+  }
+  #remission-fields .rm-item:not(.is-blocked,.is-complete) { cursor: pointer; }
+  #remission-fields .rm-item.is-selected {
+    background: var(--brand-tint); border-color: var(--brand-orange);
+  }
+  #remission-fields .rm-item label {
+    display: grid; grid-template-columns: 48px minmax(0,1fr); gap: 3px 10px;
+    align-content: center; align-items: center; overflow-wrap: anywhere;
+  }
+  .rm-item label .rm-furniture {
+    grid-column: 1; grid-row: 1/3; border-radius: 10px; background: white; object-fit: contain;
+  }
+  #remission-fields .rm-item label :is(small,span) { grid-column: 2; margin: 0; max-width: none; text-align: left; }
+  .rm-item:has(input[type=checkbox]:focus-visible) { outline: 2px solid #9a4815; }
+  .rm-selection.is-selected { font-weight: 600; }
+
+  /* Nómina. Conservar período y rango de días al compactar el formulario. */
+  .np-friendly .np-run-heading { margin: 22px 0 14px; gap: 10px; }
+  .np-friendly .np-run-heading h2 { font-size: 20px; }
+  .np-friendly .np-run-heading p { font-size: 15px; margin-top: 4px; }
+  .np-friendly .np-run-progress {
+    display: inline-block; padding: 8px 12px; border-radius: 12px;
+    font-size: 15px; background: white; color: var(--brand-ink);
+  }
+  .np-friendly .np-dialog-body .np-friendly-question { margin-bottom: 0; }
+  .np-friendly .np-dialog-body .np-form { row-gap: 16px; }
+  .np-friendly #np-void {
+    margin: 22px auto 0; border-top: 1px solid var(--brand-line); width: 100%;
+    border-radius: 0; padding-top: 18px; min-height: 52px; justify-content: center;
+  }
+  .np-friendly #np-history-toggle { min-height: 46px; }
+  @media (max-width: 900px) {
+    .tracking-metrics > div { grid-template-columns: minmax(0,1fr); }
+    .tracking-dates { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .tracking-shell .tracking-dates > * { grid-column: auto; min-width: 0; }
+  }
 
   /* El resumen conserva cada cifra completa, incluso con ocho dígitos. */
   .sales-summary .sales-summary-card {
@@ -95,6 +188,24 @@
   .sales-page .sales-field label { font-size: 14px; }
 
   @media (max-width: 760px) {
+    #dashboard-greeting span:last-child { font-size: clamp(27px, 8vw, 38px); overflow-wrap: anywhere; }
+    .ag-content .ag-filters { flex-wrap: wrap; gap: 4px; }
+    .ag-content .ag-filters button { flex: 1 0 auto; font-size: 14px; padding-inline: 10px; }
+    .tracking-shell .tracking-command, .tracking-shell .tracking-filters { padding: 16px; margin-bottom: 10px; }
+    .tracking-shell .tracking-command-copy { grid-template-columns: 1fr; gap: 10px; }
+    .tracking-shell .tracking-command .tracking-new { grid-area: auto; width: 100%; }
+    .tracking-shell .tracking-filter-grid { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
+    .tracking-shell .tracking-filter-grid .tracking-field.search { grid-area: 1/1; min-width: 0; }
+    .tracking-shell .tracking-apply { grid-area: 1/2; padding-inline: 14px; }
+    .tracking-shell .tracking-field.search label { font-size: 14px; white-space: normal; }
+    #tracking-range { display: block; margin: 4px 0 0; }
+    .tracking-metrics { padding-inline: 16px; }
+    .np-friendly .np-run-picker { padding: 16px; gap: 14px; }
+    .np-friendly .np-run-picker h2 { font-size: 20px; }
+    .np-friendly .np-run-picker p { margin-top: 4px; }
+    .np-friendly .np-run-controls { gap: 10px; }
+    .order-detail-page .ow-order-tabs { flex-wrap: wrap; gap: 4px; padding: 4px; }
+    .order-detail-page .ow-order-tabs button { padding-inline: 8px; font-size: 15px; }
     body :is(.ag-header, .po-header, .sales-header-inner, .pf-header-inner, .cfg-header-inner,
       .tracking-header-inner, .od-header-inner, .maddy-entrance-header) {
       min-height: calc(70px + env(safe-area-inset-top));
@@ -111,6 +222,10 @@
     body :is(input:not([type=checkbox],[type=radio]), select, textarea) { font-size: max(16px, 1rem); }
   }
   @media (max-width: 360px) {
+    .tracking-shell .tracking-dates { grid-template-columns: minmax(0,1fr); }
+    .tracking-shell .tracking-filter-grid { grid-template-columns: minmax(0,1fr); }
+    .tracking-shell .tracking-apply { grid-area: 2/1; }
+    .od-header .ow-header-brand > span { font-size: 15px; }
     .sales-summary .sales-summary-card { padding-inline: 8px; }
     .ag-header { gap: 8px; }
     .po-page .po-hero { padding-inline: 14px; }

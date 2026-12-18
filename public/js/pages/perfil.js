@@ -30,7 +30,7 @@ guardStandalonePage({
   async render({ session }) {
     const root = document.getElementById('profile-app');
     render(root, session);
-    if(hasPermission(session,'config.read')){const link=document.createElement('a');link.className='pf-action';link.href=withPreview('/configuracion.html');link.textContent='Configuración';root.querySelector('.pf-actions').append(link);}
+    if(hasPermission(session,'config.read')){const link=document.createElement('a');link.className='pf-action';link.href=withPreview('/configuracion.html');link.textContent='Configuración';root.querySelector('#pf-logout').before(link);}
     root.hidden = false;
 
     document.getElementById('pf-password').addEventListener('click', async () => {

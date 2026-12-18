@@ -62,7 +62,7 @@ function loadingMarkup() {
 }
 
 function emptyMarkup() {
-  return `<div class="tracking-state"><div class="tracking-state-inner"><div class="tracking-state-icon"><img src="/assets/icons/file-text.svg" alt="" aria-hidden="true"></div><strong>No hay cotizaciones en este rango</strong><span>Ajusta las fechas o la búsqueda. Cuando existan propuestas registradas aparecerán aquí.</span></div></div>`;
+  return `<div class="tracking-state"><div class="tracking-state-inner"><div class="tracking-state-icon"><img src="/assets/icons/file-text.svg" alt="" aria-hidden="true"></div><strong>No hay cotizaciones en este rango</strong><span>Abre «Fecha y sede» para ampliar el período o busca con otro dato del cliente.</span></div></div>`;
 }
 
 function errorMarkup(message) {
@@ -215,6 +215,11 @@ function bindPdfButtons() {
 }
 
 async function loadQuotes(offset = 0) {
+  const shortDate = id => document.getElementById(id).value.split('-').reverse().join('/');
+  const range = [shortDate('tracking-from') || 'Inicio', shortDate('tracking-to') || 'Hoy'];
+  const branch = document.getElementById('tracking-branch');
+  document.getElementById('tracking-range').textContent = range.join(' – ') +
+    (branch.value ? ' · ' + branch.selectedOptions[0].text : '');
   window.clearTimeout(state.searchTimer);
   const requestId = ++state.requestId;
   const refresh = document.getElementById('tracking-refresh');
@@ -269,6 +274,25 @@ function renderShell(root) {
         <p>Busca una propuesta, consulta su PDF o pásala a pedido.</p>
         ${hasPermission(state.session, 'cotizaciones.create') ? `<a class="tracking-action tracking-new" href="${escapeHtml(sandboxLink(withPreview('/cotizacion.html?nueva=1')))}">Nueva cotización</a>` : ''}
       </div>
+    </section>
+    <form class="tracking-filters" id="tracking-filter-form">
+      <div class="tracking-filter-grid">
+        <div class="tracking-field search"><label for="tracking-search">Buscar por nombre, documento, teléfono o número</label><input class="tracking-control" id="tracking-search" type="search" placeholder="Cliente o cotización" autocomplete="off"></div>
+        <details class="tracking-options">
+          <summary>Fecha y sede <span id="tracking-range"></span></summary>
+          <div class="tracking-dates">
+        <div class="tracking-field"><label for="tracking-from">Desde</label><input class="tracking-control" id="tracking-from" type="date"></div>
+        <div class="tracking-field"><label for="tracking-to">Hasta</label><input class="tracking-control" id="tracking-to" type="date"></div>
+        <div class="tracking-field branch"><label for="tracking-branch">Sede</label><select class="tracking-control" id="tracking-branch"><option value="">Todas</option><option value="MP">Principal</option><option value="TP">Terraplaza</option></select></div>
+        <button class="tracking-reset" id="tracking-reset" type="button">Últimos 30 días</button>
+          </div>
+        </details>
+        <button class="tracking-apply" type="submit">Aplicar</button>
+      </div>
+    </form>
+    <details class="tracking-metrics">
+      <summary>Resumen y antigüedad de cotizaciones</summary>
+      <div>
       <aside class="tracking-radar-panel" aria-label="Radar de oportunidades por antigüedad">
         <div class="tracking-radar-head"><div><span>Radar de oportunidades</span><strong>Antigüedad de propuestas abiertas</strong></div><small>Rango visible</small></div>
         <div class="tracking-radar-grid">
@@ -277,21 +301,12 @@ function renderShell(root) {
           <article class="tracking-radar-segment priority"><span>Prioridad</span><strong id="tracking-radar-priority-count">0</strong><small>+15 días</small></article>
         </div>
       </aside>
-    </section>
     <section class="tracking-summary" aria-label="Resumen de cotizaciones">
       <article class="tracking-summary-card"><span class="tracking-summary-icon"><img src="/assets/icons/file-text.svg" alt="" aria-hidden="true"></span><div class="tracking-summary-copy"><span class="tracking-summary-label">En seguimiento</span><strong class="tracking-summary-value" id="tracking-summary-count">0</strong><span class="tracking-summary-note">Propuestas abiertas en el rango visible</span></div></article>
       <article class="tracking-summary-card amount"><span class="tracking-summary-icon gold"><img src="/assets/icons/chart-bar.svg" alt="" aria-hidden="true"></span><div class="tracking-summary-copy"><span class="tracking-summary-label">Valor en seguimiento</span><strong class="tracking-summary-value" id="tracking-summary-amount">$0</strong><span class="tracking-summary-note">Potencial comercial de propuestas abiertas</span></div></article>
     </section>
-    <form class="tracking-filters" id="tracking-filter-form">
-      <div class="tracking-filters-head"><div class="tracking-filters-title"><strong>Filtrar seguimiento</strong><span>Mostramos los últimos 30 días. Amplía el rango para consultar propuestas anteriores.</span></div><button class="tracking-reset" id="tracking-reset" type="button">Últimos 30 días</button></div>
-      <div class="tracking-filter-grid">
-        <div class="tracking-field search"><label for="tracking-search">Buscar</label><input class="tracking-control" id="tracking-search" type="search" placeholder="Cotización, cliente, identificación o teléfono" autocomplete="off"></div>
-        <div class="tracking-field"><label for="tracking-from">Desde</label><input class="tracking-control" id="tracking-from" type="date"></div>
-        <div class="tracking-field"><label for="tracking-to">Hasta</label><input class="tracking-control" id="tracking-to" type="date"></div>
-        <div class="tracking-field branch"><label for="tracking-branch">Sede</label><select class="tracking-control" id="tracking-branch"><option value="">Todas</option><option value="MP">Principal</option><option value="TP">Terraplaza</option></select></div>
-        <button class="tracking-apply" type="submit">Aplicar</button>
       </div>
-    </form>
+    </details>
     <section><div class="tracking-results-head"><strong>Cotizaciones</strong><span id="tracking-result-count" role="status" aria-live="polite">0 cotizaciones</span></div><div id="tracking-results">${loadingMarkup()}</div>
       <nav class="tracking-pagination" id="tracking-pagination" aria-label="Páginas de cotizaciones" hidden>
         <button class="tracking-action" id="tracking-previous" type="button" disabled>Anterior</button>
