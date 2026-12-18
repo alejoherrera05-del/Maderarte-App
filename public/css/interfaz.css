@@ -59,16 +59,15 @@
     color: var(--brand-ink); letter-spacing: -.025em;
   }
   .ag-header { gap: 12px; }
-  body :is(.pf-brand,.cfg-brand,.sales-brand,.tracking-brand,.clients-header-title) {
+  body :is(.pf-brand,.cfg-brand,.sales-brand,.clients-header-title) {
     display: flex; align-items: center; gap: 8px; justify-content: flex-start; text-align: left;
   }
   body :is(.pf-brand,.cfg-brand)::before {
     content: ""; width: 24px; height: 24px; flex: none;
     background: url("/assets/brand/maderarte-logo-2026.webp") center/contain no-repeat;
   }
-  body :is(.cfg-brand,.pf-brand) span, .tracking-header .module-brand-wordmark { display: none; }
-  .tracking-header .module-brand-mark { width: 24px; height: 24px; }
-  .tracking-header .module-brand-section, body :is(.cfg-brand,.pf-brand) strong {
+  body :is(.cfg-brand,.pf-brand) span { display: none; }
+  body :is(.cfg-brand,.pf-brand) strong {
     font: 600 17px/1.2 var(--font-sans); color: var(--brand-ink); letter-spacing: -.025em;
   }
   body .account-bar, body .qv-header {
@@ -79,6 +78,8 @@
   .account-bar h1 img, .qv-header .qv-title img { display: block; width: 24px; height: 24px; }
   .account-bar .quote-round-button, .account-bar .account-search { background: var(--brand-paper); }
   .clients-result-header .clients-header-title span { display: inline; }
+  .clients-search-field:has(input:focus-visible) { outline: 2px solid var(--brand-ink); outline-offset: 1px; }
+  .clients-search-field #clients-search-input:focus-visible { outline: none; }
   .clients-result-header .clients-result-header-inner {
     grid-template-columns: 44px minmax(0,1fr) auto; gap: 8px;
   }
@@ -233,7 +234,6 @@
     .np-friendly .np-run-controls { gap: 10px; }
     .order-detail-page .ow-order-tabs { flex-wrap: wrap; gap: 4px; padding: 4px; }
     .order-detail-page .ow-order-tabs button { flex-basis: 28%; padding-inline: 5px; font-size: 15px; }
-    .order-detail-page .ow-order-tabs button:nth-child(4):last-child { flex-basis: 45%; }
     .order-detail-page .ow-order-tabs:has(button:nth-child(4):last-child) button { flex-basis: 45%; }
     .clients-result-header .clients-new-search { font-size: 15px; min-height: 44px; padding-inline: 8px; }
     body :is(.ag-header, .po-header, .sales-header-inner, .pf-header-inner, .cfg-header-inner,
@@ -257,7 +257,6 @@
     .clients-result-header .clients-result-header-inner { gap: 4px; padding-inline: 10px; }
     .clients-result-header .clients-header-title { padding-left: 0; gap: 4px; }
     .clients-result-header .clients-new-search { font-size: 14px; }
-    .tracking-header .module-brand-section { font-size: 15px; }
     .order-detail-page .ow-order-tabs button { font-size: 14px; }
     .tracking-shell .tracking-dates { grid-template-columns: minmax(0,1fr); }
     .tracking-shell .tracking-filter-grid { grid-template-columns: minmax(0,1fr); }

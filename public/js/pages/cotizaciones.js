@@ -109,11 +109,11 @@ function cardMarkup(item) {
       <div class="tracking-meta">
         <span>${escapeHtml(date(item.date))}</span>
         <span>${escapeHtml(item.branch || '—')}</span>
-        ${statusMarkup(item.status)}
+        ${converted ? '' : statusMarkup(item.status)}
       </div>
       ${description ? `<div class="tracking-meta"><span>${escapeHtml(description)}</span></div>` : ''}
       ${noteMarkup(item)}
-      ${converted ? `<div class="tracking-converted">Convertida en la orden de pedido <strong>${escapeHtml(item.convertedOrder || '')}</strong>.</div>` : ''}
+      ${converted && item.convertedOrder ? `<div class="tracking-converted">Orden de pedido <strong>${escapeHtml(item.convertedOrder)}</strong></div>` : ''}
     </div>
     ${actionMarkup(item)}
   </article>`;
