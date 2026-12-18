@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 536" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Motivos de taller. El patrón se repite sobre la superficie, fuera de la tarjeta. -->
+  <g stroke="#b7bdc8" stroke-width="1.55" opacity=".62">
+    <!-- Sofá de dos plazas -->
+    <g transform="translate(26 37) rotate(-9 58 38)">
+      <path d="M12 37V21Q12 10 24 10h69q12 0 12 11v16M9 56l-2 11h6l5-10m82 0 4 10h6l-2-11"/>
+      <path d="M17 42v-4a8 8 0 0 0-16 0v14q0 5 6 5h103q6 0 6-5V38a8 8 0 0 0-16 0v4Z"/>
+      <path d="M18 42q-2-10 6-10h69q8 0 6 10M58 11v30M14 49h89M24 23q6-1 9-6m50 1q3 4 8 5"/>
+    </g>
+    <!-- Lámpara de pie -->
+    <g transform="translate(319 23) rotate(8 30 44)">
+      <path d="M14 4h32l10 32H4ZM4 36q26 6 52 0M29 40 10 99m22-59 18 59m-20-58v52m11-52v13"/>
+      <circle cx="41" cy="56" r="2"/><path d="m19 11-5 17m11-17-2 17"/>
+    </g>
+    <!-- Butaca -->
+    <g transform="translate(515 114) rotate(-11 42 40)">
+      <path d="M11 40Q10 16 19 8q8-7 23-7t23 7q9 8 8 32M17 38q0-8-8-8-9 0-8 10l3 13q1 6 9 6h58q8 0 9-6l3-13q1-10-8-10-8 0-8 8v8H17Zm1 7q-1-9 8-9h32q9 0 8 9M14 60l-4 16h6l6-16m40 0 6 16h6l-4-16"/>
+      <path d="M29 16v4m13-5v4m13-3v4"/>
+    </g>
+    <!-- Muestras de acabado -->
+    <g transform="translate(175 153) rotate(16 42 46)">
+      <rect x="0" y="0" width="24" height="76" rx="5"/><circle cx="12" cy="64" r="3"/>
+      <path d="M1 19h22M1 37h22m1 1L40 5q2-4 6-2l13 7q4 2 2 6L32 71q-2 4-8 3m26-49-20-9m11 26-17-9m30-3 17-10q4-2 6 2l7 13q2 4-2 6L31 70m23-37 9 17m2-26 10 20"/>
+    </g>
+    <!-- Mesa de comedor -->
+    <g transform="translate(309 304) rotate(7 62 36)">
+      <ellipse cx="64" cy="19" rx="62" ry="15"/>
+      <path d="M2 19v6c0 20 124 20 124 0v-6M49 40l-7 39q22 8 44 0l-7-39M57 41l-4 37m11-37v38m7-38 4 37M26 21q18 5 27 4"/>
+    </g>
+    <!-- Espejo y consola -->
+    <g transform="translate(47 334) rotate(-8 45 58)">
+      <circle cx="47" cy="29" r="27"/><circle cx="47" cy="29" r="23"/>
+      <path d="m32 30 15-15M34 38l7-7M4 64h86v25H4Zm5 26-4 19m80-19 4 19M47 65v23M20 76h11m32 0h11"/>
+    </g>
+    <!-- Jarrón y ramas -->
+    <g transform="translate(526 379) rotate(10 36 54)">
+      <path d="M28 49h23v8q23 22 0 43H28Q5 79 28 57Zm1 8h21M39 49q-1-32-26-41 0 22 19 23m9 16Q41 11 57 3q3 23-14 27m2 17q2-18 25-21-5 17-23 18M25 72q-4 10 3 17"/>
+    </g>
+    <path stroke-dasharray="5 8" d="M148 69c94-10 77 53 131 38m122 85c8 49 42 84 111 68s77 14 92 43M159 359c53 11 22 80 87 83M26 264q39 32 83-11M417 459q27-23 54-11"/>
+    <path d="m79 190 10 10m0-10-10 10m395 130 10 10m0-10-10 10M248 40v12m-6-6h12m147 385v12m-6-6h12"/>
+  </g>
+  <g stroke="#ef8436" stroke-width="1.5" opacity=".55">
+    <path id="spark" d="M0-10Q1 0 8 0 1 1 0 10-1 1-8 0-1-1 0-10Z" transform="translate(175 292)"/>
+    <use href="#spark" x="292" y="-230"/><use href="#spark" x="173" y="-86"/><use href="#spark" x="84" y="199"/>
+    <circle cx="115" cy="483" r="3"/><circle cx="510" cy="272" r="3"/><circle cx="296" cy="133" r="2.5"/>
+  </g>
+</svg>
