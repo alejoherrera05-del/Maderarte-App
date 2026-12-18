@@ -47,12 +47,13 @@ function frame() {
   $('main').innerHTML = `<div class="wrap">
     <section class="hero">
       <div class="art"><span></span><img alt="" src="${base}brand/maddy-portada.webp"></div>
-      <div class="hello">${mark}<p>Viernes, 18 de diciembre</p><h1>Buenos días, Ana</h1></div>
+      <div class="hello">${mark}<p>Viernes, 18 de diciembre</p><h1><span>Buenos días,</span> Ana</h1></div>
       ${search}
     </section>
     <div id="work"></div>
   </div>`;
   $('#search').onfocus = () => { $('#search').blur(); find(''); };
+  if(innerWidth<365) $('#search').placeholder='Buscar cliente o documento';
   workspace();
 }
 const quote = n => 'COT-'+(1052-n);
@@ -84,9 +85,9 @@ function workspace() {
     </section>
     <section class="detail card">
       <div class="summary">${face(chosen)}${line(name,'Cliente · '+site)}${btn('detail:'+chosen,'Ver ficha'+arrow)}</div>
-      ${quick()}
-      <h2>Pedido en curso</h2>
+
       ${btn('op:'+chosen,photo(chosen)+line(product,op(chosen))+line('$'+balance,'Saldo pendiente')+arrow,'row order')}
+      ${quick()}
       ${btn('quote:'+chosen,icon('file-text')+line('Cotización '+quote(chosen),'Lista para convertir en pedido')+arrow,'row')}
     </section></div>`;
 }

@@ -42,6 +42,7 @@ kbd{background:white;box-shadow:0 1px 2px #0001;border:1px solid var(--edge);bor
 .quick button{border-radius:20px;min-height:96px;gap:14px;letter-spacing:-.025em;font-size:18px}
 .symbol{display:grid;place-items:center;background:#fff2e9;width:50px;height:50px;border-radius:16px;flex:none}
 .symbol i{width:28px;height:28px}
+.columns>section{min-width:0}
 .columns{display:grid;grid-template-columns:1.42fr 1fr;gap:26px}
 .heading,.dialogbar,.summary{justify-content:space-between;gap:12px}
 .heading{margin:0 4px 8px}
@@ -58,17 +59,17 @@ strong{letter-spacing:-.018em;font-size:17px;font-weight:600}
 small{color:var(--dim);font-size:14px;font-weight:400}
 .tag{border-radius:20px;background:#e8f5f1;color:#136954;padding:6px 12px;font-size:14px;margin-left:auto}
 .tag.violet{color:#574d99;background:#f1f0fe}
-.tag+i:last-child,.order i:last-child{margin-left:0}
-.task{min-height:96px}
+.order i:last-child{margin-left:0}
+.task{min-height:104px}
 time{font-size:16px;font-weight:600;color:var(--ink);padding-right:16px;border-right:2px solid #ffc49e;font-variant-numeric:tabular-nums}
 .face{display:grid;place-items:center;height:44px;font-weight:600}
 .tone1{background:#e8eeff;color:#3f589b}
 .tone2{background:#edeafa;color:#58488c}
 .tone3{background:#e4f6f2;color:#17604e}
 .tone4{background:#fce8ef;color:#813858}
-.clients .hero{background:var(--flare);color:white;height:196px;grid-template-columns:auto 49%;align-items:center;padding-left:24%;margin-bottom:28px}
-.clients .mark{filter:brightness(0) invert(1)}
-.clients .hero p{color:white;margin-top:16px;font-weight:500}
+.clients .hero{background:linear-gradient(125deg,#ffad65,#ff963e 62%,#ff832e);color:#28202a;height:196px;grid-template-columns:auto 49%;align-items:center;padding-left:24%;margin-bottom:28px}
+.clients .mark img:first-child{border-radius:50%;background:white}
+.clients .hero p{color:inherit;margin-top:16px;font-weight:500}
 .clients h1{font-size:clamp(26px,2.7vw,40px)}
 .clients .art{inset:0 auto 0 0;width:25%;clip-path:none;background:none}
 .clients .art img{width:94%;left:2%}
@@ -84,7 +85,9 @@ time{font-size:16px;font-weight:600;color:var(--ink);padding-right:16px;border-r
 :is(.detail,dialog) .quick{grid-template-columns:repeat(2,1fr);gap:12px}
 :is(.detail,dialog) .quick button{justify-content:start;min-height:72px;padding:0 12px;border-radius:15px;font-size:16px;box-shadow:none}
 :is(.detail,dialog) .symbol{width:40px;height:40px;border-radius:12px}
-.detail h2{font-size:19px}
+.detail .order{margin-top:8px;border-top:1px solid var(--edge)}
+.detail .order+.quick{margin-top:8px}
+.detail .quick+.row{border-top:1px solid var(--edge)}
 .detail .row:last-child>i:first-child{margin:0 18px;color:var(--ink)}
 .order .line+.line{text-align:right}
 dialog{width:min(540px,94%);border:0;border-radius:26px;padding:22px 26px 28px;color:inherit;max-height:88dvh;box-shadow:0 22px 90px #13183330}
@@ -147,9 +150,10 @@ dialog .search{width:100%}
   .mark img:first-child{width:19px;height:19px}
   .mark img:last-child{width:104px}
   .hero p{font-size:13px;margin:14px 0 6px}
-  h1,.clients h1{font-size:clamp(28px,8.2vw,36px);max-width:55%;line-height:1.02}
-  .art{left:47%;clip-path:ellipse(97% 94% at 100% 46%)}
-  .art img{width:100%;left:3%;top:6%}
+  h1 span{display:block}
+  h1,.clients h1{font-size:clamp(25px,7.6vw,34px);line-height:1.04}
+  .art{left:53%;bottom:38px;overflow:hidden;clip-path:ellipse(97% 94% at 100% 46%)}
+  .art img{width:103%;left:-1%;top:4%}
   .search{width:100%;background:white;height:52px;box-shadow:0 3px 10px #141f3410}
   .quick{gap:10px;margin:16px 0}
   .quick button{flex-direction:column;gap:7px;min-height:94px;border-radius:18px;font-size:16px}
@@ -162,16 +166,22 @@ dialog .search{width:100%}
   .row strong{font-size:16px}
   .product{width:50px;height:48px}
   .task{min-height:75px}
-  .clients .hero{height:190px;padding-top:25px;margin-bottom:12px}
+  .clients .hero{height:198px;padding-top:21px;margin-bottom:12px}
   .clients .hero p{margin:0 0 10px}
-  .clients .art{inset:0 0 0 auto;width:48%}
-  .clients .art img{left:0;top:5%}
+  .clients .art{inset:0 0 38px auto;width:45%;overflow:visible}
+  .clients .art span{top:4%;left:-6%;width:125%;box-shadow:0 0 0 18px #ffffff15,0 0 0 19px #ffffff32}
+  .clients .art img{left:0;top:5%;height:95%;width:100%;object-fit:cover;object-position:top}
+  .clients .hero{background:linear-gradient(118deg,#ffaf67,#ff8d35)}
+  .direct .art{right:14px;border-radius:0 16px 0 0;top:11px;left:51%}
+  .direct .art img{width:100%;top:3%}
   .rail{background:transparent;box-shadow:none;border:none;border-radius:0;padding:0;gap:8px}
   .rail .row{flex-direction:column;gap:6px;padding:10px 0;background:#fff;width:24%;border:1px solid var(--edge);border-radius:18px}
   .rail .selected{border-color:#f97a20}
   .rail strong{font-size:14px;text-align:center;line-height:18px;height:18px;overflow:hidden;word-spacing:100px}
   .detail{padding:14px 12px}
   .summary{gap:9px}
+  .detail .quick{margin:4px 0 10px}
+  .order{min-height:64px}
   .summary .face{height:40px;width:40px;font-size:15px}
   .summary strong{font-size:18px}
   .summary button{gap:0;font-size:14px}
@@ -187,10 +197,30 @@ dialog .search{width:100%}
   .tools .row{font-size:15px;gap:7px}
   .tools i:last-child{display:none}
 }
+@media(min-width:366px) and (max-width:389px){.search input::placeholder{font-size:15px}}
 @media(max-width:365px){
   .wrap{width:calc(100% - 22px)}
   .hero{padding:16px 9px 12px;height:208px}
   .hero p{font-size:12px}
+  .clients .hero{height:172px;padding-top:12px}
+  .clients .hero p{margin-bottom:5px}
+  .clients .rail .row{padding:6px 0}
+  .clients .rail .face{width:32px;height:32px}
+  .clients .columns{gap:8px}
+  .clients .detail .quick button{min-height:46px;font-size:14px}
+  .clients .detail .quick{gap:5px;margin:3px 0 5px}
+  .clients .detail .quick .symbol{display:none}
+  .clients .detail .order{margin:0}
+  .clients .hero{height:158px}
+  .clients .rail .row{gap:2px}
+  .clients .heading button{min-height:44px}
+  .clients .bar{height:56px}
+  .clients .columns{gap:5px}
+  .clients .hero{margin-bottom:3px}
+  .clients .hero p{margin-bottom:2px}
+  .clients .quick .symbol{height:30px}
+  .clients .detail{padding-top:6px}
+  .clients .order{min-height:52px;padding:5px 1px}
   .search input::placeholder{font-size:14px}
   .signature{width:72px}
   .quick button{font-size:15px}
