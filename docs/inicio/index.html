@@ -3,34 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inicio de Maddy · Propuestas</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0 auto;background:#e9ecf3;color:#20232c;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:24px 3vw;max-width:1840px}
-header,nav,main,section{display:flex;align-items:center;gap:14px;justify-content:space-between}
-h1,p{margin:0}
-h1{font-size:26px;letter-spacing:-1px}
-p{line-height:1.4;color:#525d70}
-nav{background:#dce0ea;padding:4px;border-radius:16px;gap:3px}
-button,a{display:block;font:inherit;font-weight:600;border:none;background:none;color:inherit;padding:12px 18px;cursor:pointer;text-decoration:none;border-radius:13px}
-button[aria-pressed=true],a{background:white;color:#a84105;box-shadow:0 2px 4px #26345412}
-section{margin:18px 0}
-main{align-items:start;gap:1.8vw}
-article{width:76%;min-width:0}
-article+article{width:22%}
-h2{font-size:15px;font-weight:600;color:#525d70;margin:0 0 10px}
-div{overflow:hidden;border-radius:18px;box-shadow:0 4px 20px #2429370e}
-iframe{display:block;transform-origin:top left;border:none;background:white}
-aside{margin-top:20px;color:#525d70;font-size:14px}
-@media(max-width:1000px){
-  header,section,main{flex-direction:column;align-items:stretch}
-  article,article+article{width:100%}
-  article+article{max-width:390px;order:-1;align-self:center;margin-bottom:20px}
-  nav{justify-content:stretch}
-  button{padding:12px 4px;flex:auto;font-size:14px}
-  a{text-align:center}
-  section{margin:12px 0 18px;font-size:15px}
-}
-</style>
+<link rel="stylesheet" href="galeria.css">
 <header><h1>Inicio de Maddy</h1>
 <nav aria-label="Elegir diseño"><button>A · Directo</button><button>B · Por cliente</button><button>C · Agenda</button></nav></header>
 <section><p></p><a href="inicio.html" target="_blank" rel="noopener">Abrir a tamaño real ↗</a></section>
@@ -39,31 +12,5 @@ aside{margin-top:20px;color:#525d70;font-size:14px}
 <article><h2>Móvil · 390 × 844</h2><div><iframe title="Prototipo móvil" width="390" height="844"></iframe></div></article>
 </main>
 <aside>Demostración con datos ficticios. Prueba los botones y abre el menú en cada pantalla. Los cambios se pierden al cambiar de propuesta.</aside>
-<script>
-const urls=['inicio.html','inicio.html?cliente','Agenda/index.html'];
-const captions=[
-  'Inicia una cotización o un pedido con un toque. Busca por nombre o número de documento.',
-  'Elige un cliente para ver su pedido y saldo antes de registrar un abono o preparar una remisión.',
-  'Consulta las citas y las ventas del día. Marca un pendiente o inicia una nueva operación.'
-];
-const screens=document.querySelectorAll('iframe');
-const buttons=document.querySelectorAll('nav button');
-function fit(){
-  screens.forEach(frame=>{
-    const scale=frame.parentElement.clientWidth/Number(frame.width);
-    frame.style.transform='scale('+scale+')';
-    frame.parentElement.style.height=Number(frame.height)*scale+'px';
-  });
-}
-function select(n){
-  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
-  document.querySelector('p').textContent=captions[n];
-  document.querySelector('a').href=urls[n];
-  screens.forEach(f=>f.src=urls[n]);
-  fit();
-}
-buttons.forEach((b,i)=>b.onclick=()=>select(i));
-window.addEventListener('resize',fit);
-select(0);
-</script>
+<script src="galeria.js"></script>
 </html>
