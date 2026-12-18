@@ -19,6 +19,23 @@ try {
   await new Promise(resolve => setTimeout(resolve, 400));
   assert.equal(document.activeElement, name, 'Elegir sede no debe robar el foco mientras se escribe');
   assert.equal(name.value, 'Cliente de prueba');
+  const location = document.querySelector('.sale-location');
+  const gate = document.getElementById('quote-branch-gate');
+  const workspace = document.getElementById('quote-workspace');
+  location.open = true;
+  document.getElementById('quote-change-branch').click();
+  assert.equal(workspace.inert, true);
+  assert.equal(branch.getAttribute('aria-current'), 'true');
+  document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape' }));
+  assert.equal(workspace.inert, false);
+  assert.equal(gate.classList.contains('is-closed'), true);
+  assert.equal(document.activeElement, location.querySelector('summary'));
+  assert.equal(name.value, 'Cliente de prueba');
+  assert.equal(document.getElementById('quote-meta-branch-name').textContent, 'Sede principal');
+  document.querySelector('[data-field="description"]').focus();
+  assert.equal(document.querySelector('.sale-steps [aria-current]').dataset.saleGo, 'sale-items');
+  assert.equal(document.getElementById('sale-next').textContent, 'Cierre');
+  name.focus();
   const preview = document.getElementById('quote-preview-button');
   const blockedAt = key => {
     preview.click();

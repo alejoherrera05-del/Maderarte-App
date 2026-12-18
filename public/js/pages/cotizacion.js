@@ -146,17 +146,20 @@ function setGateMessage(value = '', error = false) {
   message.classList.toggle('is-error', Boolean(error));
 }
 
-function setGateBusy(busy) {
+function setGateBusy(busy, code) {
+  document.getElementById('branch-cancel').disabled = busy;
   document.querySelectorAll('[data-quote-branch]').forEach(button => {
     if (!button.hidden) button.disabled = Boolean(busy);
+    if (busy && button.dataset.quoteBranch === code) button.setAttribute('aria-busy', 'true');
+    else button.removeAttribute('aria-busy');
   });
   document.getElementById('quote-gate-options')?.classList.toggle('is-busy', Boolean(busy));
 }
 
 function updateDocumentMeta() {
   const meta = state.quoteMeta || fallbackQuoteMeta('');
-  const number = meta.previewNumber || COMMERCIAL_DOCUMENT.pendingNumber;
-  const status = meta.previewNumber ? 'Consecutivo previsto' : 'Se asigna al guardar';
+  const number = meta.previewNumber || 'Borrador';
+  const status = meta.previewNumber ? 'Consecutivo previsto' : COMMERCIAL_DOCUMENT.isOrder ? 'Sin confirmar' : 'Sin emitir';
   const numberEl = document.getElementById('quote-meta-number');
   const statusEl = document.getElementById('quote-number-status');
   const dateEl = document.getElementById('quote-meta-date');
@@ -167,8 +170,12 @@ function updateDocumentMeta() {
   if (statusEl) statusEl.textContent = status;
   if (dateEl) dateEl.textContent = formatDate(meta.issuedAt);
   if (advisorEl) advisorEl.textContent = meta.advisor || state.session?.profile?.name || '—';
-  if (branchEl) branchEl.textContent = meta.branch || '—';
-  if (branchNameEl) branchNameEl.textContent = meta.branchName || 'Sede sin definir';
+  const option = [...document.querySelectorAll('[data-quote-branch]')].find(button => button.dataset.quoteBranch === meta.branch);
+  if (branchEl) {
+    branchEl.textContent = meta.branch || '—';
+    branchEl.dataset.branch = meta.branch || '';
+  }
+  if (branchNameEl) branchNameEl.textContent = option?.querySelector('strong')?.textContent || meta.branchName || 'Sede sin definir';
   document.querySelector('.sale-location').open = false;
 }
 
@@ -177,19 +184,20 @@ async function selectBranch(branch, { focusClient = true } = {}) {
   const available = allowedBranches();
   if (!Object.hasOwn(BRANCH_FALLBACKS, code) || (available.length && !available.includes(code))) return;
   const selectionTrigger = document.activeElement;
-  setGateBusy(true);
-  setGateMessage('Preparando los datos de emisión…');
+  const changing = !document.getElementById('branch-cancel').hidden;
+  setGateBusy(true, code);
+  setGateMessage(code === 'MP' ? 'Abriendo Sede principal…' : 'Abriendo Terraplaza…');
   try {
     state.quoteMeta = await requestQuoteMeta(code);
     updateDocumentMeta();
     document.getElementById('quote-workspace').hidden = false;
     document.getElementById('quote-preview-button').disabled = false;
-    document.getElementById('quote-branch-gate').classList.add('is-closed');
+    closeBranchGate(changing);
     setGateMessage('');
     state.draft?.save();
     window.setTimeout(() => {
       const idleFocus = document.activeElement === document.body || document.activeElement === selectionTrigger;
-      if (focusClient && idleFocus && !window.matchMedia?.('(pointer: coarse)').matches) {
+      if (!changing && focusClient && idleFocus && !window.matchMedia?.('(pointer: coarse)').matches) {
         document.getElementById('quote-client-document')?.focus({ preventScroll: true });
       }
     }, 340);
@@ -200,10 +208,28 @@ async function selectBranch(branch, { focusClient = true } = {}) {
   }
 }
 
+function closeBranchGate(returnToEditor) {
+  document.getElementById('quote-branch-gate').classList.add('is-closed');
+  document.getElementById('branch-cancel').hidden = true;
+  if (!returnToEditor) return;
+  document.getElementById('quote-workspace').inert = false;
+  const location = document.querySelector('.sale-location');
+  location.open = false;
+  location.querySelector('summary').focus({ preventScroll: true });
+}
+
 function openBranchGate() {
   const gate = document.getElementById('quote-branch-gate');
   gate?.classList.remove('is-closed');
-  setGateMessage(state.quoteMeta ? 'Selecciona la sede del documento.' : '');
+  setGateMessage('');
+  if (!state.quoteMeta) return;
+  document.getElementById('branch-cancel').hidden = false;
+  document.getElementById('quote-workspace').inert = true;
+  gate.querySelectorAll('[data-quote-branch]').forEach(button => {
+    if (button.dataset.quoteBranch === state.quoteMeta.branch) button.setAttribute('aria-current', 'true');
+    else button.removeAttribute('aria-current');
+  });
+  gate.querySelector('[aria-current="true"]:not([hidden])')?.focus({ preventScroll: true });
 }
 
 function itemMarkup(id) {
@@ -571,6 +597,11 @@ function bindGlobalInteractions() {
     button.addEventListener('click', () => selectBranch(button.dataset.quoteBranch));
   });
   document.getElementById('quote-change-branch')?.addEventListener('click', openBranchGate);
+  const cancel = document.getElementById('branch-cancel');
+  cancel.addEventListener('click', () => closeBranchGate(true));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !cancel.hidden && !cancel.disabled) closeBranchGate(true);
+  });
   document.getElementById('quote-add-item')?.addEventListener('click', () => {
     state.editor?.summarizeContact();
     summarizeLines();

@@ -123,9 +123,18 @@ export function bindSaleEditor({ fromQuote }) {
     dock.classList.toggle('show-due', sections[index].id === 'sale-payment');
     next.textContent = steps[index + 1]?.textContent || 'Cierre';
   }
+  function editingStep() {
+    const field = document.activeElement;
+    if (!field?.matches?.('input,textarea,select,[contenteditable="true"]')) return -1;
+    const rect = field.getBoundingClientRect();
+    if (rect.bottom <= steps[0].parentElement.getBoundingClientRect().bottom || rect.top >= window.innerHeight) return -1;
+    return sections.findIndex(section => section.contains(field));
+  }
   function track() {
     // Printing can replace the editor DOM without a page navigation.
     if (!form.isConnected) return;
+    const editing = editingStep();
+    if (editing >= 0) { select(editing); return; }
     if (id('quote-workspace').hidden || !window.scrollY) { select(0); return; }
     const edge = steps[0].parentElement.getBoundingClientRect().bottom + 30;
     const atEnd = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 3;
@@ -154,6 +163,10 @@ export function bindSaleEditor({ fromQuote }) {
     button.addEventListener('click', () => visit(id(button.dataset.saleGo)));
   }
   next.addEventListener('click', () => visit(sections[active + 1]));
+  form.addEventListener('focusin', event => {
+    const index = sections.findIndex(section => section.contains(event.target));
+    if (index >= 0) select(index);
+  });
   select(0);
   window.addEventListener('scroll', track, { passive: true });
   window.addEventListener('resize', track);
