@@ -1,0 +1,129 @@
+/* Patrones de interacción compartidos por las vistas operativas.
+   Los documentos tienen sus propias hojas de impresión. */
+@media screen {
+  html { scroll-padding-block: 86px 24px; }
+  html:has(.quote-app) { scroll-padding-bottom: calc(118px + env(safe-area-inset-bottom)); }
+  :is(button, summary, a, input, select, textarea) { scroll-margin-block: 8px; }
+  body :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid #9a4815;
+    outline-offset: 2px;
+  }
+  body :is(button, a, summary) { touch-action: manipulation; }
+  body :is(button, input, select, textarea):disabled { cursor: not-allowed; }
+  body :is(button[aria-busy="true"], button[aria-busy="true"]:disabled) { cursor: progress; }
+  body :is(.ag-button:not(.ag-secondary, .ag-danger), .po-primary, .po-empty button,
+    #production-prepare, .order-flow-context > button, .access-change-dialog button,
+    .pf-action.primary, .state-button, .sales-filter-button, .tracking-action.tracking-new) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    text-decoration: none;
+    min-height: var(--brand-action-height);
+    height: auto;
+    padding: 12px 18px;
+    font: 600 16px/1.3 var(--font-sans);
+    color: var(--brand-ink);
+    background: var(--brand-action);
+    border: var(--brand-action-border);
+    border-radius: 14px;
+    box-shadow: var(--brand-action-shadow);
+  }
+  body :is(.ag-button.ag-secondary, .sales-filter-button, .ag-dialog .ag-button) { min-height: 48px; }
+  body :is(.ag-month .ag-round, .cfg-round, .pf-round, .tracking-round, .po-round) {
+    width: 44px; height: 44px; flex: none;
+  }
+  body :is(.ag-toast button, .ag-filters button, .ag-quiet, .ag-calendar-actions button,
+    .team-role summary, .tracking-reset, .order-flow-context > a, .auth-back,
+    #reset-password-button, .os-back, .od-card > a) { min-height: 44px; }
+  body :is(.auth-back, .os-back, .od-card > a) { display: inline-flex; align-items: center; }
+  .ag-days button { height: 44px; width: min(100%, 44px); border-radius: 14px; }
+  .ag-days button[aria-pressed=true], .po-stages button[aria-pressed=true] {
+    box-shadow: inset 0 0 0 1.5px var(--brand-orange);
+    background: var(--brand-tint); color: var(--brand-ink); font-weight: 650;
+  }
+
+  /* Mantener la misma referencia al cambiar de área. */
+  body :is(.ag-header, .po-header, .sales-header-inner, .pf-header-inner, .cfg-header-inner,
+      .tracking-header-inner, .od-header-inner, .maddy-entrance-header) {
+    min-height: calc(76px + env(safe-area-inset-top));
+    height: auto;
+    padding-block: calc(12px + env(safe-area-inset-top)) 12px;
+  }
+  .ag-header .ag-brand { margin-right: auto; gap: 8px; min-width: 0; }
+  .ag-header .ag-brand .ag-seal { width: 24px; height: 24px; }
+  .ag-header .ag-brand .ag-wordmark { display: none; }
+  .ag-header .ag-brand span {
+    border: none; padding: 0; font: 600 18px/1.2 var(--font-sans);
+    color: var(--brand-ink); letter-spacing: -.025em;
+  }
+  .ag-header { gap: 12px; }
+  .po-page .po-hero, .cl-total, .cl-selection, .pf-hero {
+    background: white; color: var(--brand-ink);
+    border: 1px solid var(--brand-line); box-shadow: 0 3px 14px #29221a06;
+  }
+  .po-page .po-hero p, .cl-total span, .cl-total small, .cl-selection span, .pf-email { color: #615e5b; }
+  .po-page .po-quiet { color: var(--brand-ink); }
+  .po-hero-actions :is(a,button) img { filter: brightness(.18); }
+  .cl-selection { bottom: calc(12px + env(safe-area-inset-bottom)); box-shadow: 0 5px 24px #3325101f; }
+  .cl-selection .ag-button { background: white; color: var(--brand-ink); }
+  .bl-target { background: white !important; color: var(--brand-ink); }
+  .bl-target > span, .bl-target small { color: #615e5b !important; }
+  .bl-target .bl-progress { background: var(--brand-line); }
+  .bl-target .bl-progress i { background: var(--brand-orange); }
+  .pf-hero-top > div { min-width: 0; overflow-wrap: anywhere; }
+  .pf-avatar { flex: none; border: 1px solid var(--brand-line); }
+  .pf-avatar, .pf-role { background: var(--brand-tint); color: #834016; }
+  .pf-role { font-size: 12px; }
+  .pf-email { font-size: 15px; }
+  .pf-action:not(.primary,.danger) { color: var(--brand-ink); }
+
+  /* El resumen conserva cada cifra completa, incluso con ocho dígitos. */
+  .sales-summary .sales-summary-card {
+    display: flex; flex-direction: column; gap: 6px; min-width: 0;
+    border-radius: 18px; box-shadow: none;
+  }
+  .sales-summary-card::after { display: none; }
+  .sales-summary .sales-summary-label { font-size: 14px; letter-spacing: 0; color: var(--text); }
+  .sales-summary .sales-summary-value {
+    font-size: clamp(18px, 2vw, 25px); margin: 0; line-height: 1.25;
+    white-space: normal; overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
+  }
+  .sales-summary .sales-summary-note { color: #696563; font-size: 13px; margin: 0; }
+  .sales-summary-card:has(#sales-summary-balance) { background: var(--brand-tint); border-color: #f7d8bc; }
+  .sales-page .sales-field :is(input,select) { font-size: 16px; min-height: 48px; }
+  .sales-page .sales-field label { font-size: 14px; }
+
+  @media (max-width: 760px) {
+    body :is(.ag-header, .po-header, .sales-header-inner, .pf-header-inner, .cfg-header-inner,
+      .tracking-header-inner, .od-header-inner, .maddy-entrance-header) {
+      min-height: calc(70px + env(safe-area-inset-top));
+      padding-inline: 14px;
+    }
+    .ag-header .ag-brand span { font-size: 17px; }
+    .po-page .po-maddy { right: -24px; bottom: -24px; width: min(48vw, 200px); height: auto; }
+    .po-hero-actions .po-primary { max-width: 155px; padding-inline: 10px; }
+    .ag-calendar { padding-inline: 10px; }
+    .sales-summary .sales-summary-card { padding: 14px 12px; }
+    .sales-summary .sales-summary-note { display: none; }
+    .sales-summary-card { container-type: inline-size; }
+    .sales-summary .sales-summary-value { font-size: clamp(16px, 13cqw, 21px); }
+    body :is(input:not([type=checkbox],[type=radio]), select, textarea) { font-size: max(16px, 1rem); }
+  }
+  @media (max-width: 360px) {
+    .sales-summary .sales-summary-card { padding-inline: 8px; }
+    .ag-header { gap: 8px; }
+    .po-page .po-hero { padding-inline: 14px; }
+    .po-page .po-maddy { right: -30px; }
+  }
+  @media (hover: hover) {
+    body :is(.ag-button:not(.ag-secondary,.ag-danger), .po-primary, .pf-action.primary,
+      .sales-filter-button, .tracking-action.tracking-new, .state-button):not(:disabled):hover {
+      background: var(--brand-tint); color: var(--brand-ink); transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    body :is(a,button,summary,input,textarea,select) { transition: none; }
+  }
+}

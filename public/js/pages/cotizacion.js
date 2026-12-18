@@ -273,8 +273,6 @@ function renumberItems() {
     const remove = card.querySelector('[data-remove-item]');
     if (remove) remove.disabled = cards.length === 1;
   });
-  const count = document.getElementById('quote-item-count');
-  if (count) count.textContent = `${cards.length} ${cards.length === 1 ? 'mueble' : 'muebles'}`;
 }
 
 function renderPhotos(itemId) {
@@ -450,6 +448,11 @@ function addItem(restoredId) {
 function calculate() {
   state.agreements?.sync();
   const values = readCommercialValues();
+  const count = document.getElementById('quote-item-count');
+  if (count) {
+    const lines = values.items.filter(item => item.description.trim() || item.unitValue > 0).length;
+    count.textContent = lines ? `${lines} ${lines === 1 ? 'mueble' : 'muebles'}` : 'Sin muebles';
+  }
   [...document.querySelectorAll('.quote-item')].forEach((card, index) => {
     const item = values.items[index];
     card.querySelector('[data-line-total]').textContent = money(item.subtotal);
