@@ -12,6 +12,7 @@ function renderCover() {
   const preview = ['manana','tarde','noche'].indexOf(new URLSearchParams(location.search).get('luz'));
   const scene = preview < 0 ? current : preview;
   const date = now.toLocaleDateString('es-CO',{timeZone,weekday:'long',day:'numeric',month:'long'});
+  const label = date[0].toUpperCase()+date.slice(1);
   const task = ([cmd,img,text]) => btn(cmd,
     `<span class="glyph">${icon(img)}</span>${text}${arrow}`,'operation');
   const group = (title,items) => `<section><h2>${title}</h2><div class="pair">${items.map(task).join('')}</div></section>`;
@@ -27,7 +28,7 @@ function renderCover() {
       <img class="showroom" alt="" src="${scenes[scene][1]}" fetchpriority="high">
       ${mark}
       <div class="welcome">
-        <time>${date[0].toUpperCase()+date.slice(1)}</time>
+        <time>${label.replace(/ de /,'<span class="month"> de ')}${label.includes(' de ')?'</span>':''}</time>
         <h1>${scenes[scene][0]}, <span>Ana</span></h1>
       </div>
     </section>

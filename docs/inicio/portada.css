@@ -18,6 +18,7 @@
 .open-menu i{width:24px}
 .cover{position:relative;isolation:isolate;overflow:hidden;border-radius:32px;background:#ececf3;aspect-ratio:3/1;box-shadow:var(--shadow)}
 .showroom{height:100%;position:absolute;right:0;top:0;z-index:-3}
+.scene0 .showroom{right:-4%}
 .cover::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(104deg,#f7f9ffb5,#f6f7fe70 31%,transparent 56%)}
 .cover::after{content:"";position:absolute;left:-10%;bottom:-47%;width:60%;height:153%;border-radius:50%;transform:rotate(-20deg);z-index:-1;background:linear-gradient(150deg,#fff1 42%,#ffffff60);border:1px solid #ffffffc7;box-shadow:1px 0 28px #fff3;backdrop-filter:blur(9px)}
 .cover .mark{position:absolute;top:9%;left:4%;gap:8px}
@@ -42,13 +43,14 @@
 .operations section+section .glyph{background:linear-gradient(145deg,#767e8b,#444955);box-shadow:inset 0 1px 1px #fff5,0 4px 10px #28364f14}
 .operation:focus-visible{outline-offset:-4px}
 .portada dialog{overscroll-behavior:contain}
-.portada .dialogbar{position:sticky;background:white;top:-1px;z-index:1}
+.portada .dialogbar{position:sticky;background:white;top:-1px;z-index:1;box-shadow:0 -26px white}
 .portada .all-tools{width:min(790px,95%)}
 .groups{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .groups .row{gap:9px;min-height:56px;padding:8px 2px;font-weight:500}
 .portada dialog .row:has(.store){font-size:18px;font-weight:600}
-.store{width:84px;height:90px;background:url("../../public/assets/brand/sedes-maderarte.webp") left center/180px auto no-repeat}
-.branch1{background-position:right center}
+.store{width:90px;height:90px;background:url("../../public/assets/brand/sedes-maderarte.webp") left center/180px auto no-repeat}
+.branch0{background-position:8px center;clip-path:inset(0 18px 0 0)}
+.branch1{background-size:142px auto;background-position:right center}
 @media(hover:hover){
   .controls button:hover,.lookup:hover{transform:translateY(-1px);box-shadow:0 6px 22px #2c31401c}
   .operation:hover{background:#f9f9fb}
@@ -57,6 +59,7 @@
 @media(max-width:960px){
   .cover{aspect-ratio:2.7}
   .showroom{right:-6%}
+  .scene0 .showroom{right:-10%}
   .controls{height:80px}
   .operation{padding:0 17px;font-size:18px;min-height:80px;gap:14px}
   .operation+.operation:after{left:79px}
@@ -70,10 +73,11 @@
   .controls .avatar,.controls .calendar,.controls .open-menu{width:44px;padding:0}
   .open-menu span{position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}
   .cover{aspect-ratio:1.45;border-radius:25px;max-height:308px}
-  .showroom{right:-42%}
-  .scene1 .showroom,.scene2 .showroom{right:-36%}
+  .cover .showroom{right:auto;left:49%;transform:translateX(-52%)}
+  .scene0 .showroom{left:50%;transform:translateX(-46%)}
+  .scene1 .showroom{transform:translateX(-50%)}
   .cover::before{background:linear-gradient(100deg,#f1f2f8 4%,#f4f5faad 31%,transparent 58%)}
-  .cover::after{left:-39%;bottom:-51%;width:90%;height:172%;transform:rotate(11deg);backdrop-filter:blur(8px)}
+  .cover::after{left:-40.5%;bottom:-51%;width:90%;height:172%;transform:rotate(11deg);backdrop-filter:blur(8px)}
   .cover .mark{left:5.5%;gap:5px}
   .cover .mark img:first-child{width:20px;height:20px}
   .cover .mark img:last-child{width:106px}
@@ -99,13 +103,27 @@
   .portada .wrap{width:calc(100% - 24px)}
   .controls{height:66px}
   .controls button{font-size:14px}
-  .welcome time{font-size:12px}
+  .welcome time{font-size:13px}
   .cover .mark img:last-child{width:94px}
   .welcome h1{margin-top:8px}
+  .welcome time .month{display:none}
   .operation{min-height:66px;font-size:17px}
   .glyph{height:42px;width:42px}
   .operations{gap:14px}
   .lookup{margin:12px 0 15px;min-height:56px}
+}
+@media(max-width:730px) and (max-height:785px){
+  .controls{height:64px}
+  .cover{max-height:30svh;min-height:185px}
+  .welcome h1{font-size:clamp(30px,5svh,37px);margin-top:6px}
+  .lookup{min-height:56px;margin:12px 0 14px}
+  .operations{gap:10px}
+  .operation{min-height:clamp(59px,9svh,70px)}
+  .operations h2{margin-bottom:6px}
+  .glyph{height:42px;width:42px}
+}
+@media(max-width:730px) and (orientation:landscape){
+  .cover{max-height:224px}
 }
 @media(prefers-reduced-motion:reduce){
   .portada button{transition:none;transform:none}
