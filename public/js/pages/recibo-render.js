@@ -10,7 +10,7 @@ export async function renderReceipt(snapshot, target) {
   if (snapshot?.documentKind !== 'receipt' || snapshot.issued !== true || !snapshot.number || !snapshot.orderNumber
     || !Number.isSafeInteger(snapshot.amount) || snapshot.amount <= 0 || snapshot.previousBalance - snapshot.amount !== snapshot.balance || snapshot.balance < 0) throw Error('Recibo incompleto');
   if (!document.querySelector('link[data-receipt-document]')) {
-    await new Promise((resolve,reject)=>{const link=document.createElement('link');link.rel='stylesheet';link.href='/css/recibo-documento.css?v=hierarchy-2';link.dataset.receiptDocument='true';link.onload=resolve;link.onerror=reject;document.head.append(link);});
+    await new Promise((resolve,reject)=>{const link=document.createElement('link');link.rel='stylesheet';link.href='/css/recibo-documento.css?v=hierarchy-3';link.dataset.receiptDocument='true';link.onload=resolve;link.onerror=reject;document.head.append(link);});
   }
   const r=snapshot,c=r.client||{},branch=companyBranch(r.branchCode),company=COMPANY_PROFILE;
   const history=Array.isArray(r.history)?r.history:[];
@@ -28,6 +28,12 @@ export async function renderReceipt(snapshot, target) {
   await Promise.all([...target.querySelectorAll('img')].map(img=>img.decode()));
   const page=target.firstElementChild,overflow=p=>p.scrollHeight>p.clientHeight+2||p.scrollWidth>p.clientWidth+2,remaining=[];
   const body=page.querySelector('.receipt-document-history tbody');
+  // Reservar el espacio de los importes antes de distribuir el historial.
+  page.classList.add('receipt-readable');
+  const historyBlock=page.querySelector('.receipt-document-history');
+  if(historyBlock)historyBlock.hidden=true;
+  if(overflow(page))page.classList.remove('receipt-readable');
+  if(historyBlock)historyBlock.hidden=false;
   while(overflow(page)&&body?.lastElementChild){remaining.unshift(body.lastElementChild.outerHTML);body.lastElementChild.remove();}
   if(body&&!body.children.length)page.querySelector('.receipt-document-history').remove();
   if(overflow(page))throw Error('El recibo excede la hoja');
