@@ -381,7 +381,7 @@
   padding:24px 16px calc(24px + env(safe-area-inset-bottom)); background:var(--brand-paper);
 }
 #quote-branch-gate .quote-gate-stage {
-  width:min(100%,520px); padding:26px; border:1px solid var(--brand-line);
+  width:min(100%,732px); padding:28px; border:1px solid var(--brand-line);
   border-radius:26px; box-shadow:0 10px 36px #3622100a,0 2px 6px #36221004;
 }
 #quote-branch-gate .quote-gate-stage::before { content:none; }
@@ -389,15 +389,29 @@
 #quote-gate-title { font-size:clamp(24px,4vw,28px); letter-spacing:-.04em; line-height:1.2; font-weight:700; color:var(--brand-ink); }
 #branch-cancel { height:44px; width:44px; border:0; background:var(--brand-paper); border-radius:50%; cursor:pointer; }
 #branch-cancel img { width:21px; height:21px; vertical-align:middle; }
-#quote-gate-options { gap:12px; margin-top:22px; opacity:1; }
+#quote-gate-options { gap:18px; margin-top:24px; opacity:1; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); }
 #quote-branch-gate .quote-gate-option {
-  display:grid; grid-template-columns:80px minmax(0,1fr) 22px; align-items:center;
-  min-height:108px; gap:17px; padding:15px 18px 15px 15px;
+  display:grid; grid-template-columns:minmax(0,1fr) 22px; align-items:center;
+  gap:18px; padding:20px;
   background:white; border:1px solid #e5e1dc; border-radius:19px; text-align:left;
   transition:background .18s,border-color .18s,box-shadow .18s,transform .18s; box-shadow:none; transform:none;
 }
 #quote-branch-gate [hidden] { display:none!important; }
-#quote-branch-gate .branch-art { width:100%; aspect-ratio:1; padding:4px; background:#fff4e9; border-radius:16px; }
+/* Las fachadas comparten una sola imagen. Cada botón encuadra su local sin deformarlo. */
+#quote-branch-gate .branch-art {
+  grid-column:1/-1; display:grid; place-items:center; height:172px; width:100%;
+  mix-blend-mode:multiply;
+}
+.branch-art::before {
+  content:''; width:100%; height:auto; background-repeat:no-repeat;
+  background-image:url('/assets/brand/sedes-maderarte.webp');
+}
+[data-quote-branch="MP"] .branch-art::before {
+  aspect-ratio: .68; max-width:116px; background-size:auto 100%; background-position:4% center;
+}
+[data-quote-branch="TP"] .branch-art::before {
+  aspect-ratio: 1.91; max-width:275px; background-size:161% auto; background-position:95% 87%;
+}
 #quote-branch-gate strong { color:var(--brand-ink); font-size:19px; font-weight:680; letter-spacing:-.025em; line-height:1.25; }
 #quote-branch-gate small { color:#645f59; font-size:14px; line-height:1.4; letter-spacing:normal; font-weight:400; }
 #quote-branch-gate .quote-gate-arrow { display:block;width:21px;height:21px;background:center/contain no-repeat url('/assets/icons/caret-right.svg');opacity:.65; }
@@ -419,9 +433,9 @@
 /* Sede y sección visibles durante la venta. */
 #quote-workspace .sale-location summary { gap:8px; padding:0 5px; }
 #quote-meta-branch[data-branch] { display:inline-flex; align-items:center; gap:6px; }
-#quote-meta-branch[data-branch]::before { content:""; width:32px; height:32px; background:center/contain no-repeat; }
-#quote-meta-branch[data-branch="MP"]::before { background-image:url('/assets/icons/sede-principal.svg'); }
-#quote-meta-branch[data-branch="TP"]::before { background-image:url('/assets/icons/sede-terraplaza.svg'); }
+#quote-meta-branch[data-branch]::before {
+  content:""; width:22px; height:22px; background:center/contain no-repeat url('/assets/icons/map-pin.svg');
+}
 #quote-workspace .sale-number h1 { font-weight:650; font-size:16px; }
 #quote-workspace .sale-location summary #quote-meta-branch-name { font-size:16px; font-weight:600; }
 #quote-app .sale-steps [aria-current]::after { width:34px; height:3px; left:calc(50% - 17px); bottom:2px; }
@@ -452,18 +466,31 @@
   #quote-branch-gate .quote-gate-option:not(:disabled):hover { border-color:var(--brand-orange);background:#fffbf6;box-shadow:0 4px 12px #603a1910; }
   #branch-cancel:hover { background:var(--brand-tint); }
 }
-@media(max-width:540px){
-  #quote-branch-gate { padding-inline:12px; }
-  #quote-branch-gate .quote-gate-stage { padding:22px 15px 16px; border-radius:23px; }
-  #quote-branch-gate .quote-gate-option { grid-template-columns:66px minmax(0,1fr) 18px; padding:13px 12px; gap:12px; min-height:100px; }
-  #quote-branch-gate strong { font-size:18px; }
-  #quote-gate-options { margin-top:19px; }
+@media(max-width:660px), (max-height:540px) {
+  #quote-branch-gate { padding-inline:14px; }
+  #quote-branch-gate .quote-gate-stage { max-width:480px; padding:0; border:0; box-shadow:none; background:none; border-radius:0; overflow:visible; }
+  #quote-gate-options { grid-template-columns:1fr; gap:14px; margin-top:18px; }
+  #quote-branch-gate .quote-gate-option {
+    grid-template-columns:36% minmax(0,1fr) 18px; padding:14px; gap:12px;
+    min-height:142px; box-shadow:0 4px 14px #38261908;
+  }
+  #quote-branch-gate .branch-art { grid-column:auto; height:110px; }
+  [data-quote-branch="MP"] .branch-art::before { max-width:75px; }
+  #quote-branch-gate strong { font-size:19px; }
+  #branch-cancel { background:white; }
 }
-@media(max-width:360px){
-  #quote-branch-gate { padding-inline:8px; }
-  #quote-branch-gate .quote-gate-stage { padding-inline:10px; }
-  #quote-branch-gate .quote-gate-option { grid-template-columns:54px minmax(0,1fr) 16px; gap:9px; padding-inline:9px; }
+@media(max-width:365px), (max-height:540px) {
+  #quote-branch-gate { padding-inline:10px; }
+  #quote-branch-gate .quote-gate-option { grid-template-columns:33% minmax(0,1fr) 16px; gap:9px; padding:10px; min-height:106px; }
+  #quote-branch-gate .branch-art { height:90px; }
+  [data-quote-branch="MP"] .branch-art::before { max-width:61px; }
   #quote-branch-gate strong { font-size:17px; }
+}
+@media(min-width:661px) and (min-height:541px) {
+  #quote-branch-gate .quote-gate-option:only-child, #quote-branch-gate .quote-gate-option:has(+ [hidden]), #quote-branch-gate [hidden] + .quote-gate-option {
+    grid-template-columns:36% minmax(0,1fr) 22px;
+  }
+  #quote-gate-options:has([hidden]) .branch-art { grid-column:auto; }
 }
 @media(prefers-reduced-motion:reduce){
   #quote-branch-gate .quote-gate-option, #quote-branch-gate button[aria-busy="true"] .quote-gate-arrow { animation:none;transition:none; }

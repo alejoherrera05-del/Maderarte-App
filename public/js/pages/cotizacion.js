@@ -159,7 +159,7 @@ function setGateBusy(busy, code) {
 function updateDocumentMeta() {
   const meta = state.quoteMeta || fallbackQuoteMeta('');
   const number = meta.previewNumber || 'Borrador';
-  const status = meta.previewNumber ? 'Consecutivo previsto' : COMMERCIAL_DOCUMENT.isOrder ? 'Sin guardar' : 'Sin emitir';
+  const status = meta.previewNumber ? 'Consecutivo previsto' : COMMERCIAL_DOCUMENT.isOrder ? 'Sin confirmar' : 'Sin emitir';
   const numberEl = document.getElementById('quote-meta-number');
   const statusEl = document.getElementById('quote-number-status');
   const dateEl = document.getElementById('quote-meta-date');
