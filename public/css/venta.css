@@ -402,12 +402,52 @@
 #quote-branch-gate small { color:#645f59; font-size:14px; line-height:1.4; letter-spacing:normal; font-weight:400; }
 #quote-branch-gate .quote-gate-arrow { display:block;width:21px;height:21px;background:center/contain no-repeat url('/assets/icons/caret-right.svg');opacity:.65; }
 #quote-gate-message { margin:14px 0 0; min-height:0; font-size:15px; text-align:center; }
+#quote-gate-options.is-busy + #quote-gate-message:not(.is-error) {
+  position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%);
+}
+#quote-branch-gate button[aria-busy="true"] small { position:relative; color:transparent; }
+#quote-branch-gate button[aria-busy="true"] small::after {
+  content:'Abriendo sede…'; color:#794022; position:absolute; inset:0; display:flex; align-items:center;
+}
 #quote-gate-message:empty { display:none; }
 #quote-branch-gate button:focus-visible { outline:2px solid var(--brand-ink); outline-offset:3px; }
 #quote-branch-gate button[aria-current="true"] .quote-gate-arrow { background-image:url('/assets/icons/check.svg');opacity:1; }
 #quote-branch-gate button:is([aria-busy="true"],[aria-current="true"],:active) { border-color:var(--brand-orange);background:#fffbf6;opacity:1; }
 #quote-branch-gate button[aria-busy="true"] .quote-gate-arrow { background:none;opacity:1;border:2px solid #ffe0ca;border-top-color:#aa4700;border-radius:50%;animation:branch-wait .75s linear infinite; }
 @keyframes branch-wait { to {transform:rotate(360deg)} }
+
+/* Sede y sección visibles durante la venta. */
+#quote-workspace .sale-location summary { gap:8px; padding:0 5px; }
+#quote-meta-branch[data-branch] { display:inline-flex; align-items:center; gap:6px; }
+#quote-meta-branch[data-branch]::before { content:""; width:32px; height:32px; background:center/contain no-repeat; }
+#quote-meta-branch[data-branch="MP"]::before { background-image:url('/assets/icons/sede-principal.svg'); }
+#quote-meta-branch[data-branch="TP"]::before { background-image:url('/assets/icons/sede-terraplaza.svg'); }
+#quote-workspace .sale-number h1 { font-weight:650; font-size:16px; }
+#quote-workspace .sale-location summary #quote-meta-branch-name { font-size:16px; font-weight:600; }
+#quote-app .sale-steps [aria-current]::after { width:34px; height:3px; left:calc(50% - 17px); bottom:2px; }
+#quote-form .quote-editor-section, #quote-form .quote-summary-card {
+  box-shadow:0 2px 10px #37271305,0 0 0 1px #37271309;
+}
+#quote-form .quote-section-title h2, #quote-form .quote-summary-head span { font-weight:680; }
+#quote-form #sale-enter-contact { min-height:44px; margin-block:-6px; background:var(--brand-tint); color:#943e06; padding-inline:14px; border-radius:14px; }
+#quote-form #quote-add-item { border:1px solid var(--brand-line); background:#faf9f8; font-weight:600; }
+#quote-form #quote-add-item:hover { background:var(--brand-tint); }
+#quote-app :is(#order-save-status,#quote-save-status) { gap:12px; }
+#quote-app :is(#order-save-status,#quote-save-status) button.quote-secondary-action {
+  background:white; color:var(--brand-ink); border:var(--brand-action-border); box-shadow:none;
+  min-height:52px; border-radius:14px; margin-top:8px; font-size:16px; font-weight:600;
+}
+#quote-app :is(#order-save-status,#quote-save-status) button.quote-secondary-action:hover { background:var(--brand-tint); }
+#quote-form #quote-submit:disabled:not([aria-busy="true"]) { background:var(--brand-paper); border:1px solid var(--brand-line); color:#68635f; opacity:1; }
+@media(max-width:720px) {
+  #quote-workspace .sale-location summary #quote-meta-branch-name { max-width:none; font-size:15px; }
+  #quote-workspace #quote-meta-branch[data-branch] { font-size:0; gap:0; }
+  #quote-workspace .sale-location summary { gap:5px; padding-inline:0; }
+}
+@media(max-width:360px) {
+  #quote-meta-branch[data-branch]::before {width:25px; height:25px;}
+  #quote-workspace .sale-location summary #quote-meta-branch-name {max-width:32vw;}
+}
 @media (hover:hover) and (pointer:fine) {
   #quote-branch-gate .quote-gate-option:not(:disabled):hover { border-color:var(--brand-orange);background:#fffbf6;box-shadow:0 4px 12px #603a1910; }
   #branch-cancel:hover { background:var(--brand-tint); }

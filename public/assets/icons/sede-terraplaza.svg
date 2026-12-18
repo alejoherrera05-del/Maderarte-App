@@ -1,18 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 88" fill="none">
-  <ellipse cx="48" cy="75" rx="44" ry="5" fill="#efcfb0"/>
-  <g stroke="#624633" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
-    <path fill="#f5dbc2" d="M8 73V33h80v40z"/>
-    <path fill="#fff" d="M8 43h80v24H8z"/>
-    <path fill="#ff9b45" d="M6 30h84v8H6z"/>
-    <path d="M7 49h82M7 62h82M16 50v12m64-12v12" />
-    <path fill="#ffbc80" d="M24 73V24l44-11 5 5v55z"/>
-    <path fill="#fffaf2" d="M24 73V24l44-11v60z"/>
-    <path fill="#ff842a" d="M29 73V32l34-8v49z"/>
-    <path fill="#ffeacd" d="M34 73V37h24v36z"/>
-    <path d="M34 46h24M34 55h24M46 37v36M40 38v16m12-16v16"/>
-    <path fill="#fff" d="M30 54h32l2 6H28z"/>
-    <path d="M5 74h86M40 73V61m12 12V61"/>
-    <path d="M78 67V48m0 14q-9-1-9-9 8-1 9 9zm0-7q0-10 10-10-1 9-10 10z" fill="#b1bf8c"/>
-    <path d="M72 65h12l-2 9h-8z" fill="#e88e56"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="light" x2="0" y2="1">
+      <stop stop-color="#a48b6d"/><stop offset=".46" stop-color="#ffeece"/><stop offset="1" stop-color="#d4995d"/>
+    </linearGradient>
+    <linearGradient id="brass"><stop stop-color="#9d6d2c"/><stop offset=".5" stop-color="#fbe0a7"/><stop offset="1" stop-color="#b68644"/></linearGradient>
+    <pattern id="lattice" width="8" height="14" patternUnits="userSpaceOnUse">
+      <path d="m0 0 4 7 4-7m-8 14 4-7 4 7M0 0h8M0 7h8" stroke="#e3b46d" stroke-width="1.1"/>
+    </pattern>
+    <g id="lamp">
+      <path d="M0 0v8m-6 2 3 6h6l3-6m-6-2v9" stroke="#98652f" stroke-width="1.3"/>
+      <path d="M-6 10H6M-3 15h6" stroke="#fff9db" stroke-width="2.7" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <ellipse cx="60" cy="99" rx="59" ry="5" fill="#472d1a" opacity=".15"/>
+  <path d="M3 97V19h114v78Z" fill="#e5d4bc" stroke="#997e66" stroke-width="1.2"/>
+  <path d="m4 20 7 9h98l7-9Z" fill="#37373d"/>
+  <path d="m25 20 4 9m15-9 2 9m14-9v9m16-9-2 9m21-9-4 9" stroke="#171717" stroke-width="1.5"/>
+  <rect x="10" y="33" width="100" height="15" fill="#413731"/>
+  <rect x="10" y="33" width="100" height="15" fill="url(#lattice)"/>
+  <path d="M9 49h102v47H9Z" fill="url(#light)" stroke="#90765d" stroke-width="1.2"/>
+  <path d="M11 52h26v42H11zm72 0h26v42H83Z" fill="#f5f4ee" opacity=".3"/>
+  <path d="M13 55h10v31H13Z" fill="#966b44"/>
+  <path d="M14 62h8m-8 8h8m-8 8h8" stroke="#ffdd83" stroke-width="3.5"/>
+  <path d="M31 49v44m60-44v44" stroke="url(#brass)" stroke-width="3"/>
+  <use href="#lamp" x="29" y="50"/>
+  <use href="#lamp" x="87" y="50"/>
+  <path d="M36 96V36h48v60h-7V50H43v46Z" fill="#242329"/>
+  <text x="60" y="45.7" text-anchor="middle" fill="#fff" font-family="Georgia,serif" font-weight="bold" font-size="6.5">MADERARTE</text>
+  <rect x="52" y="57" width="16" height="20" fill="#355645"/>
+  <circle cx="60" cy="64" r="3.7" fill="#ff913a" stroke="#fff8e5" stroke-width="1.2"/>
+  <g stroke="#714b30" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M13 90V79c0-8 18-9 18 0v11Z" fill="#f7ead4"/>
+    <rect x="13" y="82" width="18" height="9" rx="4" fill="#fff4de"/>
+    <path d="M16 91v2m12-2v2"/>
+    <path fill="#fff5e1" d="M88 91V76h19v15z"/>
+    <path fill="#443731" d="M93 90v-9h9v9Z"/>
+    <path d="M95 88h5" stroke="#ff8827" stroke-width="2.4"/>
+    <path d="M86 76h23"/>
+    <path d="M47 89V73h7v11h-7m26 5V73h-7v11h7" fill="#d69659"/>
+    <path d="M54 80v12m12-12v12M48 81h24" stroke-width="2.8"/>
+    <ellipse cx="60" cy="78" rx="13" ry="3" fill="#ffdeae"/>
   </g>
+  <path d="M98 71q-6-1-7-8l7 4q-1-6 5-8l-3 8 6-3q-1 6-8 7" fill="#4f7554"/>
+  <path d="m95 70 1 5h5l1-5" fill="#b97041"/>
+  <path d="M32 50 10 86v8l26-42zm63 0L83 72v11l19-33Z" fill="white" opacity=".26"/>
+  <path d="M4 97h112" stroke="#81715e" stroke-width="3" stroke-linecap="round"/>
 </svg>

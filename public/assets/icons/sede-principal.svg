@@ -1,18 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 88" fill="none">
-  <ellipse cx="48" cy="75" rx="44" ry="5" fill="#efcfb0"/>
-  <path fill="#fff" d="M16 23h64v50H16z"/>
-  <path fill="#f9ddbd" d="M16 23h64v27H16z"/>
-  <g stroke="#624633" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M16 36v37h64V36M8 74h80"/>
-    <rect x="15" y="13" width="66" height="12" rx="3" fill="#ffac5e"/>
-    <path d="M16 24h64l7 13v3c0 7-10 8-13 2-2 5-10 6-13 0-3 6-11 5-13 0-3 6-11 5-13 0-2 5-10 6-13 0-3 6-13 5-13-2v-3z" fill="#fff9ee"/>
-    <path d="m16 24-7 13v3c0 7 10 8 13 2v-5l5-13zm21 0-2 13v5c2 5 10 6 13 0V24zm22 0 2 13v5c3 6 11 5 13 0v-5l-5-13z" fill="#ff852b"/>
-    <path d="M9 37h78M57 73V51h16v22" fill="#f1e1d0"/>
-    <path d="M61 62v3M39 19h18"/>
-    <rect x="25" y="52" width="23" height="12" rx="4" fill="#f8ba83"/>
-    <path d="M23 59c3 0 4 1 4 4h19q0-4 4-4v9H23z" fill="#ffac5e"/>
-    <path d="M26 68v2m21-2v2"/>
-    <path d="M13 66V53m0 9q-9 0-9-8 8 0 9 8zm0-5q-2-8 6-9 1 7-6 9z" fill="#b1bf8c"/>
-    <path d="M7 65h12l-2 9H9z" fill="#e88e56"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="glass" x2=".85" y2="1">
+      <stop stop-color="#64839b"/><stop offset=".52" stop-color="#aecada"/><stop offset="1" stop-color="#536372"/>
+    </linearGradient>
+    <linearGradient id="shop" x2="0" y2="1">
+      <stop stop-color="#776353"/><stop offset=".5" stop-color="#fed8a8"/><stop offset="1" stop-color="#af7950"/>
+    </linearGradient>
+    <linearGradient id="wall"><stop stop-color="#464649"/><stop offset="1" stop-color="#24272e"/></linearGradient>
+    <pattern id="bronze" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="m0 2 2-2 2 2-2 2Z" stroke="#ffe3b1" stroke-width=".9"/>
+    </pattern>
+    <g id="plant">
+      <path d="M0 0q3-12 9-8L4-3q1-9-5-11L0-6Q-6-13-9-9l7 9" fill="#4c7556"/>
+      <path d="M-4-2h8L3 4h-6z" fill="#cb6940"/>
+    </g>
+    <g id="sofa" stroke="#68442e" stroke-width="1.2">
+      <rect width="23" height="9" rx="3" fill="#fff3db"/>
+      <path d="M-2 5h4v2h19V5h4v7H-2Z" fill="#edaa69"/>
+    </g>
+  </defs>
+  <ellipse cx="60" cy="112" rx="53" ry="4.6" fill="#46290f" opacity=".14"/>
+  <path d="m22 10 73 6 8 94-89 2Z" fill="url(#wall)"/>
+  <path d="m95 16 6 5 7 86-5 3Z" fill="#1e2026"/>
+  <path d="M19 4 99 11v6L19 10Z" fill="#f1dab7" stroke="#644e41" stroke-width="1.4"/>
+  <path d="m19 10 80 7-5 4-72-6Z" fill="#51443b"/>
+  <g transform="translate(28 21) rotate(5)">
+    <circle r="4.4" fill="#c04529" stroke="#fff4dc" stroke-width="1.3"/>
+    <text x="7" y="3.2" fill="#fff7ec" font-family="Georgia,serif" font-size="8.9" font-weight="bold">MADERARTE</text>
   </g>
+  <path d="m25 28 67 5 1 12-69-4Z" fill="url(#glass)"/>
+  <path d="m26 29 29 2m-29 1 29 2m-29 1 29 2m-29 1 29 2" stroke="#ae7445" stroke-width="2"/>
+  <use href="#plant" transform="translate(73 40) scale(.7)"/>
+  <use href="#plant" transform="translate(85 41) scale(.52)"/>
+  <path d="m21 31 77 6m-75-6v10m16-9v10m21-8v10m20-9v10m17-8v9" stroke="#f7f6ee" stroke-width="1.3"/>
+  <path d="m19 40 82 5v6l-82-5Z" fill="#f8e5c6"/>
+  <path d="m19 46 82 5-4 4-76-4Z" fill="#2e2928"/>
+  <path d="m23 51 71 4 1 30-74-1Z" fill="url(#glass)"/>
+  <use href="#sofa" transform="translate(43 56) scale(.78)"/>
+  <use href="#plant" transform="translate(82 63) scale(.72)"/>
+  <path d="m24 72 69 2v11H23Z" fill="url(#shop)"/>
+  <path d="M24 84h9v-3h5v-3h5v-3h5" stroke="#fdf1dd" stroke-width="2"/>
+  <path d="m32 52-2 32m28-31v32m23-31 2 31" stroke="#374855" stroke-width="1.5"/>
+  <path d="m47 52-20 31h6l20-30zm35 3L64 84h10l17-29Z" fill="#fff" opacity=".24"/>
+  <path d="m19 65 80 3v5l-80-3Z" fill="#8b633a"/>
+  <path d="m19 65 80 3v5l-80-3Z" fill="url(#bronze)"/>
+  <path d="M14 84h88l2 7H13Z" fill="#323238" stroke="#e6cb9f" stroke-width="1.3"/>
+  <path d="M20 87.5h22m34 0h21" stroke="#f1d3aa" stroke-width="1.4"/>
+  <path d="M20 92h77l1 17-79 1Z" fill="url(#shop)"/>
+  <rect x="46" y="92" width="23" height="18" fill="#594435"/>
+  <path d="M48 109V94h18v15m-9-15v15M35 92v18m46-18v18" stroke="#e7d7bf" stroke-width="1.6"/>
+  <use href="#sofa" transform="translate(73 99) scale(.82)"/>
+  <path d="M15 111h90" stroke="#947555" stroke-width="3" stroke-linecap="round"/>
+  <use href="#plant" transform="translate(26 105)"/>
 </svg>

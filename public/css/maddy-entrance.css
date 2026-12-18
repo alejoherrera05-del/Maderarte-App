@@ -4,8 +4,10 @@ body.maddy-entry-page { background:var(--bg); font-family:var(--font-sans); -web
 .maddy-entry-page [hidden] { display:none!important; }
 .maddy-entrance { position:relative; isolation:isolate; min-height:100svh; display:flex; flex-direction:column; overflow:hidden; background:var(--bg); color:var(--brand-ink); }
 .maddy-entrance-header { flex:none; width:calc(100% - 44px); max-width:1160px; min-height:78px; margin:0 auto; padding:calc(16px + env(safe-area-inset-top,0px)) 0 16px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--brand-line); gap:20px; }
-.maddy-entrance-back { width:44px; height:44px; display:grid; place-items:center; border:0; background:transparent; border-radius:50%; flex:none; }
-.maddy-entrance-back img { width:25px; height:25px; }
+.maddy-entrance-back { width:44px; height:44px; display:grid; place-items:center; border:1px solid var(--brand-line); background:white; border-radius:50%; flex:none; box-shadow:0 2px 8px #35271608; }
+.maddy-entrance-back img { width:21px; height:21px; }
+.maddy-entrance-back:focus-visible { outline:2px solid var(--brand-ink);outline-offset:3px; }
+@media (hover:hover) { .maddy-entrance-back:hover { background:var(--brand-tint);border-color:var(--brand-orange); } }
 .maddy-entrance-brand { display:flex; gap:8px; align-items:center; }
 .maddy-entrance-brand img:first-child { width:28px; height:28px; object-fit:contain; }
 .maddy-entrance-brand img:last-child { width:clamp(130px,32vw,200px); height:auto; }

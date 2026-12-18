@@ -158,8 +158,8 @@ function setGateBusy(busy, code) {
 
 function updateDocumentMeta() {
   const meta = state.quoteMeta || fallbackQuoteMeta('');
-  const number = meta.previewNumber || COMMERCIAL_DOCUMENT.pendingNumber;
-  const status = meta.previewNumber ? 'Consecutivo previsto' : 'Se asigna al guardar';
+  const number = meta.previewNumber || 'Borrador';
+  const status = meta.previewNumber ? 'Consecutivo previsto' : COMMERCIAL_DOCUMENT.isOrder ? 'Sin guardar' : 'Sin emitir';
   const numberEl = document.getElementById('quote-meta-number');
   const statusEl = document.getElementById('quote-number-status');
   const dateEl = document.getElementById('quote-meta-date');
@@ -170,8 +170,12 @@ function updateDocumentMeta() {
   if (statusEl) statusEl.textContent = status;
   if (dateEl) dateEl.textContent = formatDate(meta.issuedAt);
   if (advisorEl) advisorEl.textContent = meta.advisor || state.session?.profile?.name || '—';
-  if (branchEl) branchEl.textContent = meta.branch || '—';
-  if (branchNameEl) branchNameEl.textContent = meta.branchName || 'Sede sin definir';
+  const option = [...document.querySelectorAll('[data-quote-branch]')].find(button => button.dataset.quoteBranch === meta.branch);
+  if (branchEl) {
+    branchEl.textContent = meta.branch || '—';
+    branchEl.dataset.branch = meta.branch || '';
+  }
+  if (branchNameEl) branchNameEl.textContent = option?.querySelector('strong')?.textContent || meta.branchName || 'Sede sin definir';
   document.querySelector('.sale-location').open = false;
 }
 
