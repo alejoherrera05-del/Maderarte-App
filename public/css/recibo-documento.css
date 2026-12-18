@@ -9,3 +9,18 @@ html:has(.receipt-document),body.quote-print-export:has(.receipt-document){min-w
 
 .receipt-document-identity h1,.receipt-document-history h2,.receipt-document-amount strong,.receipt-document-totals>p:last-child strong{font-weight:600}
 
+.receipt-readable{gap:8px}
+.receipt-readable .receipt-document-identity h1{font-size:23px;letter-spacing:.01em}
+.receipt-readable .receipt-document-identity p{font-size:14px}
+.receipt-readable .receipt-document-company{font-size:11px;padding-block:6px}
+.receipt-readable .receipt-document-client{row-gap:6px}
+.receipt-readable :is(.receipt-document-field>span,.receipt-document-concept>span,.receipt-document-concept .receipt-document-reference){font-size:12px;color:#514c46}
+.receipt-readable .receipt-document-field strong,.receipt-readable .receipt-document-concept>p{font-size:14px;color:#242321}
+.receipt-readable .receipt-document-payment{grid-template-columns:minmax(0,1fr) 278px;gap:18px}
+.receipt-readable .receipt-document-amount span{font-size:15px;color:#413931;font-weight:550}
+.receipt-readable .receipt-document-amount strong{font-size:34px;color:#894215;letter-spacing:-.03em}
+.receipt-readable .receipt-document-totals>p{font-size:14px;color:#574f48;gap:7px}
+.receipt-readable .receipt-document-totals>p:last-child{font-size:17px;color:#242321;font-weight:600}
+.receipt-readable .receipt-document-history h2{font-size:14px}
+.receipt-readable .receipt-document-history table,.receipt-history-page .receipt-document-history table{font-size:12px;font-variant-numeric:tabular-nums}
+

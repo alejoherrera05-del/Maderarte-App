@@ -14,6 +14,16 @@ const submitButton = document.getElementById('login-button');
 const resetButton = document.getElementById('reset-password-button');
 const message = document.getElementById('form-message');
 const previewNotice = document.getElementById('preview-notice');
+const visibilityButton = document.getElementById('password-visibility');
+
+function setPasswordVisible(visible) {
+  passwordInput.type = visible ? 'text' : 'password';
+  visibilityButton?.setAttribute('aria-pressed', String(visible));
+}
+visibilityButton?.addEventListener('click', () => setPasswordVisible(passwordInput.type === 'password'));
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) setPasswordVisible(false);
+});
 
 if (APP_CONFIG.preview.enabled) previewNotice.hidden = false;
 
@@ -28,6 +38,18 @@ function showMessage(value, success = false) {
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (submitButton.disabled || resetButton.disabled) return;
+  if (!emailInput.value.trim() || !emailInput.validity.valid) {
+    showMessage('Escribe un correo electrónico válido.');
+    emailInput.focus();
+    return;
+  }
+  if (!passwordInput.value) {
+    showMessage('Escribe tu contraseña.');
+    passwordInput.focus();
+    return;
+  }
+  setPasswordVisible(false);
+  if (visibilityButton) visibilityButton.disabled = true;
   showMessage('');
   resetButton.disabled = true;
   setBusy(submitButton, true, 'Verificando cuenta…');
@@ -47,6 +69,7 @@ form.addEventListener('submit', async event => {
       ? 'Maddy no pudo abrir tu sesión a tiempo. Intenta ingresar de nuevo. Si vuelve a ocurrir, informa al administrador.'
       : error.message || 'No fue posible iniciar sesión.');
     resetButton.disabled = false;
+    if (visibilityButton) visibilityButton.disabled = false;
     setBusy(submitButton, false);
   } finally {
     window.clearTimeout(notice);
