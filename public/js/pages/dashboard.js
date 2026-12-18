@@ -9,12 +9,12 @@ const MENU_GROUPS = Object.freeze([
   {
     key: 'diario', tone: 'orange', items: [
       { key: 'ventas', label: 'Ventas', description: 'Crear o consultar pedidos', icon: 'clipboard-text', permission: 'ordenes.read', options: [
-        { permission: 'ordenes.create', label: 'Nueva orden', description: 'Registrar una venta y sus muebles', href: '/pedido.html' },
-        { label: 'Ver órdenes', description: 'Consultar OP, pagos y saldos', href: '/ordenes.html' }
+        { permission: 'ordenes.create', icon: 'new', label: 'Nueva orden', description: 'Registrar muebles y condiciones', href: '/pedido.html' },
+        { label: 'Ver órdenes', description: 'Consultar pedidos, pagos y saldos', href: '/ordenes.html' }
       ] },
       { key: 'cotizaciones', label: 'Cotizaciones', description: 'Crear y hacer seguimiento', icon: 'file-text', permission: 'cotizaciones.read', options: [
-        { permission: 'cotizaciones.create', label: 'Nueva cotización', description: 'Cotizar muebles y generar el PDF', href: '/cotizacion.html?nueva=1' },
-        { label: 'Ver cotizaciones', description: 'Buscar una propuesta o pasarla a pedido', href: '/cotizaciones.html' }
+        { permission: 'cotizaciones.create', icon: 'new', label: 'Nueva cotización', description: 'Cotizar muebles y generar el PDF', href: '/cotizacion.html?nueva=1' },
+        { label: 'Ver cotizaciones', description: 'Buscar o convertir en pedido', href: '/cotizaciones.html' }
       ] },
       { key: 'abonos', label: 'Abonos', description: 'Cobrar y emitir recibos', icon: 'wallet', permission: 'abonos.read', href: '/abono.html' },
       { key: 'remisiones', label: 'Remisiones', description: 'Preparar una entrega', icon: 'truck', permission: 'remisiones.read', href: '/remision.html' }
@@ -76,8 +76,12 @@ function findMenuItem(key) {
 }
 
 function optionMarkup(option) {
+  const glyph = option.icon === 'new'
+    ? '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6ZM14 3v6h6M9 14h6m-3-3v6"/>'
+    : '<path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2"/>';
+  const icon = `<span class="option-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${glyph}</svg></span>`;
   if (option.disabled) return `<button class="dashboard-dialog-option" type="button" disabled><span><strong>${escapeHtml(option.label)}</strong><small>${escapeHtml(option.description)}</small></span><span class="status-badge">No disponible</span></button>`;
-  return `<a class="dashboard-dialog-option" href="${escapeHtml(withPreview(option.href))}"${option.permission ? ` data-permission="${escapeHtml(option.permission)}"` : ''}><span><strong>${escapeHtml(option.label)}</strong><small>${escapeHtml(option.description)}</small></span><img src="/assets/icons/arrow-right.svg" alt="" aria-hidden="true"></a>`;
+  return `<a class="dashboard-dialog-option" href="${escapeHtml(withPreview(option.href))}"${option.permission ? ` data-permission="${escapeHtml(option.permission)}"` : ''}>${icon}<span><strong>${escapeHtml(option.label)}</strong><small>${escapeHtml(option.description)}</small></span><img src="/assets/icons/caret-right.svg" alt="" aria-hidden="true"></a>`;
 }
 
 function bindDashboardInteractions(session) {
@@ -93,15 +97,7 @@ function bindDashboardInteractions(session) {
   const closeSheet = () => {
     if (!sheet) return;
     sheet.classList.remove('active'); sheet.setAttribute('aria-hidden', 'true'); sheet.inert = true;
-    document.body.style.overflow = ''; background.forEach(node=>node.inert=false); trigger?.setAttribute('aria-expanded','false'); trigger?.focus();
-  };
-  const positionSheet = () => {
-    if(!trigger || !panel || !sheet.classList.contains('active')) return;
-    const mobile=window.matchMedia('(max-width: 760px)').matches;
-    if(mobile){panel.style.left='';panel.style.top='';return;}
-    const rect=trigger.getBoundingClientRect(), width=panel.offsetWidth;
-    panel.style.left=Math.max(16,Math.min(rect.left,window.innerWidth-width-16))+'px';
-    panel.style.top=Math.max(16,Math.min(rect.bottom+8,window.innerHeight-panel.offsetHeight-16))+'px';
+    document.body.style.overflow = ''; background.forEach(node=>node.inert=false); trigger?.setAttribute('aria-expanded','false'); trigger?.focus({ preventScroll: true });
   };
   const openSheet = (item, button, keyboard = false) => {
     if (!sheet || !sheetTitle || !sheetOptions) return;
@@ -110,7 +106,7 @@ function bindDashboardInteractions(session) {
     sheetOptions.innerHTML=(item.options || []).map(optionMarkup).join('');
     filterByPermission(sheetOptions.querySelectorAll('[data-permission]'),session);
     sheet.inert=false;sheet.setAttribute('aria-hidden','false');sheet.classList.add('active');
-    button.setAttribute('aria-expanded','true');document.body.style.overflow='hidden';positionSheet();
+    button.setAttribute('aria-expanded','true');document.body.style.overflow='hidden';
     background.forEach(node=>node.inert=true);
     const focusOptions = () => {
       if (sheet.classList.contains('active') && !panel.contains(document.activeElement)) {
@@ -121,7 +117,9 @@ function bindDashboardInteractions(session) {
     // Visibility transitions can defer focusability until the opening motion ends.
     setTimeout(focusOptions, 220);
   };
-  window.addEventListener('resize',positionSheet);
+  window.addEventListener('pageshow', event => {
+    if (event.persisted && sheet.classList.contains('active')) closeSheet();
+  });
   sheet.inert=true;
   sheet.addEventListener('keydown',event=>{
     if(event.key!=='Tab')return;
@@ -176,7 +174,6 @@ guardPage({
     </footer>
     <div class="dashboard-sheet-overlay" id="dashboard-menu-sheet" aria-hidden="true">
       <section class="dashboard-sheet-content" role="dialog" aria-modal="true" aria-labelledby="dashboard-dialog-title">
-        <div class="dashboard-sheet-handle" aria-hidden="true"></div>
         <div class="dashboard-dialog-header"><div><h2 id="dashboard-dialog-title"></h2><p id="dashboard-dialog-description"></p></div><button class="dashboard-dialog-close" id="dashboard-sheet-close" type="button" aria-label="Cerrar"><img src="/assets/icons/x.svg" alt="" aria-hidden="true"></button></div>
         <div class="dashboard-dialog-options" id="dashboard-dialog-options"></div>
       </section>
